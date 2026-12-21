@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topologieoptimierung</title>
+<meta name="tool-title" content="Topologieoptimierung">
+<meta name="tool-description" content="2D-SIMP: Bauraum, Lager und Lasten per Maus, mehrere Lastfälle, Hauptspannungen, Spannungs- und Knicknachweis am Ergebnis.">
+<meta name="tool-tags" content="Optimierung, Stabilität, Nachweise">
+<meta name="tool-icon" content="topologie">
+<meta name="tool-status" content="fertig">
+<meta name="tool-version" content="1.0">
+<meta name="description" content="2D-Topologieoptimierung (SIMP) im Browser: Bauraum, Lager, Lasten, Aussparungen per Maus, mehrere Lastfälle, Hauptspannungsrichtungen und Ausdrucksprotokoll.">
+<style>
+:root{--line:#1f2937;--blue:#1f4e79;--mute:#5b6875;--bg:#f4f6f9;--panel:#fff;--bd:#dde3ea;--acc:#2563eb;--red:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--line);background:var(--bg)}
+body{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 10px 0 0;color:var(--blue);font-weight:700;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mute);margin-left:4px}
+.sep{width:1px;height:22px;background:var(--bd);margin:0 4px}.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b7c3d0;background:#f7f9fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover{background:#173d60}
+button.tool.on{background:#e8f0fb;border-color:#9fbbe0;color:var(--blue);font-weight:600}
+header select{border:1px solid var(--bd);border-radius:6px;padding:5px 6px;background:#fff}
+header button{padding:5px 7px}header #tpl{max-width:160px}
+main{display:grid;grid-template-columns:290px 1fr;min-height:0}
+#inp{background:var(--panel);border-right:1px solid var(--bd);overflow:auto;padding:4px 12px 24px}
+#inp h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.row{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:8px;margin:5px 0}
+.row>span{color:var(--mute);font-size:13px}
+.row input,.row select{width:100%;border:1px solid var(--bd);border-radius:6px;padding:5px 7px;background:#fff;min-width:0}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:6px 0}
+.list{font-size:12.5px;margin:4px 0}
+.list div{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:5px}
+.list div:hover{background:#f1f4f8}
+.list span{flex:1}
+.list input{width:58px;border:1px solid var(--bd);border-radius:4px;padding:1px 4px}
+.list select{border:1px solid var(--bd);border-radius:4px;padding:1px 2px}
+.list button{padding:0 6px;font-size:12px;color:var(--red)}
+#stage{display:grid;grid-template-rows:1fr auto;min-height:0;min-width:0}
+#cvWrap{position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#bar{display:flex;gap:14px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--bd);font-size:13px;color:var(--mute);flex-wrap:wrap}
+#bar b{color:var(--line)}
+#chart{width:300px;height:54px}
+#hint{flex:1;min-width:200px}
+#rep{display:none}
+.pbox{font-size:12.5px;line-height:1.7;border:1px solid var(--bd);border-radius:7px;padding:6px 8px;background:#fbfcfd}
+@media print{@page{size:A4;margin:13mm 13mm 15mm}
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ header,main{display:none!important}
+ #rep{display:block;font-size:10pt;line-height:1.5;color:#111}
+ #rep h1{font-size:14.5pt;color:var(--blue);margin:6px 0 2px}
+ #rep h2{font-size:11.5pt;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:2px;margin:14px 0 6px;break-after:avoid}
+ #rep table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9pt;break-inside:avoid}
+ #rep th,#rep td{border:1px solid #c9d2dc;padding:2px 6px;text-align:left}
+ #rep th{background:#eef2f7}
+ #rep img{max-width:100%;break-inside:avoid}
+ .rhead{display:flex;justify-content:space-between;border-bottom:1px solid #c9d2dc;padding-bottom:6px;font-size:9pt}
+ .ln{display:grid;grid-template-columns:1fr 36mm;gap:10px;margin:3px 0}.ref{font-size:8pt;color:#5b6875;border-left:1px solid #c9d2dc;padding-left:6px}
+ math[display=block]{margin:4px 0 6px}
+ .foot{margin-top:14px;font-size:8pt;color:#5b6875;border-top:1px solid #c9d2dc;padding-top:4px}}
+</style>
+<script src="../assets/plankopf.js"></script>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="../index.html" title="Alle Werkzeuge" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #dde3ea;border-radius:7px;color:#1f4e79;text-decoration:none;font-size:17px;margin-right:6px">⌂</a>
+  <h1>Topologieoptimierung<small>SIMP · 2D-Scheibe</small></h1>
+  <select id="tpl"><option value="">Vorlage …</option><option value="mbb">Einfeldträger, Einzellast</option><option value="krag">Kragarm</option><option value="bruecke">Brücke mit Fahrbahn</option>
+    <option value="konsole">Konsole an Stütze</option><option value="loch">Wandscheibe mit Türöffnung</option><option value="turm">Turm, Wind von zwei Seiten (2 LF)</option><option value="ecke">Winkelkonsole (L-Bauraum)</option></select>
+  <div class="sep"></div>
+  <button class="tool" data-tool="fix" title="Festlager: x und y gehalten – Klick auf Knoten oder Rechteck aufziehen">Festlager</button>
+  <button class="tool" data-tool="fixx" title="Nur x gehalten">Lager x</button>
+  <button class="tool" data-tool="fixy" title="Nur y gehalten">Lager y</button>
+  <button class="tool" data-tool="F" title="Einzellast: Klick setzt, Wert links bearbeiten">Einzellast</button>
+  <button class="tool" data-tool="q" title="Linienlast: Linie aufziehen">Linienlast</button>
+  <button class="tool" data-tool="void" title="Aussparung: Rechteck aufziehen">Aussparung</button>
+  <button class="tool" data-tool="solid" title="Festbereich (immer Material): Rechteck aufziehen">Festbereich</button>
+  <div class="sep"></div>
+  <button id="bRun" class="pri">▶ Optimieren</button><button id="bStop">■ Stopp</button>
+  <span class="grow"></span>
+  <button id="bPng">Bild</button><button id="bSave">Speichern</button><button id="bOpen">Öffnen</button><button id="bPrint">Drucken / PDF</button>
+</header>
+<main>
+  <aside id="inp"></aside>
+  <section id="stage"><div id="cvWrap"><canvas id="cv"></canvas></div>
+    <div id="bar"><span id="hint"></span><span id="stat"></span><canvas id="chart"></canvas></div></section>
+</main>
+<div id="rep"></div>
+<input type="file" id="file" accept=".json" hidden>
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: SIMP-Verfahren (Bendsøe/Sigmund 2003; Andreassen u. a. 2011); Nachrechnung nach DIN EN 1993-1-1:2010-12 mit A1:2014-07 und NA:2018-12 bzw. DIN EN 1992-1-1:2011-01 mit NA:2013-04 (unbewehrter Beton: DIN EN 1992-1-1/NA:2013-04, NDP 12.3.1 (1))</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0;};
+const fx=(v,d=2)=>isFinite(v)?(+v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const fg=(v,s=3)=>{if(!isFinite(v))return'–';if(Math.abs(v)<1e-12)return'0';const d=Math.max(0,Math.min(6,s-1-Math.floor(Math.log10(Math.abs(v)))));return fx(v,d);};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uid=()=>Math.random().toString(36).slice(2,8);
+
+/* ---------- Zustand (Koordinaten in m, y nach oben, Ursprung links unten) ---------- */
+const STORE='topologie.v1';
+const DEFP={W:6,H:1.5,res:120,vf:0.4,p:3,rmin:1.5,proj:'dichte',maxit:200,E:210000,nu:0.3,t:20,lcN:1,show:'dichte',mat:'S235',fd:235,curve:'b',gM0:1.0,gM1:1.1,kopf:{proj:'',pos:'',bearb:''}};
+function tpl(k){const s={p:{...DEFP,kopf:{proj:'',pos:'',bearb:''}},sup:[],loads:[],pas:[]};const P=s.p;
+  const sup=(t,x0,y0,x1=x0,y1=y0)=>s.sup.push({id:uid(),t,x0,y0,x1,y1}),F=(x,y,fx_,fy,lc=1)=>s.loads.push({id:uid(),k:'F',x0:x,y0:y,x1:x,y1:y,fx:fx_,fy,lc}),
+    q=(x0,y0,x1,y1,qx,qy,lc=1)=>s.loads.push({id:uid(),k:'q',x0,y0,x1,y1,fx:qx,fy:qy,lc}),pas=(t,x0,y0,x1,y1)=>s.pas.push({id:uid(),t,x0,y0,x1,y1});
+  switch(k){
+    case'krag':Object.assign(P,{W:4,H:2,vf:0.4});sup('fix',0,0,0,2);F(4,1,0,-100);break;
+    case'bruecke':Object.assign(P,{W:8,H:3,vf:0.3,res:120});sup('fix',0,0);sup('fix',8,0);pas('solid',0,2.8,8,3);q(0,3,8,3,0,-50);break;
+    case'konsole':Object.assign(P,{W:1.5,H:1.5,vf:0.35,res:60});sup('fix',0,0,0,1.5);F(1.4,1.5,0,-200);break;
+    case'loch':Object.assign(P,{W:6,H:3,vf:0.45,res:120});sup('fix',0.2,0);sup('fixy',5.8,0);pas('void',2.2,0,3.4,2.2);q(0,3,6,3,0,-40);break;
+    case'turm':Object.assign(P,{W:3,H:6,vf:0.25,res:100,lcN:2});sup('fix',0,0,3,0);F(0,6,50,0,1);F(3,6,-50,0,2);q(0,6,3,6,0,-20,1);q(0,6,3,6,0,-20,2);break;
+    case'ecke':Object.assign(P,{W:4,H:4,vf:0.35,res:60});pas('void',1.6,1.6,4,4);sup('fix',0,4,1.6,4);F(4,0.8,0,-50);break;
+    default:Object.assign(P,{W:6,H:1.5,vf:0.4});sup('fix',0,0);sup('fixy',6,0);F(3,1.5,0,-100);}
+  return s;}
+let S;try{S=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){S=null;}
+const FRESH=!S||!S.p;// kein gespeicherter Zustand: Standardfall laden und automatisch rechnen
+if(FRESH)S=tpl('mbb');S.p=Object.assign({...DEFP},S.p);
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}};
+
+/* ---------- Netz und FE ---------- */
+let MESH=null,RES=null,RUN=null,tool='fix',drag=null;
+function KEmat(nu){const D=[[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]].map(r=>r.map(v=>v/(1-nu*nu)));const g=1/Math.sqrt(3),K=Array.from({length:8},()=>new Float64Array(8));
+  const nd=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for(const xi of[-g,g])for(const et of[-g,g]){const dN=nd.map(([a,b])=>[a*(1+b*et)/4*2,b*(1+a*xi)/4*2]);// Einheitsquadrat: d/dx = 2·d/dξ
+    const B=[new Array(8).fill(0),new Array(8).fill(0),new Array(8).fill(0)];dN.forEach(([dx,dy],i)=>{B[0][2*i]=dx;B[1][2*i+1]=dy;B[2][2*i]=dy;B[2][2*i+1]=dx;});
+    for(let a=0;a<8;a++)for(let b=0;b<8;b++){let v=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)v+=B[i][a]*D[i][j]*B[j][b];K[a][b]+=v*0.25;}}
+  return{K,D};}
+function buildMesh(){const P=S.p,W=Math.max(num(P.W),0.01),H=Math.max(num(P.H),0.01),N=Math.max(10,Math.round(num(P.res)));
+  const h=Math.max(W,H)/N,nx=Math.max(2,Math.round(W/h)),ny=Math.max(2,Math.round(H/h)),hx=W/nx,hy=H/ny;
+  const NX=nx+1,NY=ny+1,colMajor=NY<=NX,node=(i,j)=>colMajor?i*NY+j:j*NX+i,ne=nx*ny,ndof=2*NX*NY;
+  const edof=new Int32Array(ne*8);let bw=0;
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const e=i*ny+j,n=[node(i,j),node(i+1,j),node(i+1,j+1),node(i,j+1)];
+    for(let k=0;k<4;k++){edof[e*8+2*k]=2*n[k];edof[e*8+2*k+1]=2*n[k]+1;}let mn=1e9,mx=-1;for(let k=0;k<8;k++){mn=Math.min(mn,edof[e*8+k]);mx=Math.max(mx,edof[e*8+k]);}bw=Math.max(bw,mx-mn);}
+  const{K:KE,D}=KEmat(matProps().nu);
+  // passive Bereiche
+  const pas=new Int8Array(ne);for(const r of S.pas){const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1);
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const cx=(i+.5)*hx,cy=(j+.5)*hy;if(cx>=x0-1e-9&&cx<=x1+1e-9&&cy>=y0-1e-9&&cy<=y1+1e-9)pas[i*ny+j]=r.t==='void'?-1:1;}}
+  // Lager
+  const fixed=new Uint8Array(ndof);const nodesIn=(r)=>{const out=[];const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1);
+    if(x1-x0<1e-9&&y1-y0<1e-9){out.push([Math.round(clamp(x0/hx,0,nx)),Math.round(clamp(y0/hy,0,ny))]);return out;}
+    for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const x=i*hx,y=j*hy;if(x>=x0-hx/2&&x<=x1+hx/2&&y>=y0-hy/2&&y<=y1+hy/2)out.push([i,j]);}return out;};
+  for(const r of S.sup)for(const[i,j]of nodesIn(r)){const n=node(i,j);if(r.t!=='fixy')fixed[2*n]=1;if(r.t!=='fixx')fixed[2*n+1]=1;}
+  // Lasten je Lastfall (N)
+  const nlc=Math.max(1,Math.min(3,Math.round(num(P.lcN))||1)),F=Array.from({length:nlc},()=>new Float64Array(ndof));const loadNodes=[];
+  for(const l of S.loads){const lc=clamp(Math.round(num(l.lc))||1,1,nlc)-1;
+    if(l.k==='F'){const i=Math.round(clamp(l.x0/hx,0,nx)),j=Math.round(clamp(l.y0/hy,0,ny)),n=node(i,j);F[lc][2*n]+=num(l.fx)*1e3;F[lc][2*n+1]+=num(l.fy)*1e3;loadNodes.push(n);}
+    else{const L=Math.hypot(l.x1-l.x0,l.y1-l.y0);if(L<1e-9)continue;const m=Math.max(1,Math.ceil(L/Math.min(hx,hy)*2));// Integration entlang der Linie
+      for(let s=0;s<m;s++){const t=(s+.5)/m,x=l.x0+(l.x1-l.x0)*t,y=l.y0+(l.y1-l.y0)*t,w=L/m;const i=Math.round(clamp(x/hx,0,nx)),j=Math.round(clamp(y/hy,0,ny)),n=node(i,j);
+        F[lc][2*n]+=num(l.fx)*1e3*w;F[lc][2*n+1]+=num(l.fy)*1e3*w;loadNodes.push(n);}}}
+  // Filter
+  const rmin=Math.max(1,num(P.rmin)),R=Math.ceil(rmin)-1,Hs=new Float64Array(ne),Hi=[],Hw=[],Hp=new Int32Array(ne+1);
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const e=i*ny+j;Hp[e]=Hi.length;let s=0;
+    for(let k=Math.max(0,i-R);k<=Math.min(nx-1,i+R);k++)for(let l=Math.max(0,j-R);l<=Math.min(ny-1,j+R);l++){const w=rmin-Math.hypot(i-k,j-l);if(w>0){Hi.push(k*ny+l);Hw.push(w);s+=w;}}Hs[e]=s;}
+  Hp[ne]=Hi.length;
+  MESH={nx,ny,hx,hy,NX,NY,node,ne,ndof,edof,bw,KE,D,pas,fixed,F,nlc,Hs,Hi:Int32Array.from(Hi),Hw:Float64Array.from(Hw),Hp,loadNodes,W,H};return MESH;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ---------- Werkstoffe und Nachweise am interpretierten Bauteil ---------- */
+const MATS={S235:{n:'Stahl S235',E:210000,nu:0.3,fy:235,kind:'mises'},S355:{n:'Stahl S355',E:210000,nu:0.3,fy:355,kind:'mises'},
+  C2530:{n:'Beton C25/30 (unbewehrt)',E:31000,nu:0.2,fc:25,fct:1.8,kind:'rankine'},C3037:{n:'Beton C30/37 (unbewehrt)',E:33000,nu:0.2,fc:30,fct:2.0,kind:'rankine'},
+  eig:{n:'eigener Werkstoff (von Mises)',kind:'mises'}};
+const CURVE={a0:0.13,a:0.21,b:0.34,c:0.49,d:0.76};
+function matProps(){const P=S.p,m=MATS[P.mat]||MATS.S235;if(P.mat==='eig')return{n:m.n,E:num(P.E)||210000,nu:num(P.nu)||0.3,fd:num(P.fd)||235,kind:'mises',steel:false};
+  if(m.kind==='mises')return{n:m.n,E:m.E,nu:m.nu,fy:m.fy,fd:m.fy/(num(P.gM0)||1),kind:'mises',steel:true};
+  return{n:m.n,E:m.E,nu:m.nu,fcd:0.70*m.fc/1.5,fctd:0.70*m.fct/1.5,fc:m.fc,fct:m.fct,kind:'rankine',steel:false};}
+let POST=null;
+function factor(M,Ee){const n=M.ndof,b=M.bw,w=b+1,A=new Float64Array(n*w);const KE=M.KE,ed=M.edof;
+  for(let e=0;e<M.ne;e++){const s=Ee[e];const o=e*8;for(let a=0;a<8;a++){const i=ed[o+a];const Ka=KE[a];for(let c=0;c<8;c++){const j=ed[o+c];if(j>=i)A[i*w+j-i]+=s*Ka[c];}}}
+  const fx_=M.fixed;for(let i=0;i<n;i++)if(fx_[i]){for(let k=1;k<=b&&i+k<n;k++)A[i*w+k]=0;for(let k=1;k<=b&&i-k>=0;k++)A[(i-k)*w+k]=0;A[i*w]=1;}
+  for(let i=0;i<n;i++){const k0=Math.max(0,i-b);let d=A[i*w];for(let k=k0;k<i;k++){const u=A[k*w+i-k];d-=u*u;}
+    if(!(d>1e-14*Math.max(1,Math.abs(A[i*w]))))return null;d=Math.sqrt(d);A[i*w]=d;const jm=Math.min(n-1,i+b);
+    for(let j=i+1;j<=jm;j++){const kk=Math.max(k0,j-b);let s=A[i*w+j-i];for(let k=kk;k<i;k++)s-=A[k*w+i-k]*A[k*w+j-k];A[i*w+j-i]=s/d;}}
+  return A;}
+function solveWith(M,A,F){const n=M.ndof,b=M.bw,w=b+1,fx_=M.fixed,y=Float64Array.from(F);for(let i=0;i<n;i++)if(fx_[i])y[i]=0;
+  for(let i=0;i<n;i++){const k0=Math.max(0,i-b);let s=y[i];for(let k=k0;k<i;k++)s-=A[k*w+i-k]*y[k];y[i]=s/A[i*w];}
+  for(let i=n-1;i>=0;i--){const jm=Math.min(n-1,i+b);let s=y[i];for(let j=i+1;j<=jm;j++)s-=A[i*w+j-i]*y[j];y[i]=s/A[i*w];}return y;}
+function solve(M,Ee,Fs){const A=factor(M,Ee);if(!A)return null;return Fs.map(F=>solveWith(M,A,F));}
+function gMats(){const g=1/Math.sqrt(3),nd=[[-1,-1],[1,-1],[1,1],[-1,1]];const Gxx=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],Gyy=Gxx.map(r=>r.slice()),Gxy=Gxx.map(r=>r.slice());
+  for(const xi of[-g,g])for(const et of[-g,g]){const d=nd.map(([a,b])=>[a*(1+b*et)/2,b*(1+a*xi)/2]);for(let a=0;a<4;a++)for(let b=0;b<4;b++){Gxx[a][b]+=d[a][0]*d[b][0]*0.25;Gyy[a][b]+=d[a][1]*d[b][1]*0.25;Gxy[a][b]+=(d[a][0]*d[b][1]+d[a][1]*d[b][0])*0.25;}}
+  return{Gxx,Gyy,Gxy};}
+function stressPhys(M,u,e,Erel,t){const ed=M.edof,o=e*8,q=[];for(let a=0;a<8;a++)q.push(u[ed[o+a]]);const hx=M.hx*1000,hy=M.hy*1000;
+  const ex=(-q[0]+q[2]+q[4]-q[6])/(2*hx),ey=(-q[1]-q[3]+q[5]+q[7])/(2*hy),gxy=(-q[0]-q[2]+q[4]+q[6])/(2*hy)+(-q[1]+q[3]+q[5]-q[7])/(2*hx),D=M.D,f=Erel/t;
+  return[f*(D[0][0]*ex+D[0][1]*ey),f*(D[1][0]*ex+D[1][1]*ey),f*D[2][2]*gxy];}
+function jacobi(A){const n=A.length,a=A.map(r=>r.slice()),V=a.map((r,i)=>r.map((_,j)=>i===j?1:0));
+  for(let sw=0;sw<60;sw++){let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=a[i][j]**2;if(off<1e-22)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-300)continue;const th=(a[q][q]-a[p][p])/(2*a[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq;}
+      for(let k=0;k<n;k++){const apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk;}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;}}}
+  return{d:a.map((r,i)=>r[i]),V};}
+function postProcess(){if(!RES||!RES.done)return null;const M=RES.M,P=S.p,mp=matProps(),t=Math.max(num(P.t),1e-6),ne=M.ne;
+  const solid=new Uint8Array(ne);let nS=0,nA=0;for(let e=0;e<ne;e++){solid[e]=(M.pas[e]>0||(M.pas[e]===0&&RES.xP[e]>=0.5))?1:0;if(M.pas[e]===0){nA++;if(solid[e])nS++;}}
+  const Ee=new Float64Array(ne);for(let e=0;e<ne;e++)Ee[e]=solid[e]?1:1e-6;
+  const A=factor(M,Ee);if(!A)return{ok:false,msg:'Das interpretierte Bauteil ist kinematisch (zerfallen) – Volumenanteil erhöhen oder Auflösung ändern.'};
+  // Elemente an Lager- und Lastknoten (Singularitäten)
+  const sing=new Uint8Array(ne),hot=new Set(M.loadNodes.map(n=>n));for(let d=0;d<M.ndof;d++)if(M.fixed[d])hot.add(d>>1);
+  for(let e=0;e<ne;e++){const o=e*8;for(let a=0;a<4;a++)if(hot.has(M.edof[o+2*a]>>1)){sing[e]=1;break;}}
+  {const s2=Uint8Array.from(sing);for(let i=0;i<M.nx;i++)for(let j=0;j<M.ny;j++)if(sing[i*M.ny+j])for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<M.nx&&b<M.ny)s2[a*M.ny+b]=1;}sing.set(s2);}
+  const lcs=[];const eta=new Float64Array(ne);let wmax=null,wmaxEx=null;const{Gxx,Gyy,Gxy}=gMats();
+  for(let lc=0;lc<M.nlc;lc++){const u=solveWith(M,A,M.F[lc]);const sig=[];let smax=0,smaxEx=0,emx=-1;
+    for(let e=0;e<ne;e++){if(!solid[e]){sig.push(null);continue;}const s=stressPhys(M,u,e,1,t);sig.push(s);const m=(s[0]+s[1])/2,r=Math.hypot((s[0]-s[1])/2,s[2]),s1=m+r,s2=m-r;
+      let et,sv=Math.sqrt(s[0]**2+s[1]**2-s[0]*s[1]+3*s[2]**2);if(mp.kind==='mises')et=sv/mp.fd;else et=Math.max(s1>0?s1/mp.fctd:0,s2<0?-s2/mp.fcd:0);
+      eta[e]=Math.max(eta[e],et);const rec={e,et,sv,s1,s2,lc};if(!wmax||et>wmax.et)wmax=rec;if(!sing[e]&&(!wmaxEx||et>wmaxEx.et))wmaxEx=rec;if(sv>smax)smax=sv;if(!sing[e]&&sv>smaxEx)smaxEx=sv;}
+    // Unterraumiteration: K·φ = α·(−K_G)·φ
+    const E0=mp.E;const Gmul=(x)=>{const y=new Float64Array(M.ndof);for(let e=0;e<ne;e++){const s=sig[e];if(!s)continue;const fx=s[0]/E0,fy=s[1]/E0,fxy=s[2]/E0,o=e*8;
+        for(let a=0;a<4;a++){let gx=0,gy=0;for(let b=0;b<4;b++){const k=fx*Gxx[a][b]+fy*Gyy[a][b]+fxy*Gxy[a][b];gx+=k*x[M.edof[o+2*b]];gy+=k*x[M.edof[o+2*b+1]];}
+          y[M.edof[o+2*a]]-=gx;y[M.edof[o+2*a+1]]-=gy;}}for(let i=0;i<M.ndof;i++)if(M.fixed[i])y[i]=0;return y;};
+    const Kmul=(x)=>{const y=new Float64Array(M.ndof),KE=M.KE;for(let e=0;e<ne;e++){const o=e*8,s=Ee[e];for(let a=0;a<8;a++){let v=0;for(let b=0;b<8;b++)v+=KE[a][b]*x[M.edof[o+b]];y[M.edof[o+a]]+=s*v;}}for(let i=0;i<M.ndof;i++)if(M.fixed[i])y[i]=0;return y;};
+    const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;};
+    const m=6;let X=[u];let seed=12345;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-0.5;};
+    for(let k=1;k<m;k++){const v=new Float64Array(M.ndof);for(let i=0;i<M.ndof;i++)v[i]=M.fixed[i]?0:rnd();X.push(solveWith(M,A,v));}
+    let alpha=Infinity,phi=null,old=0;
+    for(let it=0;it<80;it++){const Y=X.map(x=>solveWith(M,A,Gmul(x)));const KY=Y.map(Kmul),GY=Y.map(Gmul);
+      const Kr=Y.map((_,i)=>Y.map((_,j)=>dot(Y[i],KY[j]))),Gr=Y.map((_,i)=>Y.map((_,j)=>dot(Y[i],GY[j])));
+      for(let i=0;i<m;i++)for(let j=0;j<i;j++){Kr[i][j]=Kr[j][i]=(Kr[i][j]+Kr[j][i])/2;Gr[i][j]=Gr[j][i]=(Gr[i][j]+Gr[j][i])/2;}
+      const L=Kr.map(r=>r.map(()=>0));let bad=false;for(let i=0;i<m;i++)for(let j=0;j<=i;j++){let s=Kr[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];if(i===j){if(!(s>0)){bad=true;s=1e-300;}L[i][i]=Math.sqrt(s);}else L[i][j]=s/L[j][j];}
+      if(bad)break;const Li=L.map(r=>r.map(()=>0));for(let i=0;i<m;i++){Li[i][i]=1/L[i][i];for(let j=0;j<i;j++){let s=0;for(let k=j;k<i;k++)s-=L[i][k]*Li[k][j];Li[i][j]=s/L[i][i];}}
+      const C=Li.map((ri)=>Li.map((rj)=>{let s=0;for(let a=0;a<m;a++)for(let b=0;b<m;b++)s+=ri[a]*Gr[a][b]*rj[b];return s;}));
+      const ev=jacobi(C);const ord=[...ev.d.keys()].sort((a,b)=>ev.d[b]-ev.d[a]);
+      const Z=ord.map(j=>{const z=ev.V.map(r=>r[j]);const w=new Array(m).fill(0);for(let i=0;i<m;i++)for(let k=0;k<m;k++)w[i]+=Li[k][i]*z[k];return w;});
+      X=Z.map(w=>{const v=new Float64Array(M.ndof);for(let k=0;k<m;k++){const c=w[k];if(c)for(let i=0;i<M.ndof;i++)v[i]+=c*Y[k][i];}let mx=0;for(const q of v)mx=Math.max(mx,Math.abs(q));if(mx>0)for(let i=0;i<v.length;i++)v[i]/=mx;return v;});
+      const mu=ev.d[ord[0]];if(!(mu>0)){alpha=Infinity;phi=null;break;}alpha=1/mu;phi=X[0];if(Math.abs(alpha-old)<1e-6*alpha&&it>3)break;old=alpha;}
+    lcs.push({lc:lc+1,alpha,phi,u,smax,smaxEx});}
+  const crit=lcs.reduce((a,b)=>b.alpha<a.alpha?b:a);
+  let gen=null;if(mp.steel){const w=wmaxEx||wmax;const sv=w.sv;const aU=mp.fy/sv,lb=Math.sqrt(aU/crit.alpha),al=CURVE[P.curve]||0.34,ph=0.5*(1+al*(lb-0.2)+lb*lb),chi=Math.min(1,1/(ph+Math.sqrt(Math.max(ph*ph-lb*lb,0)))),gM1=num(P.gM1)||1.1;
+    gen={sv,aU,lb,al,ph,chi,gM1,eta:gM1/(chi*aU)};}
+  return{ok:true,mp,solid,nS,nA,eta,sing,wmax,wmaxEx,lcs,crit,gen,t};}
+const mpN=()=>matProps();
+function postHTML(){if(!RES||!RES.done)return'<div class="note">Nach Abschluss der Optimierung wird das Ergebnis als Bauteil (Material ab Dichte 0,5) nachgerechnet.</div>';
+  if(!POST)POST=postProcess();const Q=POST;if(!Q.ok)return`<div class="note" style="color:#c0392b">${Q.msg}</div>`;
+  const W=Q.wmaxEx||Q.wmax,col=v=>v<=1?'#1e7d4f':'#c0392b';
+  return`<div class="pbox"><div>Bauteilvolumen <b>${fx(100*Q.nS/Q.nA,1)} %</b> des Bauraums</div>
+  <div>Spannung: η = <b style="color:${col(W.et)}">${fx(W.et,2)}</b>${Q.wmax.et>W.et*1.001?` <span class="note">(mit Lasteinleitung ${fx(Q.wmax.et,2)})</span>`:''}</div>
+  ${mpN().kind==='rankine'?'<div class="note">Unbewehrter Beton: nur linear-elastische Schnittgrößen, keine Umlagerung (DIN EN 1992-1-1, 12.5).</div>':''}
+  <div>Knicken: α<sub>cr</sub> = <b>${Q.crit.alpha===Infinity?'∞':fx(Q.crit.alpha,2)}</b>${S.p.lcN>1?' (LF '+Q.crit.lc+')':''}</div>
+  ${Q.gen?`<div>EC3 6.3.4: λ̄ = ${fx(Q.gen.lb,3)}, χ = ${fx(Q.gen.chi,3)}, η = <b style="color:${col(Q.gen.eta)}">${fx(Q.gen.eta,2)}</b></div>`:Q.crit.alpha<10?'<div class="note">α<sub>cr</sub> &lt; 10: Einflüsse Th. II. O. gesondert erfassen.</div>':''}</div>`;}
+function drawUtil(){const M=RES.M,Q=POST;if(!Q||!Q.ok)return;const W=num(S.p.W),H=num(S.p.H);const img=ctx.createImageData(M.nx,M.ny);
+  for(let i=0;i<M.nx;i++)for(let j=0;j<M.ny;j++){const e=i*M.ny+j,o=((M.ny-1-j)*M.nx+i)*4;if(!Q.solid[e]){img.data[o]=img.data[o+1]=img.data[o+2]=255;img.data[o+3]=255;continue;}
+    const v=Math.min(Q.eta[e],1.2)/1.2;const c=v<0.5?[30+v*2*200,125+v*2*90,79-v*2*40]:[230,215-(v-0.5)*2*170,39];const k=v>=1/1.2?[192,57,43]:c;img.data[o]=k[0];img.data[o+1]=k[1];img.data[o+2]=k[2];img.data[o+3]=255;}
+  const oc=document.createElement('canvas');oc.width=M.nx;oc.height=M.ny;oc.getContext('2d').putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,X(0),Y(H),W*VIEW.s,H*VIEW.s);
+  const w=Q.wmaxEx||Q.wmax,ie=Math.floor(w.e/M.ny),je=w.e%M.ny;ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X((ie+.5)*M.hx),Y((je+.5)*M.hy),9,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle='#111';ctx.font='600 12px Inter, sans-serif';ctx.textAlign='left';ctx.fillText('η = '+fx(w.et,2),X((ie+.5)*M.hx)+12,Y((je+.5)*M.hy)-10);
+  const lx=VIEW.w-190,ly=16;for(let k=0;k<=24;k++){const v=k/24*1.2/1.2;const c=k/24>=1/1.2?[192,57,43]:(v<0.5?[30+v*2*200,125+v*2*90,79-v*2*40]:[230,215-(v-0.5)*2*170,39]);ctx.fillStyle=`rgb(${c})`;ctx.fillRect(lx+k*6,ly,6,10);}
+  ctx.fillStyle='#5b6875';ctx.font='11px Inter, sans-serif';ctx.fillText('0',lx,ly+22);ctx.fillText('1,0',lx+120-6,ly+22);ctx.fillText('Ausnutzung η',lx+40,ly+34);}
+function drawMode(){const M=RES.M,Q=POST;if(!Q||!Q.ok||!Q.crit.phi)return;const phi=Q.crit.phi,W=num(S.p.W),H=num(S.p.H),sc=0.035*Math.max(W,H);
+  const nxy=(i,j)=>{const n=M.node(i,j);return[i*M.hx+sc*phi[2*n],j*M.hy+sc*phi[2*n+1]];};
+  ctx.fillStyle='rgba(31,78,121,.85)';for(let i=0;i<M.nx;i++)for(let j=0;j<M.ny;j++){const e=i*M.ny+j;if(!Q.solid[e])continue;const p=[nxy(i,j),nxy(i+1,j),nxy(i+1,j+1),nxy(i,j+1)];
+    ctx.beginPath();ctx.moveTo(X(p[0][0]),Y(p[0][1]));for(let k=1;k<4;k++)ctx.lineTo(X(p[k][0]),Y(p[k][1]));ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#1f4e79';ctx.font='600 13px Inter, sans-serif';ctx.textAlign='left';ctx.fillText(`Knickfigur${S.p.lcN>1?' LF '+Q.crit.lc:''}: α_cr = ${fx(Q.crit.alpha,2)} (Verformung überhöht)`,X(0),Y(0)+54);}
+function postReport(){const Q=POST||(POST=postProcess());if(!Q)return'';if(!Q.ok)return`<h2>5 Nachweise am Bauteil</h2><p>${Q.msg}</p>`;const mp=Q.mp,P=S.p,w=Q.wmaxEx||Q.wmax;
+  const keep=P.show;P.show='nachweis';const imgU=pngURL();P.show='knick';const imgK=Q.crit.phi?pngURL():'';P.show=keep;render();
+  let h=`<h2>5 Nachweise am interpretierten Bauteil</h2>
+  ${L(`Bauteil aus dem Ergebnis: Elemente mit ρ ≥ 0,5 sind Material (${fx(100*Q.nS/Q.nA,1)} % des Bauraums), der Rest leer. Werkstoff: <b>${mp.n}</b>, E = ${fx(mp.E,0)} N/mm², Dicke t = ${fx(Q.t,0)} mm. Lasten als Bemessungswerte.`)}
+  <h3>5.1 Spannungen</h3>`;
+  if(mp.kind==='mises')h+=L(MB(SB('σ','v'),MO('='),`<msqrt>${SP(SB('σ','x'),MN(2))}${MO('+')}${SP(SB('σ','y'),MN(2))}${MO('−')}${SB('σ','x')}${SB('σ','y')}${MO('+')}${MN(3)}${SP(SB('τ','xy'),MN(2))}</msqrt>`,MO('='),MN(fx(w.sv,1)),MO('≤'),SB('f','d'),MO('='),MN(fx(mp.fd,1)),MI('N/mm²'),MO('→'),MI('η'),MO('='),`<mn mathvariant="bold">${fx(w.et,3)}</mn>`),mp.steel?'EN 1993-1-1, 6.2.1 (5); γ<sub>M0</sub> = '+fx(num(P.gM0)||1,2):'von Mises');
+  else h+=L(MB(MI('η'),MO('='),MI('max'),MO('('),FR(SB('σ','1'),SB('f','ctd,pl')),MO(';'),FR(MO('−')+SB('σ','2'),SB('f','cd,pl')),MO(')'),MO('='),`<mn mathvariant="bold">${fx(w.et,3)}</mn>`,MT(`  mit f_cd,pl = 0,70·${fx(mp.fc,0)}/1,5 = ${fx(mp.fcd,2)}, f_ctd,pl = 0,70·${fx(mp.fct,1)}/1,5 = ${fx(mp.fctd,2)} N/mm² (α_cc,pl = α_ct,pl = 0,70)`)),'DIN EN 1992-1-1, Gl. (12.1); NA NDP 12.3.1 (1); Hauptspannungen')+`<p class="note">Unbewehrter Beton: nur linear-elastische Schnittgrößen, keine Umlagerung (DIN EN 1992-1-1, 12.5).</p>`;
+  h+=`<p>${Q.wmax.et>w.et*1.001?`Ohne die Elemente an Last- und Lagerknoten und deren direkte Nachbarn (Spannungsspitzen aus Punktlasten, im Modell singulär). Mit ihnen: η = ${fx(Q.wmax.et,2)} – dort Lasteinleitung konstruktiv nachweisen (Steifen, Lagerplatten).`:''}</p><img src="${imgU}">
+  <h3>5.2 Knicken in der Scheibenebene</h3>
+  ${L('Lineare Stabilitätsanalyse des Bauteils mit der geometrischen Steifigkeit aus den Membranspannungen (nur Materialelemente), Unterraumiteration mit 6 Vektoren:','EN 1993-1-1, 5.2.1')}
+  ${MB('<mo>(</mo>',SB('K','e'),MO('+'),SB('α','cr'),MO('·'),SB('K','g'),'<mo>(</mo>',MI('σ'),'<mo>)</mo>','<mo>)</mo>',MO('·'),MI('φ'),MO('='),MN(0))}
+  <table><tr><th>Lastfall</th><th>α<sub>cr</sub></th><th>σ<sub>v,max</sub> [N/mm²]</th></tr>${Q.lcs.map(l=>`<tr><td>LF ${l.lc}</td><td>${l.alpha===Infinity?'∞ (kein Druck)':fx(l.alpha,3)}</td><td>${fx(l.smaxEx,1)}</td></tr>`).join('')}</table>
+  ${imgK?`<img src="${imgK}">`:''}`;
+  if(Q.gen){const g=Q.gen;h+=`<h3>5.3 Stabilitätsnachweis nach dem Allgemeinen Verfahren</h3>`
+    +L(MB(SB('α','ult,k'),MO('='),FR(SB('f','y'),SB('σ','v,Ed')),MO('='),FR(MN(fx(mp.fy,0)),MN(fx(g.sv,1))),MO('='),MN(fx(g.aU,3)),MO('&#8195;'),SB('λ̄','op'),MO('='),`<msqrt>${FR(SB('α','ult,k'),SB('α','cr,op'))}</msqrt>`,MO('='),`<msqrt>${FR(MN(fx(g.aU,3)),MN(fx(Q.crit.alpha,3)))}</msqrt>`,MO('='),MN(fx(g.lb,3))),'EN 1993-1-1, 6.3.4, Gl. (6.64)')
+    +L(MB(MI('Φ'),MO('='),MN('0,5'),MO('['),MN(1),MO('+'),MI('α'),MO('('),SB('λ̄','op'),MO('−'),MN('0,2'),MO(')'),MO('+'),SP(SB('λ̄','op'),MN(2)),MO(']'),MO('='),MN(fx(g.ph,3)),MO('&#8195;'),MI('χ'),MO('='),FR(MN(1),MI('Φ')+MO('+')+`<msqrt>${SP(MI('Φ'),MN(2))}${MO('−')}${SP(SB('λ̄','op'),MN(2))}</msqrt>`),MO('='),MN(fx(g.chi,3))),`Knicklinie ${P.curve} (α = ${fx(g.al,2)}), Gl. (6.49)`)
+    +L(MB(MI('η'),MO('='),FR(SB('γ','M1'),MI('χ')+MO('·')+SB('α','ult,k')),MO('='),FR(MN(fx(g.gM1,2)),MN(fx(g.chi,3))+MO('·')+MN(fx(g.aU,3))),MO('='),`<mn mathvariant="bold">${fx(g.eta,3)}</mn>`,MO(g.eta<=1?'≤':'&gt;'),MN(1)),'Gl. (6.63); γ<sub>M1</sub> = '+fx(g.gM1,2));}
+  else h+=L(Q.crit.alpha>=10?'α<sub>cr</sub> ≥ 10: Einflüsse aus Theorie II. Ordnung dürfen vernachlässigt werden.':'α<sub>cr</sub> &lt; 10: Einflüsse aus Theorie II. Ordnung sind gesondert zu erfassen (für Beton z. B. nach EN 1992-1-1, 5.8).','EN 1993-1-1, 5.2.1 (3)');
+  h+=`<p><b>Grenzen:</b> Das Scheibenmodell erfasst nur Knicken in der Scheibenebene. Das Ausweichen schlanker Streben aus der Ebene (Plattendicke t!), Beulen und Biegedrillknicken sind gesondert nachzuweisen – maßgebend oft für dünne Bleche. Element-Mittelwerte der Spannungen; Netz und Schwellwert beeinflussen die Ergebnisse. Beton unbewehrt mit Zugfestigkeit – bei Zugbereichen Bewehrung bzw. Stabwerkmodell (EN 1992-1-1, 6.5) vorsehen.</p>`;
+  return h;}
+
+/* ---------- Optimierung (SIMP, OC, Dichtefilter, optional Heaviside) ---------- */
+function startRun(){const M=buildMesh(),P=S.p,vf=clamp(num(P.vf),0.05,0.95);const x=new Float64Array(M.ne).fill(vf);
+  for(let e=0;e<M.ne;e++)if(M.pas[e])x[e]=M.pas[e]>0?1:0;
+  RUN={M,x,xT:new Float64Array(M.ne),xP:new Float64Array(M.ne),it:0,beta:1,lb:0,hist:[],change:1,vf,p:num(P.p)||3,heav:P.proj==='heaviside',maxit:Math.max(1,Math.round(num(P.maxit))),stop:false,t0:performance.now()};
+  phys(RUN);RES=null;POST=null;step();}
+function phys(R){const M=R.M;for(let e=0;e<M.ne;e++){let s=0;for(let k=M.Hp[e];k<M.Hp[e+1];k++)s+=M.Hw[k]*R.x[M.Hi[k]];R.xT[e]=s/M.Hs[e];}
+  if(R.heav){const b=R.beta,eta=0.5,den=Math.tanh(b*eta)+Math.tanh(b*(1-eta));for(let e=0;e<M.ne;e++)R.xP[e]=(Math.tanh(b*eta)+Math.tanh(b*(R.xT[e]-eta)))/den;}
+  else R.xP.set(R.xT);
+  for(let e=0;e<M.ne;e++)if(M.pas[e])R.xP[e]=M.pas[e]>0?1:0;}
+const Emin=1e-9;
+function step(){const R=RUN;if(!R||R.stop){render();return;}const M=R.M,p=R.p,ne=M.ne;
+  const Ee=new Float64Array(ne);for(let e=0;e<ne;e++)Ee[e]=Emin+Math.pow(R.xP[e],p)*(1-Emin);
+  const U=solve(M,Ee,M.F);if(!U){RUN=null;$('#stat').innerHTML='<b style="color:#c0392b">System kinematisch – Lager ergänzen</b>';render();return;}
+  const ce=new Float64Array(ne);let c=0;const KE=M.KE,ed=M.edof;
+  for(const u of U)for(let e=0;e<ne;e++){const o=e*8;let s=0;for(let a=0;a<8;a++){const ua=u[ed[o+a]];if(!ua)continue;const Ka=KE[a];let t=0;for(let b=0;b<8;b++)t+=Ka[b]*u[ed[o+b]];s+=ua*t;}ce[e]+=s;}
+  const dc=new Float64Array(ne),dv=new Float64Array(ne);
+  for(let e=0;e<ne;e++){c+=Ee[e]*ce[e];dc[e]=-p*Math.pow(R.xP[e],p-1)*(1-Emin)*ce[e];dv[e]=1;}
+  if(R.heav){const b=R.beta,eta=0.5,den=Math.tanh(b*eta)+Math.tanh(b*(1-eta));for(let e=0;e<ne;e++){const d=b*(1-Math.tanh(b*(R.xT[e]-eta))**2)/den;dc[e]*=d;dv[e]*=d;}}
+  for(let e=0;e<ne;e++)if(M.pas[e]){dc[e]=0;dv[e]=0;}
+  const fdc=new Float64Array(ne),fdv=new Float64Array(ne);// Filter der Sensitivitäten (Kettenregel)
+  for(let e=0;e<ne;e++){const a=dc[e]/M.Hs[e],b=dv[e]/M.Hs[e];for(let k=M.Hp[e];k<M.Hp[e+1];k++){const j=M.Hi[k];fdc[j]+=M.Hw[k]*a;fdv[j]+=M.Hw[k]*b;}}
+  // OC
+  const act=[];for(let e=0;e<ne;e++)if(!M.pas[e])act.push(e);const xo=Float64Array.from(R.x),mv=0.2;let l1=0,l2=1e9,xn=new Float64Array(ne);
+  while((l2-l1)/(l1+l2)>1e-4){const lm=(l1+l2)/2;for(const e of act){const B=Math.sqrt(Math.max(0,-fdc[e])/(Math.max(fdv[e],1e-12)*lm));xn[e]=Math.max(0,Math.max(xo[e]-mv,Math.min(1,Math.min(xo[e]+mv,xo[e]*B))));}
+    for(let e=0;e<ne;e++)if(M.pas[e])xn[e]=xo[e];R.x=xn;phys(R);let v=0;for(const e of act)v+=R.xP[e];if(v/act.length>R.vf)l1=lm;else l2=lm;xn=new Float64Array(ne);xn.set(R.x);}
+  let ch=0;for(const e of act)ch=Math.max(ch,Math.abs(R.x[e]-xo[e]));R.change=ch;R.it++;R.lb++;
+  let vol=0;for(const e of act)vol+=R.xP[e];vol/=act.length;R.hist.push(c);
+  RES={M,U,xP:Float64Array.from(R.xP),c,vol,it:R.it,Ee};
+  let done=R.it>=R.maxit;
+  if(R.heav&&R.beta<16&&(R.lb>=50||ch<=0.01)){R.beta*=2;R.lb=0;}
+  else if(ch<0.01&&(!R.heav||R.beta>=16))done=true;
+  if(R.hist.length>8){const a=R.hist[R.hist.length-1],b=R.hist[R.hist.length-6];if(Math.abs(a-b)/Math.abs(b)<1e-3&&ch<0.05&&(!R.heav||R.beta>=16))done=true;}
+  render();
+  if(done){RUN.stop=true;RES.done=true;RES.time=(performance.now()-R.t0)/1000;POST=null;inputs();render();return;}
+  setTimeout(step,0);}
+
+/* ---------- Darstellung ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let VIEW={s:1,ox:0,oy:0};
+function layout(){const r=cv.getBoundingClientRect();const dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=num(S.p.W),H=num(S.p.H),pad=60,s=Math.min((r.width-2*pad)/W,(r.height-2*pad)/H);VIEW={s,ox:(r.width-W*s)/2,oy:(r.height+H*s)/2,w:r.width,h:r.height};}
+const X=x=>VIEW.ox+x*VIEW.s,Y=y=>VIEW.oy-y*VIEW.s;
+function render(){layout();const W=num(S.p.W),H=num(S.p.H);ctx.clearRect(0,0,VIEW.w,VIEW.h);
+  ctx.fillStyle='#fff';ctx.fillRect(X(0),Y(H),W*VIEW.s,H*VIEW.s);
+  if(RES){const M=RES.M,img=ctx.createImageData(M.nx,M.ny);for(let i=0;i<M.nx;i++)for(let j=0;j<M.ny;j++){const v=Math.round(255*(1-clamp(RES.xP[i*M.ny+j],0,1))),o=((M.ny-1-j)*M.nx+i)*4;
+      img.data[o]=v;img.data[o+1]=v;img.data[o+2]=v;img.data[o+3]=255;}
+    const oc=document.createElement('canvas');oc.width=M.nx;oc.height=M.ny;oc.getContext('2d').putImageData(img,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,X(0),Y(H),W*VIEW.s,H*VIEW.s);
+    if(S.p.show==='spann')drawStress();
+    else if(S.p.show==='nachweis'&&RES.done){if(!POST)POST=postProcess();drawUtil();}
+    else if(S.p.show==='knick'&&RES.done){if(!POST)POST=postProcess();ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(X(0),Y(H),W*VIEW.s,H*VIEW.s);drawMode();}}
+  ctx.strokeStyle='#1f4e79';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.strokeRect(X(0),Y(H),W*VIEW.s,H*VIEW.s);ctx.setLineDash([]);
+  for(const r of S.pas){const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1);ctx.save();ctx.beginPath();ctx.rect(X(x0),Y(y1),(x1-x0)*VIEW.s,(y1-y0)*VIEW.s);ctx.clip();
+    ctx.strokeStyle=r.t==='void'?'rgba(192,57,43,.6)':'rgba(31,78,121,.7)';ctx.lineWidth=1;for(let d=-2000;d<2000;d+=9){ctx.beginPath();ctx.moveTo(X(x0)+d,Y(y0));ctx.lineTo(X(x0)+d+(y1-y0)*VIEW.s,Y(y1));ctx.stroke();}ctx.restore();
+    ctx.strokeStyle=r.t==='void'?'#c0392b':'#1f4e79';ctx.lineWidth=1.4;ctx.strokeRect(X(x0),Y(y1),(x1-x0)*VIEW.s,(y1-y0)*VIEW.s);}
+  for(const r of S.sup)drawSup(r);for(const l of S.loads)drawLoad(l);
+  if(drag&&drag.cur){ctx.strokeStyle='#2563eb';ctx.setLineDash([4,3]);ctx.lineWidth=1.4;const a=drag.p0,b=drag.cur;if(tool==='q'){ctx.beginPath();ctx.moveTo(X(a.x),Y(a.y));ctx.lineTo(X(b.x),Y(b.y));ctx.stroke();}else ctx.strokeRect(X(Math.min(a.x,b.x)),Y(Math.max(a.y,b.y)),Math.abs(b.x-a.x)*VIEW.s,Math.abs(b.y-a.y)*VIEW.s);ctx.setLineDash([]);}
+  // Maße
+  ctx.fillStyle='#5b6875';ctx.font='12px Inter, sans-serif';ctx.textAlign='center';ctx.fillText(fx(W,2)+' m',X(W/2),Y(0)+38);ctx.save();ctx.translate(X(0)-40,Y(H/2));ctx.rotate(-Math.PI/2);ctx.fillText(fx(H,2)+' m',0,0);ctx.restore();
+  status();chart();}
+function drawSup(r){ctx.save();ctx.strokeStyle='#1f2937';ctx.fillStyle='#e6ecf3';ctx.lineWidth=1.2;const pts=[];
+  if(Math.abs(r.x1-r.x0)<1e-9&&Math.abs(r.y1-r.y0)<1e-9)pts.push([r.x0,r.y0]);else{const n=Math.max(2,Math.round(Math.hypot(r.x1-r.x0,r.y1-r.y0)*VIEW.s/26));for(let i=0;i<=n;i++)pts.push([r.x0+(r.x1-r.x0)*i/n,r.y0+(r.y1-r.y0)*i/n]);
+    ctx.strokeStyle='#1f2937';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(r.x0),Y(r.y0));ctx.lineTo(X(r.x1),Y(r.y1));ctx.stroke();ctx.lineWidth=1.2;}
+  const W=num(S.p.W),H=num(S.p.H);
+  for(const[x,y]of pts){const px=X(x),py=Y(y);let ang=0;if(y>=H-1e-9)ang=Math.PI;else if(x<=1e-9&&y>1e-9)ang=Math.PI/2;else if(x>=W-1e-9&&y>1e-9)ang=-Math.PI/2;
+    ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,13);ctx.lineTo(8,13);ctx.closePath();ctx.fill();ctx.stroke();
+    if(r.t!=='fix'){ctx.beginPath();ctx.moveTo(-11,17);ctx.lineTo(11,17);ctx.stroke();}ctx.beginPath();ctx.moveTo(-11,r.t!=='fix'?20:14);ctx.lineTo(11,r.t!=='fix'?20:14);ctx.stroke();
+    if(r.t!=='fix'){ctx.fillStyle='#1f4e79';ctx.font='10px Inter, sans-serif';ctx.textAlign='center';ctx.fillText(r.t==='fixx'?'x':'y',0,31);ctx.fillStyle='#e6ecf3';}
+    ctx.restore();}
+  ctx.restore();}
+const LCC=['#c0392b','#b26a00','#6b4fa0'];
+function arrow(x0,y0,x1,y1,c){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();const a=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-9*Math.cos(a-0.4),y1-9*Math.sin(a-0.4));ctx.lineTo(x1-9*Math.cos(a+0.4),y1-9*Math.sin(a+0.4));ctx.fill();}
+function drawLoad(l){const c=LCC[(Math.round(num(l.lc))||1)-1]||'#c0392b',fxv=num(l.fx),fyv=num(l.fy),m=Math.hypot(fxv,fyv)||1,dx=fxv/m,dy=-fyv/m;
+  ctx.font='12px Inter, sans-serif';ctx.textAlign='center';
+  if(l.k==='F'){const px=X(l.x0),py=Y(l.y0);arrow(px-dx*46,py-dy*46,px,py,c);ctx.fillStyle=c;ctx.fillText(`${fg(m,3)} kN${S.p.lcN>1?' (LF '+l.lc+')':''}`,px-dx*58,py-dy*58-4);}
+  else{const n=Math.max(2,Math.round(Math.hypot(l.x1-l.x0,l.y1-l.y0)*VIEW.s/22));for(let i=0;i<=n;i++){const px=X(l.x0+(l.x1-l.x0)*i/n),py=Y(l.y0+(l.y1-l.y0)*i/n);arrow(px-dx*26,py-dy*26,px,py,c);}
+    ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(X(l.x0)-dx*26,Y(l.y0)-dy*26);ctx.lineTo(X(l.x1)-dx*26,Y(l.y1)-dy*26);ctx.stroke();ctx.fillStyle=c;
+    ctx.fillText(`${fg(m,3)} kN/m${S.p.lcN>1?' (LF '+l.lc+')':''}`,(X(l.x0)+X(l.x1))/2-dx*40,(Y(l.y0)+Y(l.y1))/2-dy*40-4);}}
+function elStress(M,u,e){const ed=M.edof,o=e*8;const ue=[];for(let a=0;a<8;a++)ue.push(u[ed[o+a]]);
+  const hx=M.hx*1000,hy=M.hy*1000;// mm; B in Elementmitte für Rechteck hx×hy
+  const ex=(-ue[0]+ue[2]+ue[4]-ue[6])/(2*hx),ey=(-ue[1]-ue[3]+ue[5]+ue[7])/(2*hy),gxy=(-ue[0]-ue[2]+ue[4]+ue[6])/(2*hy)+(-ue[1]+ue[3]+ue[5]-ue[7])/(2*hx);
+  const D=M.D;return[D[0][0]*ex+D[0][1]*ey,D[1][0]*ex+D[1][1]*ey,D[2][2]*gxy];}
+function drawStress(){const M=RES.M,u=RES.U[0];const step=Math.max(1,Math.round(Math.max(M.nx,M.ny)/45));const sz=step*Math.min(M.hx,M.hy)*VIEW.s*0.85;
+  ctx.lineWidth=1.6;for(let i=Math.floor(step/2);i<M.nx;i+=step)for(let j=Math.floor(step/2);j<M.ny;j+=step){const e=i*M.ny+j;if(RES.xP[e]<0.5)continue;
+    const[sx,sy,txy]=elStress(M,u,e);const m=(sx+sy)/2,r=Math.hypot((sx-sy)/2,txy),s1=m+r,s2=m-r,a1=0.5*Math.atan2(2*txy,sx-sy);
+    const[s,a]=Math.abs(s1)>=Math.abs(s2)?[s1,a1]:[s2,a1+Math.PI/2];const cx=X((i+.5)*M.hx),cy=Y((j+.5)*M.hy),dx=Math.cos(a)*sz/2,dy=-Math.sin(a)*sz/2;
+    ctx.strokeStyle=s>0?'#2563eb':'#e03b2b';ctx.beginPath();ctx.moveTo(cx-dx,cy-dy);ctx.lineTo(cx+dx,cy+dy);ctx.stroke();}}
+function status(){const P=S.p;let t='';if(RES){const E=matProps().E,th=num(P.t);const umax=Math.max(...RES.U.map(u=>RES.M.loadNodes.reduce((m,n)=>Math.max(m,Math.hypot(u[2*n],u[2*n+1])),0)))/(E*th);
+    t=`Iteration <b>${RES.it}</b> · Nachgiebigkeit c = <b>${fg(RES.c/(E*th)/1e6,4)} kNm</b> · Volumen <b>${fx(RES.vol*100,1)} %</b> · |u|<sub>Last,max</sub> = <b>${fg(umax,3)} mm</b> · Änderung ${fx(RUN?RUN.change:0,3)}${RUN&&RUN.heav?' · β = '+RUN.beta:''}${RES.done?` · <b style="color:#1e7d4f">fertig</b> (${fx(RES.time,1)} s)`:RUN&&!RUN.stop?' · läuft …':''}`;}
+  else{const M=MESH||buildMesh();t=`Netz ${M.nx} × ${M.ny} = ${M.ne} Elemente · ${M.ndof} Freiheitsgrade`;}
+  $('#stat').innerHTML=t;}
+function chart(){const c=$('#chart'),g=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;g.setTransform(dpr,0,0,dpr,0,0);const w=c.clientWidth,h=c.clientHeight;g.clearRect(0,0,w,h);
+  const hs=RUN?RUN.hist:[];if(hs.length<2)return;const mn=Math.min(...hs),mx=Math.max(...hs.slice(Math.min(3,hs.length-1)));g.strokeStyle='#1f4e79';g.lineWidth=1.5;g.beginPath();
+  hs.forEach((v,i)=>{const x=4+(w-8)*i/(hs.length-1),y=h-4-(h-8)*(Math.min(v,mx)-mn)/Math.max(mx-mn,1e-12);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.fillStyle='#5b6875';g.font='10px Inter, sans-serif';g.fillText('Nachgiebigkeit',6,11);}
+
+/* ---------- Eingabe ---------- */
+const row=(l,i)=>`<label class="row"><span>${l}</span>${i}</label>`;
+const inp=(k,ph='')=>`<input data-p="${k}" value="${esc(String(S.p[k]).replace('.',','))}" inputmode="decimal"${ph?` placeholder="${ph}"`:''}>`;
+const sel=(k,o)=>`<select data-p="${k}">${o.map(([a,b])=>`<option value="${a}"${String(S.p[k])===String(a)?' selected':''}>${b}</option>`).join('')}</select>`;
+function inputs(){const P=S.p;const lcOpt=n=>Array.from({length:P.lcN},(_,i)=>`<option value="${i+1}"${+n===i+1?' selected':''}>LF ${i+1}</option>`).join('');
+  $('#inp').innerHTML=`<h3>Bauraum</h3>${row('Breite [m]',inp('W'))}${row('Höhe [m]',inp('H'))}${row('Auflösung',sel('res',[[60,'grob (60)'],[90,'mittel (90)'],[120,'fein (120)'],[160,'sehr fein (160)']]))}
+  <h3>Optimierung</h3>${row('Volumenanteil',inp('vf'))}${row('Bestrafung p',inp('p'))}${row('Filterradius [El.]',inp('rmin'))}${row('Projektion',sel('proj',[['dichte','Dichtefilter'],['heaviside','Dichtefilter + Heaviside (scharf)']]))}${row('max. Iterationen',inp('maxit'))}${row('Lastfälle',sel('lcN',[[1,'1'],[2,'2'],[3,'3']]))}
+  <h3>Werkstoff und Bauteil</h3>${row('Werkstoff',sel('mat',Object.entries(MATS).map(([k,v])=>[k,v.n])))}${P.mat==='eig'?row('E [N/mm²]',inp('E'))+row('ν',inp('nu'))+row('f_d [N/mm²]',inp('fd')):''}${row('Dicke t [mm]',inp('t'))}${MATS[P.mat]&&MATS[P.mat].fy?row('Knicklinie',sel('curve',[['a0','a₀'],['a','a'],['b','b'],['c','c'],['d','d']]))+row('γ_M0 / γ_M1',`<span style="display:flex;gap:4px">${inp('gM0')}${inp('gM1')}</span>`):''}
+  ${row('Anzeige',sel('show',[['dichte','Dichte'],['spann','Dichte + Hauptspannungen (LF 1)'],['nachweis','Ausnutzung (Bauteil)'],['knick','Knickfigur (Bauteil)']]))}
+  <div class="note">Rechenzeit wächst bei quadratischen Bauräumen stark mit der Auflösung – erst grob probieren, dann fein. E und t ändern nur die Verformungen, nicht die Form. Ziel: minimale Nachgiebigkeit (maximale Steifigkeit) bei gegebenem Materialvolumen; bei mehreren Lastfällen die Summe.</div><h3>Nachweise</h3><div id="post">${postHTML()}</div>
+  <h3>Lager</h3><div class="list">${S.sup.map(r=>`<div><span>${{fix:'Festlager',fixx:'Lager x',fixy:'Lager y'}[r.t]} (${fg(r.x0)}; ${fg(r.y0)})${Math.hypot(r.x1-r.x0,r.y1-r.y0)>1e-9?` – (${fg(r.x1)}; ${fg(r.y1)})`:''}</span><button data-del="sup:${r.id}">✕</button></div>`).join('')||'<div class="note">Werkzeug wählen und in den Bauraum klicken oder einen Bereich aufziehen.</div>'}</div>
+  <h3>Lasten (kN bzw. kN/m, y nach oben)</h3><div class="list">${S.loads.map(l=>`<div><span>${l.k==='F'?'F':'q'}</span>x<input data-l="${l.id}:fx" value="${String(l.fx).replace('.',',')}">y<input data-l="${l.id}:fy" value="${String(l.fy).replace('.',',')}">${P.lcN>1?`<select data-l="${l.id}:lc">${lcOpt(l.lc)}</select>`:''}<button data-del="loads:${l.id}">✕</button></div>`).join('')||'<div class="note">Noch keine Last.</div>'}</div>
+  <h3>Bereiche</h3><div class="list">${S.pas.map(r=>`<div><span>${r.t==='void'?'Aussparung':'Festbereich'} ${fg(Math.abs(r.x1-r.x0))} × ${fg(Math.abs(r.y1-r.y0))} m</span><button data-del="pas:${r.id}">✕</button></div>`).join('')||'<div class="note">keine</div>'}</div>
+  <h3>Protokollkopf</h3>${['proj|Projekt','pos|Position','bearb|Bearbeiter'].map(s=>{const[k,l]=s.split('|');return row(l,`<input data-k="${k}" value="${esc(P.kopf[k])}">`);}).join('')}`;}
+$('#inp').addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.p){POST=null;S.p[el.dataset.p]=el.tagName==='SELECT'?el.value:el.value.replace(',','.');if(el.dataset.p==='lcN')S.p.lcN=+el.value;save();MESH=null;if(['show'].includes(el.dataset.p)){render();return;}if(el.dataset.p==='mat'){const m=MATS[el.value];if(m.E){S.p.E=m.E;S.p.nu=m.nu;}}if(el.tagName==='SELECT')inputs();RES=RES&&['E','nu','t','mat','fd','curve','gM0','gM1'].includes(el.dataset.p)?RES:null;if(!RES)POST=null;else inputs();render();return;}
+  if(el.dataset.l){const[id,k]=el.dataset.l.split(':');const l=S.loads.find(q=>q.id===id);if(l){l[k]=k==='lc'?+el.value:num(el.value);save();render();}return;}
+  if(el.dataset.k){S.p.kopf[el.dataset.k]=el.value;save();}});
+$('#inp').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const[arr,id]=b.dataset.del.split(':');S[arr]=S[arr].filter(q=>q.id!==id);save();MESH=null;inputs();render();});
+const HINT={fix:'Klick = Festlager am nächsten Knoten · Rechteck aufziehen = alle Knoten darin halten',fixx:'Nur horizontal gehalten (Klick oder Rechteck)',fixy:'Nur vertikal gehalten (Klick oder Rechteck)',
+  F:'Klick setzt eine Einzellast (100 kN nach unten) – Werte links ändern',q:'Linie aufziehen = Linienlast 10 kN/m nach unten',void:'Rechteck aufziehen = Aussparung (dort kein Material)',solid:'Rechteck aufziehen = Festbereich (immer Material, z. B. Fahrbahn)'};
+function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));$('#hint').textContent=HINT[t];}
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+const toW=ev=>{const r=cv.getBoundingClientRect();const W=num(S.p.W),H=num(S.p.H);return{x:clamp((ev.clientX-r.left-VIEW.ox)/VIEW.s,0,W),y:clamp((VIEW.oy-(ev.clientY-r.top))/VIEW.s,0,H)};};
+const snapP=p=>{const M=MESH||buildMesh();return{x:Math.round(p.x/M.hx)*M.hx,y:Math.round(p.y/M.hy)*M.hy};};
+cv.addEventListener('pointerdown',ev=>{if(RUN&&!RUN.stop)return;drag={p0:snapP(toW(ev)),cur:null};cv.setPointerCapture(ev.pointerId);});
+cv.addEventListener('pointermove',ev=>{if(!drag)return;drag.cur=snapP(toW(ev));render();});
+cv.addEventListener('pointerup',ev=>{if(!drag)return;const a=drag.p0,b=drag.cur||a,big=Math.hypot(b.x-a.x,b.y-a.y)>1e-9;drag=null;
+  if(tool==='fix'||tool==='fixx'||tool==='fixy')S.sup.push({id:uid(),t:tool,x0:a.x,y0:a.y,x1:b.x,y1:b.y});
+  else if(tool==='F')S.loads.push({id:uid(),k:'F',x0:a.x,y0:a.y,x1:a.x,y1:a.y,fx:0,fy:-100,lc:1});
+  else if(tool==='q'){if(!big){render();return;}S.loads.push({id:uid(),k:'q',x0:a.x,y0:a.y,x1:b.x,y1:b.y,fx:0,fy:-10,lc:1});}
+  else if(tool==='void'||tool==='solid'){if(Math.abs(b.x-a.x)<1e-9||Math.abs(b.y-a.y)<1e-9){render();return;}S.pas.push({id:uid(),t:tool,x0:a.x,y0:a.y,x1:b.x,y1:b.y});}
+  RES=null;POST=null;MESH=null;save();inputs();render();});
+$('#bRun').onclick=()=>{if(RUN&&!RUN.stop)return;MESH=null;startRun();};
+$('#bStop').onclick=()=>{if(RUN){RUN.stop=true;if(RES){RES.done=true;RES.time=(performance.now()-RUN.t0)/1000;}POST=null;inputs();render();}};
+$('#tpl').onchange=e=>{if(!e.target.value)return;if(RUN)RUN.stop=true;const k=S.p.kopf;S=tpl(e.target.value);S.p.kopf=k;e.target.value='';RES=null;RUN=null;MESH=null;save();inputs();render();};
+window.addEventListener('resize',render);
+
+/* ---------- Bild, Datei, Protokoll ---------- */
+function pngURL(){const W=num(S.p.W),H=num(S.p.H);const old=cv.style.cssText;const wrap=$('#cvWrap');const ow=wrap.style.width,oh=wrap.style.height;
+  const sc=Math.min(1600/W,800/H);wrap.style.width=(W*sc+120)+'px';wrap.style.height=(H*sc+120)+'px';render();const url=cv.toDataURL('image/png');wrap.style.width=ow;wrap.style.height=oh;cv.style.cssText=old;render();return url;}
+$('#bPng').onclick=()=>{const a=document.createElement('a');a.href=pngURL();a.download='topologie.png';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),300);};
+$('#bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='topologie.json';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),300);};
+$('#bOpen').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.p){S=o;S.p=Object.assign({...DEFP},S.p);RES=null;RUN=null;MESH=null;save();inputs();render();}}catch(err){}e.target.value='';};
+const MI=s=>`<mi>${s}</mi>`,MN=v=>`<mn>${v}</mn>`,MO=s=>`<mo>${s}</mo>`,SB=(b,s)=>`<msub><mi>${b}</mi><mi mathvariant="normal">${s}</mi></msub>`,SP=(b,s)=>`<msup><mrow>${b}</mrow><mrow>${s}</mrow></msup>`,
+  FR=(a,b)=>`<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`,MB=(...a)=>`<math display="block">${a.join('')}</math>`;
+const MT=s=>`<mtext>${s}</mtext>`;
+const L=(t,r='')=>`<div class="ln"><div>${t}</div><div class="ref">${r}</div></div>`;
+function report(){const P=S.p,k=P.kopf,M=MESH||buildMesh();const img=pngURL();const E=matProps().E,th=num(P.t);
+  const umax=RES?Math.max(...RES.U.map(u=>RES.M.loadNodes.reduce((m,n)=>Math.max(m,Math.hypot(u[2*n],u[2*n+1])),0)))/(E*th):NaN;
+  const hs=RUN?RUN.hist:[];let ch='';if(hs.length>1){const w=600,h=160,mn=Math.min(...hs),mx=Math.max(...hs.slice(Math.min(3,hs.length-1)));
+    ch=`<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%"><rect x="40" y="6" width="${w-50}" height="${h-30}" fill="none" stroke="#9aa5b1"/><polyline fill="none" stroke="#1f4e79" stroke-width="2" points="${hs.map((v,i)=>`${40+(w-50)*i/(hs.length-1)},${6+(h-30)*(1-(Math.min(v,mx)-mn)/Math.max(mx-mn,1e-12))}`).join(' ')}"/><text x="${w/2}" y="${h-6}" font-size="11" text-anchor="middle" fill="#5b6875">Iteration (1 … ${hs.length})</text><text x="34" y="14" font-size="10" text-anchor="end" fill="#5b6875">max</text><text x="34" y="${h-26}" font-size="10" text-anchor="end" fill="#5b6875">min</text></svg>`;}
+  $('#rep').innerHTML=`<div class="rhead"><div><b>${esc(k.proj||'Projekt')}</b><br>${esc(k.pos||'')}</div><div style="text-align:right">${k.bearb?'Bearbeiter: '+esc(k.bearb)+'<br>':''}Datum: ${new Date().toLocaleDateString('de-DE')}</div></div>
+  <h1>Topologieoptimierung</h1><p>Steifigkeitsmaximale Materialverteilung in einer ebenen Scheibe (SIMP-Verfahren) als Entwurfsgrundlage</p>
+  <h2>1 Bauraum, Lager, Lasten</h2>
+  <table><tr><th>Bauraum</th><th>Netz</th><th>Volumenanteil</th><th>p</th><th>Filterradius</th><th>Projektion</th><th>E / ν / t</th></tr><tr><td>${fx(num(P.W),2)} × ${fx(num(P.H),2)} m</td><td>${M.nx} × ${M.ny} Elemente (Q4)</td><td>${fx(num(P.vf)*100,0)} %</td><td>${fx(num(P.p),1)}</td><td>${fx(num(P.rmin),2)} El.</td><td>${P.proj==='heaviside'?'Dichtefilter + Heaviside':'Dichtefilter'}</td><td>${fx(E,0)} N/mm² / ${fx(num(P.nu),2)} / ${fx(th,0)} mm</td></tr></table>
+  <table><tr><th>Lager</th><th>von (x; y) [m]</th><th>bis (x; y) [m]</th></tr>${S.sup.map(r=>`<tr><td>${{fix:'Festlager (x, y)',fixx:'Lager x',fixy:'Lager y'}[r.t]}</td><td>${fg(r.x0)}; ${fg(r.y0)}</td><td>${fg(r.x1)}; ${fg(r.y1)}</td></tr>`).join('')}</table>
+  <table><tr><th>Last</th><th>LF</th><th>Ort (x; y) [m]</th><th>F<sub>x</sub></th><th>F<sub>y</sub></th></tr>${S.loads.map(l=>`<tr><td>${l.k==='F'?'Einzellast [kN]':'Linienlast [kN/m]'}</td><td>${l.lc||1}</td><td>${fg(l.x0)}; ${fg(l.y0)}${l.k==='q'?` – ${fg(l.x1)}; ${fg(l.y1)}`:''}</td><td>${fg(num(l.fx))}</td><td>${fg(num(l.fy))}</td></tr>`).join('')}</table>
+  ${S.pas.length?`<table><tr><th>Bereich</th><th>von (x; y) [m]</th><th>bis (x; y) [m]</th></tr>${S.pas.map(r=>`<tr><td>${r.t==='void'?'Aussparung':'Festbereich'}</td><td>${fg(r.x0)}; ${fg(r.y0)}</td><td>${fg(r.x1)}; ${fg(r.y1)}</td></tr>`).join('')}</table>`:''}
+  <h2>2 Ergebnis</h2><img src="${img}">
+  ${RES?`<table><tr><th>Iterationen</th><th>Volumen</th><th>Nachgiebigkeit c</th><th>max. Verschiebung an Lastpunkten (Betrag aus u_x und u_z)</th><th>Status</th></tr><tr><td>${RES.it}</td><td>${fx(RES.vol*100,1)} %</td><td>${fg(RES.c/(E*th)/1e6,4)} kNm</td><td>${fg(umax,3)} mm</td><td>${RES.done?'konvergiert bzw. beendet':'Zwischenstand'}</td></tr></table>${ch}`:'<p>Noch nicht gerechnet.</p>'}
+  <h2>3 Verfahren</h2>
+  ${L('Elementdichten ρ<sub>e</sub> ∈ [0; 1] als Entwurfsvariablen, Steifigkeit nach SIMP:','Bendsøe/Sigmund (2003)')}
+  ${MB(SB('E','e'),MO('='),SB('E','min'),MO('+'),SP(SB('ρ','e'),MI('p')),MO('·'),MO('('),SB('E','0'),MO('−'),SB('E','min'),MO(')'))}
+  ${L('Zielfunktion: minimale Nachgiebigkeit (maximale Steifigkeit) unter einer Volumenbedingung, bei mehreren Lastfällen die Summe:')}
+  ${MB(MI('min'),MI('c'),MO('='),MO('∑'),SP(SB('F','j'),MI('T')),SB('u','j'),MO('&#8195;'),MI('mit'),MO('&#8195;'),MI('K'),MO('(ρ)'),SB('u','j'),MO('='),SB('F','j'),MO(','),MO('&#8195;'),FR(MI('V')+MO('(ρ)'),SB('V','0')),MO('='),MI('f'))}
+  ${L('Sensitivität und Aktualisierung nach dem Optimalitätskriterien-Verfahren (Schrittweite 0,2, Lagrange-Multiplikator λ durch Bisektion), Dichtefilter mit linear abnehmender Wichtung im Radius r<sub>min</sub> gegen Schachbrettmuster und Netzabhängigkeit:','Andreassen u. a. (2011), „top88“')}
+  ${MB(FR(MI('∂')+MI('c'),MI('∂')+SB('ρ','e')),MO('='),MO('−'),MI('p'),SP(SB('ρ','e'),MI('p')+MO('−')+MN(1)),MO('('),SB('E','0'),MO('−'),SB('E','min'),MO(')'),SP(SB('u','e'),MI('T')),SB('k','0'),SB('u','e'),MO('&#8195;'),SB('ρ','e,neu'),MO('='),SB('ρ','e'),SP(MO('('),MO(''))+FR(MO('−')+MI('∂')+MI('c')+MO('/')+MI('∂')+SB('ρ','e'),MI('λ')+MO('·')+MI('∂')+MI('V')+MO('/')+MI('∂')+SB('ρ','e')),SP(MO(')'),FR(MN(1),MN(2))))}
+  ${L(`Finite Elemente: bilineare Viereckelemente (Q4, ebener Spannungszustand), ${M.ndof} Freiheitsgrade, Band-Cholesky. Abbruch, wenn sich die Dichten um weniger als 0,01 ändern oder die Nachgiebigkeit über fünf Iterationen um weniger als 1 ‰.`)}
+  <h2>4 Hinweise zur Interpretation</h2>
+  <p>Das Ergebnis ist ein Entwurfsvorschlag für den Kraftfluss, kein bemessenes Bauteil: die dunklen Bereiche sind als Druckstreben und Zugbänder bzw. Gurte zu lesen (Anzeige „Hauptspannungen“: blau Zug, rot Druck) und konstruktiv in Stäbe, Bleche oder ein Stabwerkmodell zu übersetzen. Spannungen und Knicken in der Scheibenebene sind nicht Teil der Optimierung, sondern werden in Abschnitt 5 am daraus abgeleiteten Bauteil nachgewiesen; Knicken aus der Ebene, Anschlüsse, Fertigung und weitere Lastfälle sind gesondert zu prüfen. Das Ergebnis hängt von Netz, Filterradius und Volumenanteil ab.</p>
+  ${RES&&RES.done?postReport():''}
+  <p class="foot">Erstellt mit Topologieoptimierung (SIMP) · ${new Date().toLocaleString('de-DE')}</p>`;}
+$('#bPrint').onclick=()=>{report();setTimeout(()=>window.print(),100);};
+
+inputs();setTool('fix');render();
+if(FRESH)setTimeout(()=>$('#bRun').click(),100);// Erstbesuch: Beispiel sofort optimieren (Stopp bleibt aktiv)
+}
+</script>
+</body>
+</html>

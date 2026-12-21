@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statikskizze – Knicklängen</title>
+<meta name="tool-title" content="Statikskizze">
+<meta name="tool-description" content="Statische Systeme zeichnen (Stäbe, Lager, Gelenke, Lasten), Schnittgrößen und Knicklängen per Stabilitätsanalyse mit Protokoll; Bild direkt in VCmaster kopieren.">
+<meta name="tool-tags" content="Skizzen, Stabilität, Schnittgrößen">
+<meta name="tool-icon" content="skizze">
+<meta name="tool-status" content="fertig">
+<meta name="tool-version" content="1.0">
+<meta name="description" content="Browser-Editor für statische Systeme mit Schnittgrößen und Knicklängenermittlung (lineare Stabilitätsanalyse) inkl. Ausdrucksprotokoll.">
+<style>
+:root{--line:#1f2937;--blue:#1f4e79;--mute:#5b6875;--bg:#f4f6f9;--panel:#fff;--bd:#dde3ea;--acc:#2563eb;--red:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--line);background:var(--bg)}
+body{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 10px 0 0;color:var(--blue);font-weight:700;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mute);margin-left:4px}
+.sep{width:1px;height:22px;background:var(--bd);margin:0 4px}
+.grow{flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b7c3d0;background:#f7f9fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover{background:#173d60}
+header select{border:1px solid var(--bd);border-radius:6px;padding:5px 6px;background:#fff}
+main{display:grid;grid-template-columns:200px 1fr 290px;min-height:0}
+#palette{background:var(--panel);border-right:1px solid var(--bd);overflow:auto;padding:6px 8px 16px}
+#palette h3,#props h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:12px 6px 6px;font-weight:600}
+.tool{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;cursor:pointer;user-select:none;touch-action:none;border:1px solid transparent}
+.tool:hover{background:#f1f4f8}
+.tool.on{background:#e8f0fb;border-color:#bcd0ec}
+.tool svg{width:36px;height:30px;flex:none}
+.tool span{flex:1}
+kbd{font:11px ui-monospace,Consolas,monospace;color:var(--mute);border:1px solid var(--bd);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fafbfc}
+#stage{position:relative;min-width:0;min-height:0;background:#fbfcfd;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+#stage.c-x #cv{cursor:crosshair}
+#stage.c-pan #cv{cursor:grabbing}
+#status{position:absolute;left:10px;bottom:8px;right:10px;display:flex;gap:16px;font-size:12.5px;color:var(--mute);pointer-events:none}
+#status b{color:var(--line);font-weight:600}
+#hint{flex:1}
+#props{background:var(--panel);border-left:1px solid var(--bd);overflow:auto;padding:4px 12px 20px}
+.row{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:8px;margin:6px 0}
+.row>span{color:var(--mute);font-size:13px}
+.row input:not([type=checkbox]),.row select,.row textarea{width:100%;border:1px solid var(--bd);border-radius:6px;padding:5px 7px;background:#fff;min-width:0}
+.row textarea{resize:vertical;min-height:54px}
+.row input[type=checkbox]{justify-self:start;width:16px;height:16px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btns button{padding:4px 8px}
+button.del{color:var(--red)}
+.info{font-size:13px;margin:6px 0;color:var(--line)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.55}
+.note ul{padding-left:16px;margin:4px 0}
+#ghost{position:fixed;pointer-events:none;z-index:9;display:none;background:#fff;border:1px solid #bcd0ec;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:4px 6px}
+#ghost svg{width:36px;height:30px;display:block}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;max-width:80vw}
+#toast.on{opacity:1}
+#content .sel line:not(.hit),#content .sel path,#content .sel polygon,#content .sel polyline,#content .sel circle:not(.nh){stroke:var(--acc)!important}
+#content .sel text{fill:var(--acc)!important}
+#stage.t-select #content g[data-id]:hover line:not(.hit),#stage.t-select #content g[data-id]:hover path{stroke:#4f7fd9}
+#stage.t-select #content g[data-id]:hover text{fill:#4f7fd9}
+.nh{fill:transparent}
+.nh:hover{fill:rgba(37,99,235,.22)}
+.kt{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+.kt th,.kt td{border-bottom:1px solid var(--bd);padding:3px 4px;text-align:right;font-weight:400}
+.kt th{color:var(--mute);font-size:11.5px}
+.kt td:first-child,.kt th:first-child{text-align:left}
+#report{position:fixed;inset:0;background:#e3e8ee;overflow:auto;z-index:20}
+#report .rbar{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid var(--bd);z-index:2}
+#report .rbar b{color:var(--blue)}
+.page{background:#fff;width:210mm;margin:18px auto 40px;padding:15mm 15mm 16mm;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:10pt;line-height:1.45;color:#111}
+.page h1{font-size:15pt;color:var(--blue);margin:8px 0 2px}
+.page .sub{margin:0 0 6px;color:var(--mute)}
+.page h2{font-size:11.5pt;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:2px;margin:18px 0 8px;break-after:avoid}
+.page h3{font-size:10.5pt;margin:12px 0 4px;break-after:avoid}
+.page table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9pt;break-inside:avoid}
+.page th,.page td{border:1px solid #c9d2dc;padding:3px 6px;text-align:left;vertical-align:top}
+.page th{background:#eef2f7;font-weight:600}
+.page .rhead{display:flex;justify-content:space-between;border-bottom:1px solid #c9d2dc;padding-bottom:6px;font-size:9pt;color:#333}
+.page .ln{display:grid;grid-template-columns:1fr 36mm;gap:10px;margin:3px 0;align-items:baseline}
+.page .ref{font-size:8pt;color:var(--mute);border-left:1px solid #c9d2dc;padding-left:6px}
+.page .blk{break-inside:avoid;border-left:3px solid #dbe4ee;padding:2px 0 4px 10px;margin:8px 0}
+.page .fig{text-align:center;margin:8px 0;break-inside:avoid}
+.page .cap{text-align:center;font-size:9pt;color:var(--mute);margin:0 0 8px}
+.page .note2{font-size:8.5pt;color:#444}
+.page .warn{color:#b26a00}
+.page .foot{margin-top:18px;font-size:8pt;color:var(--mute);border-top:1px solid #c9d2dc;padding-top:4px}
+.page math[display=block]{margin:6px 0 8px;font-size:11pt}
+@media print{@page{size:A4;margin:14mm 14mm 16mm}
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ body>header,body>main,#ghost,#toast,#report .rbar{display:none!important}
+ #report{position:static;background:#fff;overflow:visible}
+ .page{width:auto;margin:0;padding:0;box-shadow:none}}
+@media (max-width:980px){main{grid-template-columns:170px 1fr}#props{display:none}}
+</style>
+<script src="../assets/plankopf.js"></script>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="../index.html" title="Alle Werkzeuge" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #dde3ea;border-radius:7px;color:#1f4e79;text-decoration:none;font-size:17px;margin-right:6px">⌂</a>
+  <h1>Statikskizze<small>Schnittgrößen &amp; Knicklängen</small></h1>
+  <select id="tpl" title="Vorlage laden">
+    <option value="">Vorlage …</option>
+    <option value="einfeld">Einfeldträger</option>
+    <option value="krag">Kragarm</option>
+    <option value="einfeldkrag">Einfeldträger mit Kragarm</option>
+    <option value="zweifeld">Zweifeldträger</option>
+    <option value="gerber">Gerberträger</option>
+    <option value="rahmen">Rahmen eingespannt</option>
+    <option value="dreigelenk">Dreigelenkrahmen</option>
+    <option value="fachwerk">Fachwerkträger</option>
+    <option value="pv">PV-Unterkonstruktion</option>
+    <optgroup label="Knicken">
+    <option value="euler1">Euler-Fall 1 – Kragstütze</option>
+    <option value="euler2">Euler-Fall 2 – gelenkig/gelenkig</option>
+    <option value="euler3">Euler-Fall 3 – eingespannt/gelenkig</option>
+    <option value="euler4">Euler-Fall 4 – beidseitig eingespannt</option>
+    <option value="kdfeder">Stütze mit Drehfeder am Fuß</option>
+    <option value="zwhalt">Stütze mit Zwischenhalt</option>
+    <option value="krahmen">Rahmen eingespannt, verschieblich</option>
+    <option value="zweigelenk">Zweigelenkrahmen</option>
+    <option value="pendel">Kragstütze + Pendelstütze</option>
+    </optgroup>
+  </select>
+  <button id="bNew" title="Leere Zeichnung">Neu</button>
+  <div class="sep"></div>
+  <button id="bOpen" title="Projektdatei (.json) öffnen">Öffnen</button>
+  <button id="bSave" title="Projektdatei (.json) speichern  (Strg+S)">Speichern</button>
+  <div class="sep"></div>
+  <button id="bUndo" title="Rückgängig (Strg+Z)">↶</button>
+  <button id="bRedo" title="Wiederholen (Strg+Y)">↷</button>
+  <button id="bFit" title="Zeichnung einpassen (Pos1)">Einpassen</button>
+  <div class="grow"></div>
+  <button id="bRep" title="Ausdrucksprotokoll der Knicklängenermittlung">Protokoll</button>
+  <button id="bLink" title="Zeichnung als Link teilen">Link teilen</button>
+  <button id="bSvg" title="Als SVG herunterladen">SVG</button>
+  <button id="bPng" title="Als PNG herunterladen">PNG</button>
+  <button id="bCopy" class="pri" title="Als Bild in die Zwischenablage (Strg+Shift+C)">Bild kopieren</button>
+</header>
+<main>
+  <aside id="palette"></aside>
+  <div id="stage" class="t-select">
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg" font-family="Inter, DejaVu Sans, sans-serif" font-size="15">
+      <defs id="defs"></defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+      <g id="world"><g id="content"></g><g id="overlay"></g></g>
+    </svg>
+    <div id="status"><span id="hint"></span><span id="coord"></span><span id="zoom"></span></div>
+  </div>
+  <aside id="props"></aside>
+</main>
+<svg id="msvg" style="position:absolute;left:-10000px;top:0;width:10px;height:10px" font-family="Inter, DejaVu Sans, sans-serif" font-size="15"><g id="measure"></g></svg>
+<div id="ghost"></div>
+<div id="toast"></div>
+<div id="report" hidden><div class="rbar"><b>Ausdrucksprotokoll – Knicklängen</b><span class="grow"></span><button id="rPrint" class="pri">Drucken / als PDF speichern</button><button id="rClose">Schließen</button></div><div id="rpage"></div></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: Knicklängen aus linearer Verzweigungslastanalyse (Stabwerk, Weggrößenverfahren); Begriffe nach DIN EN 1993-1-1:2010-12, DIN EN 1995-1-1:2010-12 und DIN EN 1992-1-1:2011-01, jeweils mit Nationalem Anhang</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script>
+'use strict';
+/* ---------- Grundlagen ---------- */
+const $=s=>document.querySelector(s);
+const C={line:'#1f2937',f1:'#e6ecf3',f2:'#cfd9e5',kraft:'#c0392b',mass:'#5b6875',titel:'#1f4e79',acc:'#2563eb'};
+const TXTC={n:'#1f2937',b:'#1f4e79',r:'#c0392b',g:'#5b6875'};
+const MARK='<marker id="pf-kraft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="pf-spann" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26a00"/></marker><marker id="pf-hinweis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6875"/></marker>';
+const STORE='statikskizze.v1';
+const SUP=['fest','los','einsp','feder','dfeder','fuehr'];
+const DEFSET={S:60,grid:0.25,autoDim:true,showVals:true,nodeNr:false,title:'',dM:true,dV:true,dN:false,dH:45,dK:true,kFig:1,kSub:10,E0:210000,I0:3690,proj:'',pos:'',bearb:''};
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0;};
+const r6=v=>Math.round(v*1e6)/1e6;
+const r=v=>Math.round(v*10)/10;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fN=v=>{v=r6(+v);return String(Math.abs(v)<1e-9?0:v).replace('.',',');};               // Werte, Eingabefelder
+const fD=v=>(+v).toFixed(2).replace('.',',');                                                  // Maße
+const pt=p=>`${r(p.x)},${r(p.y)}`;
+const L2=(a,b)=>`x1="${r(a.x)}" y1="${r(a.y)}" x2="${r(b.x)}" y2="${r(b.y)}"`;
+
+let M=null, sel=null, tool='select', view={k:1,tx:120,ty:260}, pending=null, dimFirst=null, cursorW=null, drag=null, space=false;
+let hist=[], hi=-1;
+
+function emptyModel(){return{v:1,settings:{...DEFSET},nodes:[],members:[],loads:[],dims:[],texts:[]};}
+function normalize(o){const m=emptyModel();if(!o||typeof o!=='object')return m;for(const k of['nodes','members','loads','dims','texts'])if(Array.isArray(o[k]))m[k]=o[k];m.settings={...DEFSET,...(o.settings||{})};return m;}
+const nd=id=>M.nodes.find(n=>n.id===id);
+const mb=id=>M.members.find(m=>m.id===id);
+function find(id){if(!id)return null;let o;
+  if((o=M.nodes.find(x=>x.id===id)))return{type:'node',obj:o};
+  if((o=M.members.find(x=>x.id===id)))return{type:'member',obj:o};
+  if((o=M.loads.find(x=>x.id===id)))return{type:'load',obj:o};
+  if((o=M.dims.find(x=>x.id===id)))return{type:'dim',obj:o};
+  if((o=M.texts.find(x=>x.id===id)))return{type:'text',obj:o};
+  return null;}
+const P=n=>({x:n.x*M.settings.S,y:n.y*M.settings.S});
+function mg(m){const S=M.settings.S,a=nd(m.a),b=nd(m.b);const A={x:a.x*S,y:a.y*S},B={x:b.x*S,y:b.y*S};const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;const u={x:dx/L,y:dy/L};return{A,B,L,u,n:{x:-u.y,y:u.x},Lm:L/S};}
+
+/* ---------- Beschriftung mit Indizes: g_k, F_{Ed} ---------- */
+function lab(str,size=15,o={}){
+  const segs=[];const s=String(str??'');const re=/_(\{([^}]*)\}|([A-Za-z0-9äöüÄÖÜß,.]+))/g;let m,last=0;
+  while((m=re.exec(s))){if(m.index>last)segs.push({t:s.slice(last,m.index),sub:false,b:o.bold});segs.push({t:m[2]??m[3],sub:true,b:o.bold});last=re.lastIndex;}
+  if(last<s.length)segs.push({t:s.slice(last),sub:false,b:o.bold});
+  if(o.suffix)segs.push({t:o.suffix,sub:false,b:false});
+  const subS=Math.max(12,Math.round(size*.8)),dy=Math.round(size*.3);let down=false,out='';
+  for(const g of segs){if(!g.t)continue;const fw=g.b?' font-weight="700"':'';
+    if(g.sub){out+=`<tspan${down?'':` dy="${dy}"`} font-size="${subS}"${fw}>${esc(g.t)}</tspan>`;down=true;}
+    else{out+=`<tspan${down?` dy="-${dy}"`:''}${fw}>${esc(g.t)}</tspan>`;down=false;}}
+  return out;}
+function loadText(label,valStr){const sv=M.settings.showVals&&valStr;
+  if(label)return lab(label,15,{bold:true,suffix:sv?' = '+valStr:''});
+  return sv?esc(valStr):'';}
+function labelAt(x,y,d,inner,color){if(!inner)return'';let a='middle',tx=x,ty=y;
+  if(Math.abs(d.x)>0.7){a=d.x>0?'end':'start';tx=x-d.x*6;ty=y+5;}else if(d.y>0){ty=y-7;}else{ty=y+18;}
+  return `<text x="${r(tx)}" y="${r(ty)}" text-anchor="${a}" fill="${color}">${inner}</text>`;}
+
+/* ---------- Symbole ---------- */
+function hatch(y0,x0,x1){let h='';for(let x=x0+5;x<=x1+0.1;x+=6)h+=`<line x1="${r(x)}" y1="${r(y0)}" x2="${r(x-6)}" y2="${r(y0+6)}"/>`;return h;}
+function supportSVG(X,Y,s){let g='';const tri=`<polygon points="${r(X)},${r(Y)} ${r(X-11)},${r(Y+17)} ${r(X+11)},${r(Y+17)}" fill="${C.f1}" stroke="${C.line}" stroke-width="1.2"/>`;
+  const apex=`<circle cx="${r(X)}" cy="${r(Y)}" r="3.2" fill="#fff" stroke="${C.line}" stroke-width="1.2"/>`;
+  const ground=y=>`<line x1="${r(X-18)}" y1="${r(y)}" x2="${r(X+18)}" y2="${r(y)}" stroke="${C.line}" stroke-width="1.4"/><g stroke="${C.mass}" stroke-width="1">${hatch(y,X-18,X+18)}</g>`;
+  switch(s.type){
+    case'fest':g=tri+apex+ground(Y+17);break;
+    case'los':g=tri+apex+ground(Y+23);break;
+    case'einsp':g=`<line x1="${r(X-18)}" y1="${r(Y)}" x2="${r(X+18)}" y2="${r(Y)}" stroke="${C.line}" stroke-width="2.2"/><g stroke="${C.mass}" stroke-width="1">${hatch(Y,X-18,X+18)}</g>`;break;
+    case'dfeder':g=tri+apex+ground(Y+17)+`<path d="M${r(X-10)},${r(Y+2)} A10,10 0 1,1 ${r(X+10)},${r(Y+2)} L${r(X+13)},${r(Y+17)}" fill="none" stroke="${C.line}" stroke-width="1.3"/>`;break;
+    case'fuehr':g=`<line x1="${r(X-18)}" y1="${r(Y)}" x2="${r(X+18)}" y2="${r(Y)}" stroke="${C.line}" stroke-width="2.2"/><circle cx="${r(X-10)}" cy="${r(Y+4.5)}" r="3.5" fill="#fff" stroke="${C.line}" stroke-width="1.2"/><circle cx="${r(X+10)}" cy="${r(Y+4.5)}" r="3.5" fill="#fff" stroke="${C.line}" stroke-width="1.2"/>`+ground(Y+9);break;
+    case'feder':g=`<polyline points="${r(X)},${r(Y)} ${r(X)},${r(Y+5)} ${r(X+6)},${r(Y+8)} ${r(X-6)},${r(Y+12)} ${r(X+6)},${r(Y+16)} ${r(X-6)},${r(Y+20)} ${r(X)},${r(Y+23)} ${r(X)},${r(Y+27)}" fill="none" stroke="${C.line}" stroke-width="1.4"/>`+ground(Y+27);break;}
+  const rot=num(s.rot)%360;return rot?`<g transform="rotate(${rot} ${r(X)} ${r(Y)})">${g}</g>`:g;}
+const hingeC=(p)=>`<circle cx="${r(p.x)}" cy="${r(p.y)}" r="4.5" fill="#fff" stroke="${C.line}" stroke-width="1.6"/>`;
+
+function qSVG(l,m,off,qmax){
+  const g=mg(m),S=M.settings.S;
+  let d=l.dir==='gx'?{x:1,y:0}:l.dir==='lz'?{x:g.n.x,y:g.n.y}:{x:0,y:1};
+  const q1=num(l.q1),q2=num(l.q2);
+  if((Math.abs(q1)>=Math.abs(q2)?q1:q2)<0)d={x:-d.x,y:-d.y};
+  const a=clamp(num(l.a),0,g.Lm)*S,b=(l.b===null||l.b===''||l.b===undefined)?g.L:clamp(num(l.b),0,g.Lm)*S;
+  if(b-a<0.5)return{s:'',h:0};
+  const H=v=>Math.abs(v)<1e-9?0:14+32*Math.abs(v)/qmax;const h1=H(q1),h2=H(q2);
+  const bp=t=>({x:g.A.x+g.u.x*t-d.x*off,y:g.A.y+g.u.y*t-d.y*off});
+  const P1=bp(a),P2=bp(b),T1={x:P1.x-d.x*h1,y:P1.y-d.y*h1},T2={x:P2.x-d.x*h2,y:P2.y-d.y*h2};
+  let s=`<polygon points="${pt(P1)} ${pt(P2)} ${pt(T2)} ${pt(T1)}" fill="#c0392b" fill-opacity=".07" stroke="none"/>`;
+  s+=`<line ${L2(T1,T2)} stroke="${C.kraft}" stroke-width="1.6"/>`;
+  if(off>0)s+=`<line ${L2(P1,P2)} stroke="${C.kraft}" stroke-width="0.9"/>`;
+  const n=Math.max(2,Math.round((b-a)/22)+1);
+  for(let i=0;i<n;i++){const t=i/(n-1);const B={x:P1.x+(P2.x-P1.x)*t,y:P1.y+(P2.y-P1.y)*t};const h=h1+(h2-h1)*t;if(h<6)continue;
+    s+=`<line ${L2({x:B.x-d.x*h,y:B.y-d.y*h},{x:B.x-d.x,y:B.y-d.y})} stroke="${C.kraft}" stroke-width="1.4" marker-end="url(#pf-kraft)"/>`;}
+  const vs=Math.abs(q1-q2)<1e-9?`${fN(q1)} kN/m`:`${fN(q1)} … ${fN(q2)} kN/m`;
+  let mx=(T1.x+T2.x)/2,my=(T1.y+T2.y)/2,extra=0;
+  if(Math.abs(d.x)<=0.7&&Math.abs(T2.x-T1.x)>1){   // schräge Oberkante: Beschriftung über die Pfeile anheben
+    const vis=((l.label||'').replace(/[_{}]/g,'')+(M.settings.showVals?' = '+vs:'')).length;
+    extra=Math.min(Math.abs((T2.y-T1.y)/(T2.x-T1.x))*vis*4.3,80);my-=Math.sign(d.y)*extra;}
+  s+=labelAt(mx,my,d,loadText(l.label,vs),C.kraft);
+  for(const q of[P1,P2,T1,T2])grow(q.x,q.y);
+  const vis2=((l.label||'')+(M.settings.showVals?' = '+vs:'')).length*4.5;grow(mx-vis2,my+(d.y<-0.7?22:4));grow(mx+vis2,my);
+  return{s,h:Math.max(h1,h2)+26+2*extra};}
+
+let EXT={maxY:-1e9,minX:1e9};const grow=(x,y)=>{if(y>EXT.maxY)EXT.maxY=y;if(x<EXT.minX)EXT.minX=x;};
+function fPos(l){if(l.node){const n=nd(l.node);return n?P(n):null;}const m=mb(l.member);if(!m||!nd(m.a)||!nd(m.b))return null;const g=mg(m);const t=clamp(num(l.t),0,g.Lm)*M.settings.S;return{x:g.A.x+g.u.x*t,y:g.A.y+g.u.y*t};}
+
+function dimSVG(A,B,len,eA,eB){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);if(L<2)return'';const u={x:dx/L,y:dy/L};
+  let ang=Math.atan2(u.y,u.x)*180/Math.PI;if(ang>=89.99)ang-=180;else if(ang<-90.01)ang+=180;
+  const ar=ang*Math.PI/180,up={x:Math.sin(ar),y:-Math.cos(ar)};const w={x:(u.x+up.x)/Math.SQRT2,y:(u.y+up.y)/Math.SQRT2};
+  const tick=p=>`<line ${L2({x:p.x-w.x*5,y:p.y-w.y*5},{x:p.x+w.x*5,y:p.y+w.y*5})} stroke-width="1.3"/>`;
+  const ext=(p,e)=>{if(e){const vx=p.x-e.x,vy=p.y-e.y,vl=Math.hypot(vx,vy)||1;return `<line ${L2(e,{x:p.x+vx/vl*5,y:p.y+vy/vl*5})}/>`;}return `<line ${L2({x:p.x+up.x*6,y:p.y+up.y*6},{x:p.x-up.x*6,y:p.y-up.y*6})}/>`;};
+  const M_={x:(A.x+B.x)/2+up.x*5,y:(A.y+B.y)/2+up.y*5};
+  return `<g stroke="${C.mass}" stroke-width="0.8"><line ${L2(A,B)}/>${ext(A,eA)}${ext(B,eB)}${tick(A)}${tick(B)}</g><text x="${r(M_.x)}" y="${r(M_.y)}" text-anchor="middle" font-size="14" fill="${C.line}" transform="rotate(${r(ang)} ${r(M_.x)} ${r(M_.y)})">${fD(len)}</text>`;}
+function uniqS(a){a=[...a].sort((x,y)=>x-y);const o=[];for(const v of a)if(!o.length||Math.abs(v-o[o.length-1])>1e-6)o.push(v);return o;}
+
+/* ---------- Zeichnung aufbauen (Editor und Export) ---------- */
+function build(exp){
+  const S=M.settings.S,st=M.settings;let o='';EXT={maxY:-1e9,minX:1e9};DTOP=null;
+  const G=(id,inner)=>exp?inner:`<g data-id="${id}"${id===sel?' class="sel"':''}>${inner}</g>`;
+  const qs=M.loads.filter(l=>l.kind==='q');
+  const qmax=Math.max(1e-9,...qs.map(l=>Math.max(Math.abs(num(l.q1)),Math.abs(num(l.q2)))));
+  const stack={};
+  for(const l of qs){const m=mb(l.member);if(!m||!nd(m.a)||!nd(m.b))continue;
+    const neg=(Math.abs(num(l.q1))>=Math.abs(num(l.q2))?num(l.q1):num(l.q2))<0;const key=m.id+'|'+(l.dir||'gz')+'|'+neg;   // gestapelt wird je Stab, Richtung und Seite
+    const off=stack[key]||0;const q=qSVG(l,m,off,qmax);stack[key]=off+q.h;o+=G(l.id,q.s);}
+  for(const m of M.members){if(!nd(m.a)||!nd(m.b))continue;const g=mg(m);
+    const sw=m.style==='thin'?1.6:m.style==='dashed'?2:3,da=m.style==='dashed'?' stroke-dasharray="9 5"':'';
+    let s=`<line ${L2(g.A,g.B)} stroke="${C.line}" stroke-width="${sw}" stroke-linecap="round"${da}/>`;
+    if(!exp)s+=`<line class="hit" ${L2(g.A,g.B)} stroke="transparent" stroke-width="14"/>`;
+    if(m.hA)s+=hingeC({x:g.A.x+g.u.x*8,y:g.A.y+g.u.y*8});
+    if(m.hB)s+=hingeC({x:g.B.x-g.u.x*8,y:g.B.y-g.u.y*8});
+    if(m.label){let nn=g.n;if(nn.y<-1e-9||(Math.abs(nn.y)<1e-9&&nn.x<0))nn={x:-nn.x,y:-nn.y};
+      let ang=Math.atan2(g.u.y,g.u.x)*180/Math.PI;if(ang>90.01)ang-=180;else if(ang<-90.01)ang+=180;
+      const cx=(g.A.x+g.B.x)/2+nn.x*16,cy=(g.A.y+g.B.y)/2+nn.y*16+5;
+      s+=`<text x="${r(cx)}" y="${r(cy)}" text-anchor="middle" fill="${C.titel}" transform="rotate(${r(ang)} ${r(cx)} ${r(cy)})">${lab(m.label)}</text>`;}
+    o+=G(m.id,s);}
+  for(const n of M.nodes)if(n.support){const p=P(n);o+=G(n.id,supportSVG(p.x,p.y,n.support));}
+  for(const n of M.nodes)if(n.hinge)o+=hingeC(P(n));
+  for(const l of M.loads){
+    if(l.kind==='F'){const p=fPos(l);if(!p)continue;const a=num(l.ang)*Math.PI/180;let d={x:Math.cos(a),y:Math.sin(a)};if(num(l.val)<0)d={x:-d.x,y:-d.y};
+      const tip={x:p.x-d.x*3,y:p.y-d.y*3},tail={x:p.x-d.x*50,y:p.y-d.y*50};
+      let s=`<line ${L2(tail,tip)} stroke="${C.kraft}" stroke-width="2.2" marker-end="url(#pf-kraft)"/>`;
+      if(!exp)s+=`<line class="hit" ${L2(tail,tip)} stroke="transparent" stroke-width="12"/>`;
+      s+=labelAt(tail.x,tail.y,d,loadText(l.label,`${fN(l.val)} kN`),C.kraft);o+=G(l.id,s);
+      const lw=((l.label||'')+(st.showVals?' = '+fN(l.val)+' kN':'')).length*8.5;grow(tail.x-(d.x>0.7?lw+6:0),tail.y+(d.y<-0.7?22:0));grow(tip.x,tip.y);}
+    else if(l.kind==='M'){const n=nd(l.node);if(!n)continue;const p=P(n),R=21;const cw=!!l.cw!==(num(l.val)<0);
+      const at=deg=>({x:p.x+R*Math.cos(deg*Math.PI/180),y:p.y+R*Math.sin(deg*Math.PI/180)});
+      const a1=at(135),a2=at(45);
+      const path=cw?`M${pt(a1)} A${R},${R} 0 1 1 ${pt(a2)}`:`M${pt(a2)} A${R},${R} 0 1 0 ${pt(a1)}`;
+      let s=`<path d="${path}" fill="none" stroke="${C.kraft}" stroke-width="2" marker-end="url(#pf-kraft)"/>`;
+      if(!exp)s+=`<path class="hit" d="${path}" fill="none" stroke="transparent" stroke-width="12"/>`;
+      const t=loadText(l.label,`${fN(l.val)} kNm`);if(t)s+=`<text x="${r(p.x+R+6)}" y="${r(p.y-R+2)}" fill="${C.kraft}">${t}</text>`;o+=G(l.id,s);}}
+  if(st.autoDim&&M.nodes.length>1){
+    const xs=uniqS(M.nodes.map(n=>n.x)),ys=uniqS(M.nodes.map(n=>n.y));
+    const maxY=Math.max(...M.nodes.map(n=>n.y)),minX=Math.min(...M.nodes.map(n=>n.x));
+    const supB=M.nodes.some(n=>n.support&&Math.abs(n.y-maxY)<1e-6),supL=M.nodes.some(n=>n.support&&Math.abs(n.x-minX)<1e-6&&n.support.type==='einsp'&&num(n.support.rot)===90);
+    let s='';
+    if(xs.length>1){const y0=Math.max(maxY*S+(supB?50:30),EXT.maxY+26);
+      for(let i=0;i<xs.length-1;i++)s+=dimSVG({x:xs[i]*S,y:y0},{x:xs[i+1]*S,y:y0},xs[i+1]-xs[i]);
+      if(xs.length>2)s+=dimSVG({x:xs[0]*S,y:y0+28},{x:xs[xs.length-1]*S,y:y0+28},xs[xs.length-1]-xs[0]);
+      grow(xs[0]*S,y0+(xs.length>2?34:6));}
+    if(ys.length>1){const x0=Math.min(minX*S-(supL?52:34),EXT.minX-22);
+      for(let i=0;i<ys.length-1;i++)s+=dimSVG({x:x0,y:ys[i]*S},{x:x0,y:ys[i+1]*S},ys[i+1]-ys[i]);
+      if(ys.length>2)s+=dimSVG({x:x0-28,y:ys[0]*S},{x:x0-28,y:ys[ys.length-1]*S},ys[ys.length-1]-ys[0]);}
+    o+=s;}
+  for(const d of M.dims){const n1=nd(d.n1),n2=nd(d.n2);if(!n1||!n2)continue;const a=P(n1),b=P(n2);const L=Math.hypot(b.x-a.x,b.y-a.y);if(L<1)continue;
+    const u={x:(b.x-a.x)/L,y:(b.y-a.y)/L},nn={x:-u.y,y:u.x},off=num(d.off)*S,sg=off>=0?1:-1;
+    const A2={x:a.x+nn.x*off,y:a.y+nn.y*off},B2={x:b.x+nn.x*off,y:b.y+nn.y*off};
+    o+=G(d.id,dimSVG(A2,B2,L/S,{x:a.x+nn.x*sg*6,y:a.y+nn.y*sg*6},{x:b.x+nn.x*sg*6,y:b.y+nn.y*sg*6}));}
+  for(const t of M.texts){const sz=num(t.size)||15,lines=String(t.text??'').split('\n');let s='';
+    lines.forEach((ln,i)=>{s+=`<text x="${r(t.x*S)}" y="${r(t.y*S+i*sz*1.3)}" font-size="${sz}" fill="${TXTC[t.color]||C.line}"${t.bold?' font-weight="700"':''}>${lab(ln,sz)}</text>`;});
+    o+=G(t.id,s);}
+  M.nodes.forEach((n,i)=>{const p=P(n);const name=n.name||(st.nodeNr?String(i+1):'');if(name)o+=`<text x="${r(p.x-8)}" y="${r(p.y-9)}" text-anchor="end" font-size="14" fill="${n.name?C.line:C.mass}"${n.name?' font-weight="700"':''}>${lab(name,14)}</text>`;});
+  for(const n of M.nodes)if(n.support)grow(n.x*S,n.y*S+30);
+  o+=diagramsSVG(exp);
+  o+=bucklingSVG(exp);
+  if(!exp){for(const n of M.nodes){const p=P(n);o+=`<g data-id="${n.id}"><circle cx="${r(p.x)}" cy="${r(p.y)}" r="2.4" fill="${C.line}"/><circle class="nh" cx="${r(p.x)}" cy="${r(p.y)}" r="9"/></g>`;}}
+  return o;}
+
+
+
+
+const DCOL={M:'#1f4e79',V:'#b26a00',N:'#6b4fa0'};
+function diagramsSVG(exp){const st=M.settings;let kinds=[['M','kNm',st.dM],['V','kN',st.dV],['N','kN',st.dN]].filter(k=>k[2]);
+  const mems=M.members.filter(m=>nd(m.a)&&nd(m.b));if(!kinds.length||!mems.length)return'';
+  const S=st.S,ys=M.nodes.map(x=>x.y*S),xs=M.nodes.map(x=>x.x*S),minY=Math.min(...ys),maxY=Math.max(...ys),minX=Math.min(...xs);
+  const H=num(st.dH)||45;let top=Math.max(EXT.maxY,maxY+30)+40;let o='';
+  let R;try{R=analyze();}catch(e){R={ok:false,msg:'Berechnung fehlgeschlagen'};}
+  if(!R)return'';
+  if(!R.ok)return exp?'':`<text x="${r(minX)}" y="${r(top+16)}" font-size="14" fill="#b26a00">Schnittgrößen: ${esc(R.msg)}</text>`;
+  const mxOf=k=>{let v=0;for(const id in R.mem)for(const p of R.mem[id])v=Math.max(v,Math.abs(p[k]));return v;};
+  const all=kinds.length;kinds=kinds.filter(k=>mxOf(k[0])>1e-6);
+  if(!kinds.length&&all&&!st.dN&&mxOf('N')>1e-6)kinds=[['N','kN',true]];   // reines Fachwerk: nur Normalkräfte
+  if(!kinds.length)return'';
+  if(R.warn&&!exp)o+=`<text x="${r(minX)}" y="${r(top+2)}" font-size="13" fill="#b26a00">Hinweis: ${esc(R.warn)}</text>`;
+  for(const[key,unit]of kinds){const dy=top+52+H-minY;let s=`<text x="${r(minX-10)}" y="${r(top+20)}" font-size="16" font-weight="700" fill="${C.titel}">${key}-Linie [${unit}]</text>`;
+    for(const m of mems){const g=mg(m);s+=`<line ${L2({x:g.A.x,y:g.A.y+dy},{x:g.B.x,y:g.B.y+dy})} stroke="#8a96a3" stroke-width="1.6"/>`;}
+    let mx=0;for(const id in R.mem)for(const p of R.mem[id])mx=Math.max(mx,Math.abs(p[key]));
+    const col=DCOL[key],sg=key==='M'?1:-1,labs=[];
+    const truss=key==='N'&&mxOf('M')<1e-6&&mems.every(m=>{const v=(R.mem[m.id]||[]).map(p=>p.N);return !v.length||Math.max(...v)-Math.min(...v)<mx*1e-6;});
+    if(truss){for(const m of mems){const smp=R.mem[m.id];if(!smp||!smp.length)continue;const g=mg(m);const v=smp[0].N,z=Math.abs(v)<mx*1e-4;
+        const c=z?'#8a96a3':v>0?'#1f4e79':'#c0392b';const A={x:g.A.x,y:g.A.y+dy},B={x:g.B.x,y:g.B.y+dy};
+        s+=`<line ${L2(A,B)} stroke="${c}" stroke-width="${z?1.6:2.6}"/>`;
+        let ang=Math.atan2(g.u.y,g.u.x)*180/Math.PI;if(ang>90.01)ang-=180;else if(ang<-90.01)ang+=180;const cx=(A.x+B.x)/2,cy=(A.y+B.y)/2+5;
+        s+=`<text x="${r(cx)}" y="${r(cy)}" text-anchor="middle" font-size="14" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(${r(ang)} ${r(cx)} ${r(cy-5)})">${z?'0':(v>0?'+':'')+fN(Math.sign(v)*Math.round(Math.abs(v)*100)/100)}</text>`;}
+      s+=`<text x="${r(minX+140)}" y="${r(top+20)}" font-size="14" fill="${C.mass}">Zug <tspan fill="#1f4e79">+</tspan> · Druck <tspan fill="#c0392b">−</tspan></text>`;}
+    else if(mx>1e-6){const sc=H/mx,tol=mx*1e-6;
+      for(const m of mems){const smp=R.mem[m.id];if(!smp||!smp.length)continue;const g=mg(m);
+        const base=p=>({x:g.A.x+g.u.x*p.s*S,y:g.A.y+g.u.y*p.s*S+dy});const val=p=>Math.abs(p[key])<tol?0:p[key];
+        const pts=smp.map(p=>{const b=base(p),v=val(p)*sc*sg;return{x:b.x+g.n.x*v,y:b.y+g.n.y*v};});
+        const b0=base(smp[0]),b1=base(smp[smp.length-1]);
+        s+=`<polygon points="${pt(b0)} ${pts.map(pt).join(' ')} ${pt(b1)}" fill="${col}" fill-opacity=".13" stroke="none"/>`;
+        s+=`<polyline points="${pt(b0)} ${pts.map(pt).join(' ')} ${pt(b1)}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`;
+        const vs=smp.map(val),idx=new Set();const vmax=Math.max(...vs),vmin=Math.min(...vs);
+        if(vmax-vmin<tol*10)idx.add(Math.floor(smp.length/2));
+        else{idx.add(0);idx.add(smp.length-1);
+          for(let i=1;i<smp.length-1;i++){const d1=vs[i]-vs[i-1],d2=vs[i+1]-vs[i];
+            if(Math.abs(smp[i].s-smp[i-1].s)<1e-9||Math.abs(smp[i+1].s-smp[i].s)<1e-9){if(Math.abs(d1)>tol*100||Math.abs(d2)>tol*100)idx.add(i);continue;}
+            if(d1*d2<0&&Math.abs(d1)>tol&&Math.abs(d2)>tol)idx.add(i);}}
+        for(const i of idx){const v=vs[i];if(Math.abs(v)<mx*1e-3)continue;const t=fN((key==='M'?1:Math.sign(v))*Math.round(Math.abs(v)*100)/100);   // M ohne Vorzeichen: Lage zeigt die Zugseite
+          const off=(Math.abs(v)*sc+11)*Math.sign(v)*sg;const b=base(smp[i]);const x=b.x+g.n.x*off,y=b.y+g.n.y*off+5;
+          if(labs.some(q=>q.t===t&&Math.hypot(q.x-x,q.y-y)<40))continue;labs.push({x,y,t});
+          s+=`<text x="${r(x)}" y="${r(y)}" text-anchor="middle" font-size="14" fill="${col}">${t}</text>`;}}}
+    else s+=`<text x="${r(minX)}" y="${r(top+42)}" font-size="14" fill="${C.mass}">überall 0</text>`;
+    o+=s;top+=(maxY-minY)+2*H+96;}
+  DTOP=top;return o;}
+
+
+/* ---------- Steifigkeiten ---------- */
+const Eof=m=>num(m.E)||num(M.settings.E0)||210000;                                              // N/mm²
+const Iof=m=>(m.I!=null&&m.I!=='')?num(m.I):(num(M.settings.I0)||3690)*(num(m.ei)||1);          // cm⁴
+const EIof=m=>Math.max(Eof(m)*Iof(m)*1e-5,1e-9);                                                // kNm²
+const fx=(v,d=2)=>isFinite(v)?(+v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+let DTOP=null;
+
+/* ---------- Stabwerksberechnung (Weggrößenverfahren, Theorie I. Ordnung) ----------
+   Rechenebene: X nach rechts, Y nach oben. Ergebnisse in deutscher Vorzeichenkonvention:
+   M positiv = Zug auf der Seite der lokalen z-Achse, V = dM/dx, N positiv = Zug.
+   sub > 1: jeder Stab wird zusätzlich in mindestens sub Elemente geteilt (für die Stabilitätsanalyse). */
+function feSolve(sub=1){
+  const eps=1e-7;
+  const mems=M.members.filter(m=>nd(m.a)&&nd(m.b));if(!mems.length)return null;
+  const EAmax=1e4*Math.max(...mems.map(EIof));
+  let n=0;const ndof=new Map();const nD=id=>{if(!ndof.has(id)){ndof.set(id,[n,n+1,n+2]);n+=3;}return ndof.get(id);};
+  M.nodes.forEach(x=>nD(x.id));
+  const els=[],load=[],memInfo={};
+  for(const m of mems){const a=nd(m.a),b=nd(m.b);const L=Math.hypot(b.x-a.x,b.y-a.y);if(L<1e-9)continue;
+    const e={x:(b.x-a.x)/L,y:-(b.y-a.y)/L},ey={x:-e.y,y:e.x};const EI=EIof(m);
+    const ql=M.loads.filter(l=>l.kind==='q'&&l.member===m.id).map(l=>{const a_=clamp(num(l.a),0,L),b_=(l.b===null||l.b===''||l.b===undefined)?L:clamp(num(l.b),0,L);
+      const g=l.dir==='gx'?{x:1,y:0}:l.dir==='lz'?{x:-ey.x,y:-ey.y}:{x:0,y:-1};return{a:a_,b:b_,q1:num(l.q1),q2:num(l.q2),g};}).filter(q=>q.b-q.a>1e-9);
+    const fl=M.loads.filter(l=>l.kind==='F'&&l.member===m.id);
+    let cuts=[0,L,...ql.flatMap(q=>[q.a,q.b]),...fl.map(l=>clamp(num(l.t),0,L))].sort((x,y)=>x-y);cuts=cuts.filter((c,i)=>i===0||c-cuts[i-1]>1e-6);
+    if(sub>1){const h=L/sub,ext=[];for(let i=0;i<cuts.length-1;i++){const k=Math.ceil((cuts[i+1]-cuts[i])/h-1e-6);for(let j=1;j<k;j++)ext.push(cuts[i]+(cuts[i+1]-cuts[i])*j/k);}
+      cuts=[...cuts,...ext].sort((x,y)=>x-y);}
+    const A=nD(a.id),B=nD(b.id);
+    const relA=m.hA||a.hinge,relB=m.hB||b.hinge;
+    const pdof=cuts.map((c,i)=>{if(i===0)return[A[0],A[1],relA?n++:A[2]];if(i===cuts.length-1)return[B[0],B[1],relB?n++:B[2]];const d=[n,n+1,n+2];n+=3;return d;});
+    for(const l of fl){const t=clamp(num(l.t),0,L);const i=cuts.findIndex(c=>Math.abs(c-t)<1e-6);const ang=num(l.ang)*Math.PI/180;
+      load.push([pdof[i][0],num(l.val)*Math.cos(ang)],[pdof[i][1],-num(l.val)*Math.sin(ang)]);}
+    memInfo[m.id]=[];
+    for(let i=0;i<cuts.length-1;i++){const s0=cuts[i],s1=cuts[i+1];let p1x=0,p2x=0,p1y=0,p2y=0;
+      for(const q of ql){if(s0<q.a-1e-9||s1>q.b+1e-9)continue;const qa=q.q1+(q.q2-q.q1)*(s0-q.a)/(q.b-q.a),qb=q.q1+(q.q2-q.q1)*(s1-q.a)/(q.b-q.a);
+        const gx=q.g.x*e.x+q.g.y*e.y,gy=q.g.x*ey.x+q.g.y*ey.y;p1x+=qa*gx;p2x+=qb*gx;p1y+=qa*gy;p2y+=qb*gy;}
+      const el={m:m.id,s0,L:s1-s0,c:e.x,s:e.y,D:[...pdof[i],...pdof[i+1]],EI,EA:1e4*EI,p1x,p2x,p1y,p2y,
+        P0:{x:a.x+(b.x-a.x)*s0/L,y:a.y+(b.y-a.y)*s0/L},ux:(b.x-a.x)/L,uy:(b.y-a.y)/L};els.push(el);memInfo[m.id].push(el);}}
+  const K=Array.from({length:n},()=>new Float64Array(n)),F=new Float64Array(n);
+  const kloc=el=>{const{L,EI,EA}=el,a=EA/L,b=12*EI/L**3,c=6*EI/L**2,d=4*EI/L,f=2*EI/L;
+    return[[a,0,0,-a,0,0],[0,b,c,0,-b,c],[0,c,d,0,-c,f],[-a,0,0,a,0,0],[0,-b,-c,0,b,-c],[0,c,f,0,-c,d]];};
+  const Tm=el=>{const c=el.c,s=el.s;const T=Array.from({length:6},()=>new Array(6).fill(0));for(const o of[0,3]){T[o][o]=c;T[o][o+1]=s;T[o+1][o]=-s;T[o+1][o+1]=c;T[o+2][o+2]=1;}return T;};
+  const fe=el=>{const{L,p1x,p2x,p1y,p2y}=el;return[-(2*p1x+p2x)*L/6,-(7*p1y+3*p2y)*L/20,-(3*p1y+2*p2y)*L*L/60,-(p1x+2*p2x)*L/6,-(3*p1y+7*p2y)*L/20,(2*p1y+3*p2y)*L*L/60];};
+  for(const el of els){const k=kloc(el),T=Tm(el),f0=fe(el);el.k=k;el.T=T;el.f0=f0;
+    const kg=Array.from({length:6},()=>new Array(6).fill(0));
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++){let v=0;for(let p=0;p<6;p++)for(let q=0;q<6;q++)v+=T[p][i]*k[p][q]*T[q][j];kg[i][j]=v;}
+    el.kg=kg;
+    for(let i=0;i<6;i++){for(let j=0;j<6;j++)K[el.D[i]][el.D[j]]+=kg[i][j];let g=0;for(let p=0;p<6;p++)g+=T[p][i]*f0[p];F[el.D[i]]-=g;}}
+  for(const x of M.nodes)for(const l of M.loads)if(l.node===x.id){const D=nD(x.id);
+    if(l.kind==='F'){const ang=num(l.ang)*Math.PI/180;F[D[0]]+=num(l.val)*Math.cos(ang);F[D[1]]-=num(l.val)*Math.sin(ang);}
+    if(l.kind==='M')F[D[2]]+=l.cw?-num(l.val):num(l.val);}
+  for(const[i,v]of load)F[i]+=v;
+  const fixed=new Uint8Array(n);let warn='';
+  for(const x of M.nodes){const sp=x.support;if(!sp)continue;const D=nD(x.id);const rr=num(sp.rot)*Math.PI/180;const dx=-Math.sin(rr),dy=-Math.cos(rr);
+    if(sp.type==='fest'){fixed[D[0]]=fixed[D[1]]=1;}
+    else if(sp.type==='einsp'){fixed[D[0]]=fixed[D[1]]=fixed[D[2]]=1;}
+    else if(sp.type==='dfeder'){fixed[D[0]]=fixed[D[1]]=1;K[D[2]][D[2]]+=Math.max(num(sp.kr)||10000,1e-9);}
+    else{if(sp.type==='fuehr')fixed[D[2]]=1;let kk=sp.type==='feder'?(num(sp.k)||1000):0;
+      if(!kk&&Math.abs(dx)<1e-9)fixed[D[1]]=1;else if(!kk&&Math.abs(dy)<1e-9)fixed[D[0]]=1;
+      else{if(!kk)kk=1e4*EAmax;K[D[0]][D[0]]+=kk*dx*dx;K[D[0]][D[1]]+=kk*dx*dy;K[D[1]][D[0]]+=kk*dx*dy;K[D[1]][D[1]]+=kk*dy*dy;}}}
+  let mxd=0;for(let i=0;i<n;i++)mxd=Math.max(mxd,Math.abs(K[i][i]));
+  for(let i=0;i<n;i++)if(!fixed[i]&&Math.abs(K[i][i])<1e-12*mxd){fixed[i]=1;if(Math.abs(F[i])>eps)warn='Moment an einem Gelenk wird nicht berücksichtigt';}
+  const free=[];for(let i=0;i<n;i++)if(!fixed[i])free.push(i);
+  const m_=free.length,A_=free.map(i=>Float64Array.from(free.map(j=>K[i][j]))),b_=Float64Array.from(free.map(i=>F[i]));
+  for(let c=0;c<m_;c++){let p=c;for(let r_=c+1;r_<m_;r_++)if(Math.abs(A_[r_][c])>Math.abs(A_[p][c]))p=r_;
+    if(Math.abs(A_[p][c])<1e-9*mxd)return{ok:false,msg:'System ist kinematisch (Lager oder Gelenke prüfen)'};
+    [A_[c],A_[p]]=[A_[p],A_[c]];[b_[c],b_[p]]=[b_[p],b_[c]];
+    for(let r_=c+1;r_<m_;r_++){const f=A_[r_][c]/A_[c][c];if(!f)continue;for(let k=c;k<m_;k++)A_[r_][k]-=f*A_[c][k];b_[r_]-=f*b_[c];}}
+  const xs=new Float64Array(m_);for(let i=m_-1;i>=0;i--){let v=b_[i];for(let k=i+1;k<m_;k++)v-=A_[i][k]*xs[k];xs[i]=v/A_[i][i];}
+  const u=new Float64Array(n);free.forEach((i,j)=>u[i]=xs[j]);
+  const mem={};
+  for(const id in memInfo){const out=[];for(const el of memInfo[id]){const dg=el.D.map(i=>u[i]);const dl=el.T.map(row=>row.reduce((a,t,j)=>a+t*dg[j],0));
+      const f=el.k.map((row,i)=>row.reduce((a,t,j)=>a+t*dl[j],0)+el.f0[i]);el.f=f;
+      const F1x=f[0],F1y=f[1],M1=f[2],Ls=el.L,ky=(el.p2y-el.p1y)/Ls,kx=(el.p2x-el.p1x)/Ls;
+      const xs_=[];for(let i=0;i<=12;i++)xs_.push(Ls*i/12);
+      if(Math.abs(ky)>1e-12){const D=el.p1y**2-2*ky*F1y;if(D>=0)for(const sg of[-1,1]){const x=(-el.p1y+sg*Math.sqrt(D))/ky;if(x>1e-9&&x<Ls-1e-9)xs_.push(x);}}
+      else if(Math.abs(el.p1y)>1e-12){const x=-F1y/el.p1y;if(x>1e-9&&x<Ls-1e-9)xs_.push(x);}
+      xs_.sort((a,b)=>a-b);
+      for(const x of xs_)out.push({s:el.s0+x,M:-M1+x*F1y+el.p1y*x*x/2+ky*x**3/6,V:F1y+el.p1y*x+ky*x*x/2,N:-F1x-(el.p1x*x+kx*x*x/2)});}
+    mem[id]=out;}
+  return{ok:true,mem,warn,els,u,n,free,K};}
+function analyze(){return feSolve(1);}
+
+/* ---------- Symmetrisches Eigenwertproblem (Householder + QL, nach JAMA) ---------- */
+function symEig(A){const n=A.length,V=A.map(r=>Float64Array.from(r)),d=new Float64Array(n),e=new Float64Array(n);
+  for(let j=0;j<n;j++)d[j]=V[n-1][j];
+  for(let i=n-1;i>0;i--){let scale=0,h=0;for(let k=0;k<i;k++)scale+=Math.abs(d[k]);
+    if(scale===0){e[i]=d[i-1];for(let j=0;j<i;j++){d[j]=V[i-1][j];V[i][j]=0;V[j][i]=0;}}
+    else{for(let k=0;k<i;k++){d[k]/=scale;h+=d[k]*d[k];}
+      let f=d[i-1],g=Math.sqrt(h);if(f>0)g=-g;e[i]=scale*g;h-=f*g;d[i-1]=f-g;for(let j=0;j<i;j++)e[j]=0;
+      for(let j=0;j<i;j++){f=d[j];V[j][i]=f;g=e[j]+V[j][j]*f;for(let k=j+1;k<=i-1;k++){g+=V[k][j]*d[k];e[k]+=V[k][j]*f;}e[j]=g;}
+      f=0;for(let j=0;j<i;j++){e[j]/=h;f+=e[j]*d[j];}const hh=f/(h+h);for(let j=0;j<i;j++)e[j]-=hh*d[j];
+      for(let j=0;j<i;j++){f=d[j];g=e[j];for(let k=j;k<=i-1;k++)V[k][j]-=(f*e[k]+g*d[k]);d[j]=V[i-1][j];V[i][j]=0;}}
+    d[i]=h;}
+  for(let i=0;i<n-1;i++){V[n-1][i]=V[i][i];V[i][i]=1;const h=d[i+1];
+    if(h!==0){for(let k=0;k<=i;k++)d[k]=V[k][i+1]/h;for(let j=0;j<=i;j++){let g=0;for(let k=0;k<=i;k++)g+=V[k][i+1]*V[k][j];for(let k=0;k<=i;k++)V[k][j]-=g*d[k];}}
+    for(let k=0;k<=i;k++)V[k][i+1]=0;}
+  for(let j=0;j<n;j++){d[j]=V[n-1][j];V[n-1][j]=0;}V[n-1][n-1]=1;e[0]=0;
+  for(let i=1;i<n;i++)e[i-1]=e[i];e[n-1]=0;let f=0,tst1=0;const eps=2**-52;
+  for(let l=0;l<n;l++){tst1=Math.max(tst1,Math.abs(d[l])+Math.abs(e[l]));let m=l;while(m<n){if(Math.abs(e[m])<=eps*tst1)break;m++;}
+    if(m>l){let iter=0;do{iter++;let g=d[l],p=(d[l+1]-g)/(2*e[l]),r_=Math.hypot(p,1);if(p<0)r_=-r_;
+        d[l]=e[l]/(p+r_);d[l+1]=e[l]*(p+r_);const dl1=d[l+1];let h=g-d[l];for(let i=l+2;i<n;i++)d[i]-=h;f+=h;
+        p=d[m];let c=1,c2=c,c3=c;const el1=e[l+1];let s=0,s2=0;
+        for(let i=m-1;i>=l;i--){c3=c2;c2=c;s2=s;g=c*e[i];h=c*p;r_=Math.hypot(p,e[i]);e[i+1]=s*r_;s=e[i]/r_;c=p/r_;p=c*d[i]-s*g;d[i+1]=h+s*(c*g+s*d[i]);
+          for(let k=0;k<n;k++){h=V[k][i+1];V[k][i+1]=s*V[k][i]+c*h;V[k][i]=c*V[k][i]-s*h;}}
+        p=-s*s2*c3*el1*e[l]/dl1;e[l]=s*p;d[l]=c*p;}while(Math.abs(e[l])>eps*tst1&&iter<80);}
+    d[l]+=f;e[l]=0;}
+  return{d,V};}
+
+/* ---------- Lineare Stabilitätsanalyse: (K_e − α·K_g(N_Ed))·φ = 0 ---------- */
+const NMODE=6;let KC={key:'',res:null};
+const memsOK=()=>M.members.filter(m=>nd(m.a)&&nd(m.b));
+function kSubEff(){const nm=memsOK().length||1;return Math.max(2,Math.min(Math.round(num(M.settings.kSub))||10,Math.floor(110/nm)));}
+function kKey(){const st=M.settings;return JSON.stringify([M.nodes,M.members,M.loads,st.E0,st.I0,st.kSub]);}
+function stability(sub){if(sub!=null)return stabCore(sub);const k=kKey();if(KC.key!==k)KC={key:k,res:stabCore(kSubEff())};return KC.res;}
+function stabCore(sub){
+  let R;try{R=feSolve(sub);}catch(e){return{ok:false,msg:'Berechnung fehlgeschlagen'};}
+  if(!R)return null;if(!R.ok)return R;
+  const{els,u,n,free,K}=R;let Pmax=0;
+  for(const el of els){const f=el.f;el.N1=-f[0];el.N2=f[3];el.P=(f[0]-f[3])/2;Pmax=Math.max(Pmax,el.P);}
+  if(Pmax<1e-9)return{ok:false,msg:'keine Druckkräfte – Bemessungslasten (z. B. N_Ed am Stützenkopf) eingeben'};
+  const G=Array.from({length:n},()=>new Float64Array(n));
+  for(const el of els){const P=el.P,L=el.L;if(Math.abs(P)<1e-12*Pmax)continue;const c=P/(30*L);
+    const g=[[0,0,0,0,0,0],[0,36,3*L,0,-36,3*L],[0,3*L,4*L*L,0,-3*L,-L*L],[0,0,0,0,0,0],[0,-36,-3*L,0,36,-3*L],[0,3*L,-L*L,0,-3*L,4*L*L]];const T=el.T;
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++){let v=0;for(let p=0;p<6;p++){if(!T[p][i])continue;for(let q=0;q<6;q++)if(T[q][j])v+=T[p][i]*g[p][q]*T[q][j];}G[el.D[i]][el.D[j]]+=v*c;}}
+  const m=free.length;if(!m)return{ok:false,msg:'keine freien Verschiebungen'};
+  const Kf=free.map(i=>Float64Array.from(free.map(j=>K[i][j]))),Gf=free.map(i=>Float64Array.from(free.map(j=>G[i][j])));
+  const Lc=Array.from({length:m},()=>new Float64Array(m));let mxd=0;for(let i=0;i<m;i++)mxd=Math.max(mxd,Kf[i][i]);
+  for(let j=0;j<m;j++){const Lj=Lc[j];let s=Kf[j][j];for(let k=0;k<j;k++)s-=Lj[k]*Lj[k];
+    if(!(s>1e-11*mxd))return{ok:false,msg:'System ist kinematisch (Lager oder Gelenke prüfen)'};const d=Math.sqrt(s);Lj[j]=d;
+    for(let i=j+1;i<m;i++){const Li=Lc[i];let v=Kf[i][j];for(let k=0;k<j;k++)v-=Li[k]*Lj[k];Li[j]=v/d;}}
+  const fs=b=>{for(let i=0;i<m;i++){const Li=Lc[i];let v=b[i];for(let k=0;k<i;k++)v-=Li[k]*b[k];b[i]=v/Li[i];}return b;};
+  const Yc=Gf.map(row=>fs(Float64Array.from(row)));                    // Spalten von L⁻¹·G
+  const Ac=[];for(let j=0;j<m;j++){const v=new Float64Array(m);for(let i=0;i<m;i++)v[i]=Yc[i][j];Ac.push(fs(v));}
+  const A=Array.from({length:m},(_,i)=>{const r_=new Float64Array(m);for(let j=0;j<m;j++)r_[j]=(Ac[j][i]+Ac[i][j])/2;return r_;});
+  const E=symEig(A);const mx=Math.max(...E.d.map(Math.abs));
+  const idx=[...E.d.keys()].filter(i=>E.d[i]>1e-9*mx).sort((a,b)=>E.d[b]-E.d[a]).slice(0,NMODE);
+  if(!idx.length)return{ok:false,msg:'kein Stabilitätsversagen gefunden (Druckkräfte prüfen)'};
+  const mems=memsOK(),mres={};
+  for(const mm of mems){const es=els.filter(e=>e.m===mm.id);if(!es.length)continue;const g=mg(mm);
+    mres[mm.id]={L:g.Lm,EI:EIof(mm),E:Eof(mm),I:Iof(mm),P:Math.max(...es.map(e=>e.P)),Pmin:Math.min(...es.map(e=>e.P)),N1:es[0].N1,N2:es[es.length-1].N2,share:[]};}
+  const modes=idx.map(i=>{const z=Float64Array.from({length:m},(_,k)=>E.V[k][i]);
+    for(let r_=m-1;r_>=0;r_--){let v=z[r_];for(let k=r_+1;k<m;k++)v-=Lc[k][r_]*z[k];z[r_]=v/Lc[r_][r_];}
+    const phi=new Float64Array(n);free.forEach((g,k)=>phi[g]=z[k]);
+    let amax=0,sg=1;for(const el of els)for(const j of[0,1,3,4]){const a=Math.abs(phi[el.D[j]]);if(a>amax){amax=a;sg=Math.sign(phi[el.D[j]])||1;}}
+    if(amax>0)for(let k=0;k<n;k++)phi[k]*=sg/amax;
+    const en={};let tot=0;for(const el of els){const p=el.D.map(j=>phi[j]);let v=0;for(let a=0;a<6;a++)for(let b=0;b<6;b++)v+=p[a]*el.kg[a][b]*p[b];en[el.m]=(en[el.m]||0)+v;tot+=v;}
+    const share={};for(const id in en)share[id]=tot>0?en[id]/tot:0;
+    return{alpha:1/E.d[i],phi,share};});
+  for(const mm of mems){const q=mres[mm.id];if(!q)continue;q.share=modes.map(md=>md.share[mm.id]||0);
+    const km=Math.round(num(mm.kmode));let j=km>=1&&km<=modes.length?km-1:q.share.findIndex(s=>s>=0.1);if(j<0)j=0;q.auto=!(km>=1&&km<=modes.length);
+    q.mode=j;q.alpha=modes[j].alpha;
+    if(q.P>1e-9*Pmax){q.Ncr=q.alpha*q.P;q.Lcr=Math.PI*Math.sqrt(q.EI/q.Ncr);q.beta=q.Lcr/q.L;}}
+  return{ok:true,sub,nel:els.length,ndof:n,nfree:m,modes,mem:mres,els,Pmax,warn:R.warn};}
+
+/* ---------- Kontrolle: geschlossene Lösung der Knick-DGL für einen geraden Einzelstab ----------
+   EI·w'''' + N·w'' = 0,  w = A·sin(kx) + B·cos(kx) + C·x/L + D,  u = k·L */
+function chainCheck(S){
+  const mems=memsOK();if(!mems.length||!S||!S.ok)return null;
+  const EI=EIof(mems[0]);if(mems.some(m=>Math.abs(EIof(m)-EI)>1e-9*EI))return null;
+  const Ps=S.els.map(e=>e.P),pmx=Math.max(...Ps),pmn=Math.min(...Ps);if(pmx<=0||pmx-pmn>1e-6*pmx)return null;
+  const deg={};for(const m of mems){deg[m.a]=(deg[m.a]||0)+1;deg[m.b]=(deg[m.b]||0)+1;}
+  const ends=Object.keys(deg).filter(k=>deg[k]===1);if(ends.length!==2||Object.values(deg).some(v=>v>2))return null;
+  let A=nd(ends[0]),B=nd(ends[1]);if(A.y<B.y-1e-9||(Math.abs(A.y-B.y)<1e-9&&A.x>B.x))[A,B]=[B,A];   // x = 0 unten bzw. links
+  const L=Math.hypot(B.x-A.x,B.y-A.y);if(L<1e-9)return null;
+  const ax={x:(B.x-A.x)/L,y:(B.y-A.y)/L},nU={x:ax.y,y:ax.x};                        // Achse und Normale in Y-oben-Koordinaten: aU=(ax.x,-ax.y), nU=(-aU.y,aU.x)
+  for(const id in deg){const p=nd(id);if(Math.abs((p.x-A.x)*ax.y-(p.y-A.y)*ax.x)>1e-6*L)return null;if(id!==A.id&&id!==B.id&&(p.support||p.hinge))return null;}
+  for(const m of mems)if((m.hA&&deg[m.a]===2)||(m.hB&&deg[m.b]===2))return null;
+  const endHinge=n=>n.hinge||mems.some(m=>(m.a===n.id&&m.hA)||(m.b===n.id&&m.hB));
+  const lat=sp=>{const rr=num(sp.rot)*Math.PI/180,c=Math.abs(-Math.sin(rr)*nU.x-Math.cos(rr)*nU.y);return c>1-1e-6?'perp':c<1e-6?'par':null;};
+  const cls=n=>{const sp=n.support,h=endHinge(n),o={w:'free',g:0,r:'free',p:0,c:0,cr:0};
+    if(!sp)return o;const t=sp.type;
+    if(t==='fest'){o.w='fix';}
+    else if(t==='einsp'){o.w='fix';if(!h)o.r='fix';}
+    else if(t==='dfeder'){o.w='fix';if(!h){o.r='spring';o.cr=num(sp.kr)||10000;o.p=o.cr*L/EI;}}
+    else if(t==='los'||t==='fuehr'){const l=lat(sp);if(!l)return null;if(l==='perp')o.w='fix';if(t==='fuehr'&&!h)o.r='fix';}
+    else if(t==='feder'){const l=lat(sp);if(!l)return null;if(l==='perp'){o.w='spring';o.c=num(sp.k)||1000;o.g=o.c*L**3/EI;}}
+    return o;};
+  const cA=cls(A),cB=cls(B);if(!cA||!cB)return null;
+  const rows=u=>{const s=Math.sin(u),c=Math.cos(u),a=cA,b=cB;return[
+    a.w==='fix'?[0,1,0,1]:[0,a.g,u*u,a.g],
+    a.r==='fix'?[u,0,1,0]:[a.p*u,u*u,a.p,0],
+    b.w==='fix'?[s,c,1,1]:[b.g*s,b.g*c,b.g-u*u,b.g],
+    b.r==='fix'?[u*c,-u*s,1,0]:[-u*u*s+b.p*u*c,-u*u*c-b.p*u*s,b.p,0]];};
+  const det=u=>{const a=rows(u).map(r_=>r_.slice());let d=1;for(let c=0;c<4;c++){let p=c;for(let r_=c+1;r_<4;r_++)if(Math.abs(a[r_][c])>Math.abs(a[p][c]))p=r_;
+      if(Math.abs(a[p][c])<1e-300)return 0;if(p!==c){[a[p],a[c]]=[a[c],a[p]];d=-d;}d*=a[c][c];for(let r_=c+1;r_<4;r_++){const f=a[r_][c]/a[c][c];for(let k=c;k<4;k++)a[r_][k]-=f*a[c][k];}}return d;};
+  let u0=0.005,f0=det(u0),uk=null;
+  for(let u1=u0+0.002;u1<=7;u1+=0.002){const f1=det(u1);if(f0===0||f0*f1<0){let lo=u0,hi=u1,flo=f0;if(f0===0){uk=u0;break;}
+      for(let i=0;i<80;i++){const mid=(lo+hi)/2,fm=det(mid);if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}}uk=(lo+hi)/2;break;}u0=u1;f0=f1;}
+  if(uk==null)return null;
+  const cd={fix:'X',free:'O',spring:'S'},key=x=>cd[x.w]+cd[x.r],kk=[key(cA),key(cB)].sort().join('|');
+  const euler={'OO|XX':'Euler-Fall 1, Kragstütze','XO|XO':'Euler-Fall 2, beidseitig gelenkig','XO|XX':'Euler-Fall 3, eingespannt – gelenkig','XX|XX':'Euler-Fall 4, beidseitig eingespannt',
+    'OX|XX':'eingespannt – verschieblich eingespannt'}[kk]||'elastisch gelagerter Einzelstab';
+  const fe=S.modes[0].alpha,Lfe=Math.PI*Math.sqrt(EI/(fe*pmx));
+  return{u:uk,beta:Math.PI/uk,L,EI,P:pmx,A,B,cA,cB,euler,betaFE:Lfe/L};}
+
+/* ---------- Knickfigur zeichnen ---------- */
+function modeAmp(){const Spx=M.settings.S,xs=M.nodes.map(n=>n.x*Spx),ys=M.nodes.map(n=>n.y*Spx);
+  return clamp(0.14*Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),60),22,70);}
+const mNm=m=>'S'+(M.members.indexOf(m)+1);
+const nNm=n=>n.name||('K'+(M.nodes.indexOf(n)+1));
+function modeSVG(S,mi,dy){const Spx=M.settings.S,ph=S.modes[mi].phi,amp=modeAmp();let s='';const xsN=M.nodes.map(n=>n.x*Spx),cxm=(Math.min(...xsN)+Math.max(...xsN))/2;
+  for(const m of memsOK()){const g=mg(m);s+=`<line ${L2({x:g.A.x,y:g.A.y+dy},{x:g.B.x,y:g.B.y+dy})} stroke="#9aa5b1" stroke-width="1.6"/>`;}
+  for(const n of M.nodes)if(n.support){const p=P(n);s+=`<g opacity=".5">${supportSVG(p.x,p.y+dy,n.support)}</g>`;}
+  for(const el of S.els){const dl=el.T.map(row=>row.reduce((a,t,j)=>a+t*ph[el.D[j]],0)),L=el.L,e={x:el.c,y:el.s},ey={x:-el.s,y:el.c},pts=[];
+    for(let i=0;i<=8;i++){const x=i/8,N1=1-3*x*x+2*x**3,N2=(x-2*x*x+x**3)*L,N3=3*x*x-2*x**3,N4=(-x*x+x**3)*L;
+      const w=N1*dl[1]+N2*dl[2]+N3*dl[4]+N4*dl[5],ua=(1-x)*dl[0]+x*dl[3];
+      pts.push(`${r((el.P0.x+el.ux*x*L)*Spx+amp*(ua*e.x+w*ey.x))},${r((el.P0.y+el.uy*x*L)*Spx-amp*(ua*e.y+w*ey.y)+dy)}`);}
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${C.titel}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;}
+  for(const m of memsOK()){const q=S.mem[m.id];if(!q||q.mode!==mi||!(q.beta>0))continue;const g=mg(m);
+    let nn=g.n;if(nn.y<-1e-9||(Math.abs(nn.y)<1e-9&&nn.x<0))nn={x:-nn.x,y:-nn.y};
+    const vert=Math.abs(g.u.x)<0.3,left=vert&&(g.A.x+g.B.x)/2<cxm-1;const cx=(g.A.x+g.B.x)/2+(vert?(left?-1:1)*(amp+14):nn.x*20),cy=(g.A.y+g.B.y)/2+dy+(vert?0:nn.y*20+5);
+    s+=`<text x="${r(cx)}" y="${r(cy)}" text-anchor="${vert?(left?'end':'start'):'middle'}" font-size="13.5" fill="${C.titel}" stroke="#fff" stroke-width="4" paint-order="stroke">${lab(mNm(m)+': β = '+fx(q.beta,3)+' · L_{cr} = '+fx(q.Lcr,2)+' m',13.5)}</text>`;}
+  return s;}
+function bucklingSVG(exp){const st=M.settings;if(!st.dK)return'';const mems=memsOK();if(!mems.length)return'';
+  const Spx=st.S,ys=M.nodes.map(n=>n.y*Spx),xs=M.nodes.map(n=>n.x*Spx),minY=Math.min(...ys),maxY=Math.max(...ys),minX=Math.min(...xs);
+  const top=DTOP!=null?DTOP:Math.max(EXT.maxY,maxY+30)+40;
+  if(drag&&drag.type==='move'&&KC.key!==kKey())return'';
+  const S=stability();if(!S)return'';
+  if(!S.ok)return exp?'':`<text x="${r(minX)}" y="${r(top+16)}" font-size="14" fill="#b26a00">Knicklängen: ${esc(S.msg)}</text>`;
+  const mi=clamp((Math.round(num(st.kFig))||1)-1,0,S.modes.length-1),amp=modeAmp();
+  let s=`<text x="${r(minX-10)}" y="${r(top+20)}" font-size="16" font-weight="700" fill="${C.titel}">Knickfigur ${mi+1}  ·  ${lab('α_{cr} = '+fx(S.modes[mi].alpha,2),16)}</text>`;
+  s+=modeSVG(S,mi,top+44+amp-minY);
+  return s;}
+
+/* ---------- Panel ---------- */
+function kSetHTML(){const st=M.settings;const S=stability();let s=`<h3>Knicklängen</h3>${row('Knickfigur',chk('dK',st.dK))}`;
+  if(S&&S.ok)s+=row('Eigenform im Bild',sl('kFig',st.kFig,S.modes.map((md,i)=>[i+1,`${i+1}:  α_cr = ${fx(md.alpha,2)}`]),'num'));
+  s+=`${row('Elemente je Stab',sl('kSub',st.kSub,[[4,'4'],[6,'6'],[10,'10'],[16,'16'],[24,'24']],'num'))}${row('E Standard [N/mm²]',inp('E0',fN(st.E0)))}${row('I Standard [cm⁴]',inp('I0',fN(st.I0)))}`;
+  if(!S)s+='<div class="note">Erst ein System zeichnen.</div>';
+  else if(!S.ok)s+=`<div class="info" style="color:#b26a00">${esc(S.msg)}</div>`;
+  else{const a1=S.modes[0].alpha;
+    s+=`<div class="info">α<sub>cr,1</sub> = <b>${fx(a1,2)}</b> ${a1>=10?'≥ 10 → Th. I. O. zulässig':a1>=1?'&lt; 10 → Th. II. O. berücksichtigen':'&lt; 1 → instabil unter N<sub>Ed</sub>!'}</div>
+    <table class="kt"><tr><th>Stab</th><th>N<sub>Ed</sub> [kN]</th><th>EF</th><th>β</th><th>L<sub>cr</sub> [m]</th></tr>`;
+    for(const m of memsOK()){const q=S.mem[m.id];if(!q)continue;const ok=q.beta>0;
+      s+=`<tr><td>${mNm(m)}</td><td>${ok?fx(q.P,1):'Zug/0'}</td><td>${ok?q.mode+1:''}</td><td>${ok?fx(q.beta,3):'–'}</td><td>${ok?fx(q.Lcr,2):'–'}</td></tr>`;}
+    s+=`</table>`;}
+  s+=`<div class="note">Lasten als Bemessungswerte eingeben. Knicken in der Zeichenebene; Stäbe dehnstarr. EF = maßgebende Eigenform je Stab (die niedrigste mit ≥ 10 % Energieanteil, am Stab änderbar).</div>
+  <h3>Protokoll</h3>${row('Projekt',inp('proj',st.proj,'str'))}${row('Position',inp('pos',st.pos,'str','z. B. Pos. 3 – Stütze'))}${row('Bearbeiter',inp('bearb',st.bearb,'str'))}
+  <div class="btns"><button class="pri" data-rep="1">Ausdrucksprotokoll erstellen</button></div>`;
+  return s;}
+function kMemHTML(o){const S=stability();if(!S||!S.ok||!S.mem[o.id])return'';const q=S.mem[o.id];
+  let s=`<h3>Knicklänge</h3>${row('Eigenform',sl('kmode',o.kmode||0,[[0,`automatisch (${q.auto?q.mode+1:'–'})`],...S.modes.map((md,i)=>[i+1,`${i+1}:  α_cr = ${fx(md.alpha,2)}`])],'num'))}`;
+  if(q.beta>0)s+=`<div class="info">N<sub>Ed</sub> = ${fx(q.P,2)} kN · α<sub>cr</sub> = ${fx(q.alpha,3)}<br>N<sub>cr</sub> = ${fx(q.Ncr,1)} kN<br>L<sub>cr</sub> = <b>${fx(q.Lcr,3)} m</b> · β = <b>${fx(q.beta,3)}</b></div><div class="note">Energieanteil in dieser Eigenform: ${fx(100*q.share[q.mode],0)} %</div>`;
+  else s+=`<div class="note">Stab erhält keine Druckkraft – keine Knicklänge.</div>`;
+  return s;}
+
+/* ---------- Ausdrucksprotokoll ---------- */
+const MI=s=>`<mi>${s}</mi>`,MN=v=>`<mn>${v}</mn>`,MO=s=>`<mo>${s}</mo>`,MT=s=>`<mtext>${s}</mtext>`;
+const SB=(b,s)=>`<msub><mi>${b}</mi><mi mathvariant="normal">${s}</mi></msub>`;
+const FR=(a,b)=>`<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`,SQ=a=>`<msqrt>${a}</msqrt>`,BR=a=>`<mrow><mo>(</mo>${a}<mo>)</mo></mrow>`;
+const MB=(...a)=>`<math display="block">${a.join('')}</math>`,ML=(...a)=>`<math><mstyle displaystyle="true">${a.join('')}</mstyle></math>`;
+const MX=v=>MN(v),MU=s=>`<mspace width="0.25em"/><mi mathvariant="normal">${s}</mi>`;
+const EIm=MI('E')+MI('I');
+function MAT(rows){const cell=c=>{let t=String(c),s='';if(t[0]==='-'){s+=MO('−');t=t.slice(1);}const m=t.match(/^(\d*)(L2|L)?$/);if(m[1])s+=MN(m[1]);if(m[2]==='L')s+=MI('L');if(m[2]==='L2')s+='<msup><mi>L</mi><mn>2</mn></msup>';return`<mrow>${s}</mrow>`;};
+  return`<mrow><mo>[</mo><mtable>${rows.map(r_=>`<mtr>${r_.map(c=>`<mtd>${cell(c)}</mtd>`).join('')}</mtr>`).join('')}</mtable><mo>]</mo></mrow>`;}
+function fitSVG(s,mw,mh){return s.replace(/<svg ([^>]*?)width="([\d.]+)" height="([\d.]+)"/,(a,pre,w,h)=>{const k=Math.min(1,mw/w,mh/h);return`<svg ${pre}width="${Math.round(w*k)}" height="${Math.round(h*k)}"`;});}
+function figSVG(inner){const meas=$('#measure');meas.innerHTML=inner;const bb=meas.getBBox();meas.innerHTML='';const pad=14;
+  const x0=Math.floor(bb.x-pad),y0=Math.floor(bb.y-pad),w=Math.ceil(bb.width+2*pad),h=Math.ceil(bb.height+2*pad);
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" style="max-width:100%;height:auto"><defs>${MARK}</defs>${inner}</svg>`;}
+const supTxt=sp=>{if(!sp)return'–';const t={fest:'Festlager',los:'Loslager',einsp:'Einspannung',feder:'Wegfeder',dfeder:'Festlager + Drehfeder',fuehr:'Parallelführung'}[sp.type]||sp.type;
+  const rot=num(sp.rot)?`, ${fN(num(sp.rot))}°`:'';
+  if(sp.type==='feder')return`${t} c = ${fx(num(sp.k)||1000,0)} kN/m${rot}`;if(sp.type==='dfeder')return`${t} c<sub>φ</sub> = ${fx(num(sp.kr)||10000,0)} kNm/rad`;
+  return t+(sp.type==='los'||sp.type==='fuehr'?rot:'');};
+function reportHTML(){const st=M.settings,S=stability();if(!S||!S.ok)return null;const mems=memsOK();
+  const L=(txt,ref='')=>`<div class="ln"><div>${txt}</div><div class="ref">${ref}</div></div>`;
+  // Bilder
+  const keep={dM:st.dM,dV:st.dV,dN:st.dN,dK:st.dK,title:st.title};Object.assign(st,{dM:false,dV:false,dN:true,dK:false,title:''});
+  let sys='';try{sys=fitSVG(exportSVG(),660,420).replace('<svg ','<svg style="max-width:100%;height:auto" ');}finally{Object.assign(st,keep);}
+  const used=[...new Set([0,...mems.map(m=>S.mem[m.id]&&S.mem[m.id].beta>0?S.mem[m.id].mode:0)])].sort((a,b)=>a-b).slice(0,4);
+  const figs=used.map(mi=>`<div class="fig">${fitSVG(figSVG(`<text x="${r(Math.min(...M.nodes.map(n=>n.x))*st.S-10)}" y="${r(Math.min(...M.nodes.map(n=>n.y))*st.S-modeAmp()-26)}" font-size="15" font-weight="700" fill="${C.titel}">Eigenform ${mi+1}  ·  ${lab('α_{cr} = '+fx(S.modes[mi].alpha,3),15)}</text>`+modeSVG(S,mi,0)),640,300)}</div>`).join('');
+  let h=`<div class="page">
+  <div class="rhead"><div><b>${esc(st.proj||'Projekt')}</b><br>${esc(st.pos||st.title||'')}</div><div style="text-align:right">${st.bearb?'Bearbeiter: '+esc(st.bearb)+'<br>':''}Datum: ${new Date().toLocaleDateString('de-DE')}</div></div>
+  <h1>Knicklängenermittlung${st.title?' – '+esc(st.title):''}</h1>
+  <p class="sub">Lineare Stabilitätsanalyse (Verzweigungslasten) eines ebenen Stabwerks nach dem Weggrößenverfahren</p>
+  <h2>1 System und Belastung</h2><div class="fig">${sys}</div>
+  <p class="cap">System mit Bemessungslasten und Normalkraftverlauf N<sub>Ed</sub> [kN] nach Theorie I. Ordnung (Zug +, Druck −)</p>
+  <table><tr><th>Knoten</th><th>x [m]</th><th>z [m]</th><th>Lager</th><th>Gelenk</th></tr>${M.nodes.filter(n=>mems.some(m=>m.a===n.id||m.b===n.id)).map(n=>`<tr><td>${esc(nNm(n))}</td><td>${fx(n.x,3)}</td><td>${fx(n.y,3)}</td><td>${supTxt(n.support)}</td><td>${n.hinge?'ja':''}</td></tr>`).join('')}</table>
+  <table><tr><th>Stab</th><th>Knoten</th><th>L [m]</th><th>E [N/mm²]</th><th>I [cm⁴]</th><th>EI [kNm²]</th><th>Gelenke</th><th>Bezeichnung</th></tr>${mems.map(m=>{const q=S.mem[m.id];return`<tr><td>${mNm(m)}</td><td>${esc(nNm(nd(m.a)))} – ${esc(nNm(nd(m.b)))}</td><td>${fx(mg(m).Lm,3)}</td><td>${fx(Eof(m),0)}</td><td>${fx(Iof(m),1)}</td><td>${fx(EIof(m),1)}</td><td>${[m.hA?'Anfang':'',m.hB?'Ende':''].filter(Boolean).join(', ')}</td><td>${esc(m.label||'')}</td></tr>`;}).join('')}</table>
+  <table><tr><th>Last</th><th>Art</th><th>Ort</th><th>Wert</th><th>Richtung</th></tr>${M.loads.map((l,i)=>{const m=l.member?mb(l.member):null,n=l.node?nd(l.node):null;const ort=n?'Knoten '+esc(nNm(n)):m?`${mNm(m)}${l.kind==='F'?', a = '+fx(num(l.t),2)+' m':''}`:'';
+      return`<tr><td>${lab(l.label||String(i+1),12)}</td><td>${{F:'Einzellast',M:'Moment',q:'Streckenlast'}[l.kind]}</td><td>${ort}</td><td>${l.kind==='q'?fx(num(l.q1),2)+(num(l.q2)!==num(l.q1)?' … '+fx(num(l.q2),2):'')+' kN/m':fx(num(l.val),2)+(l.kind==='M'?' kNm':' kN')}</td><td>${l.kind==='F'?fN(num(l.ang))+'°':l.kind==='M'?(l.cw?'rechtsdrehend':'linksdrehend'):({gz:'global z',gx:'global x',lz:'lokal z'}[l.dir]||'')}</td></tr>`;}).join('')}</table>
+  <p class="note2">Lasten sind Bemessungswerte (γ-fach). Richtung der Einzellasten: 0° = nach rechts, 90° = nach unten.</p>
+
+  <h2>2 Berechnungsverfahren</h2>
+  ${L(`<b>Schritt 1 – Normalkräfte.</b> Lineare Berechnung (Theorie I. Ordnung) mit dem Weggrößenverfahren ${ML(SB('K','e'),MO('·'),MI('u'),MO('='),MI('F'))}. Daraus folgen die Normalkräfte ${ML(SB('N','Ed'))} je Element (Druck positiv als Druckkraft gezählt).`)}
+  ${L(`<b>Schritt 2 – Element-Steifigkeiten.</b> Jeder Stab wird in mindestens ${S.sub} Balkenelemente geteilt (kubische Hermite-Ansätze für w, linear für u). Biegeanteil der elastischen und der geometrischen Steifigkeitsmatrix für die Freiheitsgrade (w<sub>1</sub>, φ<sub>1</sub>, w<sub>2</sub>, φ<sub>2</sub>):`)}
+  ${MB(SB('K','e'),MO('='),FR(EIm,'<msup><mi>L</mi><mn>3</mn></msup>'),MO('·'),MAT([[12,'6L',-12,'6L'],['6L','4L2','-6L','2L2'],[-12,'-6L',12,'-6L'],['6L','2L2','-6L','4L2']]),MT('&#8195;'),SB('K','g'),MO('='),FR(SB('N','Ed'),MN(30)+MI('L')),MO('·'),MAT([[36,'3L',-36,'3L'],['3L','4L2','-3L','-L2'],[-36,'-3L',36,'-3L'],['3L','-L2','-3L','4L2']]))}
+  ${L(`Die Stäbe werden dehnstarr angenähert (EA = 10<sup>4</sup>·EI je m²). Diskretisierung: ${S.nel} Elemente, ${S.nfree} freie Freiheitsgrade.`)}
+  ${L(`<b>Schritt 3 – Eigenwertproblem.</b> Gesucht ist der Faktor ${ML(SB('α','cr'))}, mit dem die Bemessungslasten bis zur Verzweigungslast gesteigert werden können:`,'EN 1993-1-1, 5.2.1')}
+  ${MB(BR(SB('K','e'),MO('−'),SB('α','cr'),MO('·'),SB('K','g'),BR(SB('N','Ed'))),MO('·'),MI('φ'),MO('='),MN(0))}
+  ${L(`Gelöst über die Cholesky-Zerlegung ${ML(SB('K','e'),MO('='),MI('L'),MO('·'),'<msup><mi>L</mi><mi mathvariant="normal">T</mi></msup>')} als symmetrisches Standard-Eigenwertproblem (Householder-Tridiagonalisierung und QL-Verfahren); die ${S.modes.length} kleinsten positiven Eigenwerte werden ausgewertet.`)}
+  ${L(`<b>Schritt 4 – Knicklängen.</b> Für jeden gedrückten Stab i wird aus der maßgebenden Eigenform die Verzweigungslast und die Knicklänge bestimmt:`,'EN 1993-1-1, 6.3.1.2<br>EN 1995-1-1, 6.3.2<br>EN 1992-1-1, 5.8.3.2')}
+  ${MB(SB('N','cr,i'),MO('='),SB('α','cr'),MO('·'),SB('N','Ed,i'),MT('&#8195;'),SB('L','cr,i'),MO('='),MI('π'),MO('·'),SQ(FR(MI('E')+SB('I','i'),SB('N','cr,i'))),MT('&#8195;'),SB('β','i'),MO('='),FR(SB('L','cr,i'),SB('L','i')))}
+  ${L(`Maßgebend für einen Stab ist die niedrigste Eigenform, an deren Formänderungsenergie ${ML('<msup><mi>φ</mi><mi mathvariant="normal">T</mi></msup>',SB('K','e,i'),MI('φ'))} er mit mindestens 10 % beteiligt ist (oder die von Hand gewählte). ${ML(SB('N','Ed,i'))} ist die größte Druckkraft im Stab.`)}
+
+  <h2>3 Normalkräfte nach Theorie I. Ordnung</h2>
+  <table><tr><th>Stab</th><th>N Anfang [kN]</th><th>N Ende [kN]</th><th>N<sub>Ed</sub> max. Druck [kN]</th></tr>${mems.map(m=>{const q=S.mem[m.id];return q?`<tr><td>${mNm(m)}</td><td>${fx(q.N1,2)}</td><td>${fx(q.N2,2)}</td><td>${q.P>0?fx(q.P,2):'– (Zug)'}</td></tr>`:'';}).join('')}</table>
+
+  <h2>4 Verzweigungslastfaktoren</h2>
+  <table><tr><th>Eigenform k</th><th>α<sub>cr,k</sub></th><th>hauptsächlich beteiligt (Energieanteil)</th></tr>${S.modes.map((md,k)=>`<tr><td>${k+1}</td><td>${fx(md.alpha,3)}</td><td>${mems.map(m=>[m,md.share[m.id]||0]).filter(x=>x[1]>=0.05).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([m,v])=>`${mNm(m)} (${fx(100*v,0)} %)`).join(', ')}</td></tr>`).join('')}</table>
+  ${L(`${ML(SB('α','cr,1'),MO('='),MN(fx(S.modes[0].alpha,3)))} ${S.modes[0].alpha>=10?'≥ 10: Die Einflüsse aus Theorie II. Ordnung dürfen bei elastischer Berechnung vernachlässigt werden.':S.modes[0].alpha>=1?'&lt; 10: Die Einflüsse aus Theorie II. Ordnung sind zu berücksichtigen (z. B. Ersatzstabverfahren mit den Knicklängen unten oder Berechnung nach Th. II. O.).':'&lt; 1: Das System ist unter den Bemessungslasten instabil!'}`,'EN 1993-1-1, 5.2.1 (3), Gl. (5.1)')}
+  ${figs}
+
+  <h2>5 Knicklängen je Stab</h2>`;
+  for(const m of mems){const q=S.mem[m.id];if(!q)continue;
+    h+=`<div class="blk"><h3>Stab ${mNm(m)} (${esc(nNm(nd(m.a)))} – ${esc(nNm(nd(m.b)))})${m.label?' · '+esc(m.label):''}</h3>`;
+    if(!(q.beta>0)){h+=`<p>Der Stab erhält keine Druckkraft (N<sub>Ed</sub> ≤ 0) – keine Knicklänge erforderlich.</p></div>`;continue;}
+    h+=L(ML(MI('L'),MO('='),MN(fx(q.L,3)),MU('m'),MT('&#8195;'),EIm,MO('='),MN(fx(q.E,0)),MO('·'),MN(fx(q.I,1)),MO('·'),'<msup><mn>10</mn><mn>−5</mn></msup>',MO('='),MN(fx(q.EI,1)),MU('kNm²')))
+      +L(ML(SB('N','Ed'),MO('='),MN(fx(q.P,2)),MU('kN')),'größte Druckkraft')
+      +L(`Eigenform ${q.mode+1}${q.auto?'':' (von Hand gewählt)'}, Energieanteil ${fx(100*q.share[q.mode],0)} %: ${ML(SB('α','cr'),MO('='),MN(fx(q.alpha,4)))}`)
+      +L(ML(SB('N','cr'),MO('='),SB('α','cr'),MO('·'),SB('N','Ed'),MO('='),MN(fx(q.alpha,4)),MO('·'),MN(fx(q.P,2)),MO('='),MN(fx(q.Ncr,1)),MU('kN')))
+      +L(ML(SB('L','cr'),MO('='),MI('π'),MO('·'),SQ(FR(EIm,SB('N','cr'))),MO('='),MI('π'),MO('·'),SQ(FR(MN(fx(q.EI,1)),MN(fx(q.Ncr,1)))),MO('='),`<mn><b>${fx(q.Lcr,3)}</b></mn>`,MU('m')))
+      +L(ML(MI('β'),MO('='),FR(SB('L','cr'),MI('L')),MO('='),FR(MN(fx(q.Lcr,3)),MN(fx(q.L,3))),MO('='),`<mn><b>${fx(q.beta,3)}</b></mn>`))
+      +(q.beta>6?L('<span class="warn">Hinweis: großes β – der Stab ist an dieser Eigenform kaum beteiligt bzw. gering gedrückt; die Knicklänge ist formal und meist nicht maßgebend.</span>'):'')+'</div>';}
+
+  // Kontrolle
+  h+=`<h2>6 Kontrolle</h2>`;
+  if(S.nfree<500){const S2=stability(S.sub*2);if(S2&&S2.ok){const a1=S.modes[0].alpha,a2=S2.modes[0].alpha;
+    h+=L(`<b>Konvergenz der Diskretisierung:</b> mit doppelter Elementanzahl (${S2.nel} Elemente) ergibt sich ${ML(SB('α','cr,1'),MO('='),MN(fx(a2,4)))} gegenüber ${fx(a1,4)} – Abweichung ${fx(100*Math.abs(a2-a1)/a2,3)} %.`);}}
+  const ck=chainCheck(S);
+  if(ck){const bc=(c,x)=>{const w=c.w==='fix'?ML(MI('w'),BR(MI(x)),MO('='),MN(0)):c.w==='spring'?ML(MI('E'),MI('I'),MI('w'),MO('‴'),MO('+'),MI('N'),MI('w'),MO('′'),MO('='),MO(x==='0'?'−':''),MI('c'),MO('·'),MI('w'),MT(`  mit c = ${fx(c.c,0)} kN/m`)):ML(MI('E'),MI('I'),MI('w'),MO('‴'),MO('+'),MI('N'),MI('w'),MO('′'),MO('='),MN(0));
+        const p=c.r==='fix'?ML(MI('w'),MO('′'),BR(MI(x)),MO('='),MN(0)):c.r==='spring'?ML(MI('E'),MI('I'),MI('w'),MO('″'),MO('='),MO(x==='0'?'':'−'),SB('c','φ'),MO('·'),MI('w'),MO('′'),MT(`  mit c_φ = ${fx(c.cr,0)} kNm/rad`)):ML(MI('w'),MO('″'),BR(MI(x)),MO('='),MN(0));return w+' ; '+p;};
+    h+=`<div class="blk"><h3>Geschlossene Lösung der Knick-Differentialgleichung (${ck.euler})</h3>`
+      +L(`Das System ist ein gerader Einzelstab mit konstanter Druckkraft. Gegenrechnung unabhängig von der FE-Lösung:`)
+      +MB(EIm,MO('·'),'<msup><mi>w</mi><mrow><mo>(</mo><mn>4</mn><mo>)</mo></mrow></msup>',MO('+'),MI('N'),MO('·'),MI('w'),MO('″'),MO('='),MN(0),MT('&#8195;'),'<msup><mi>k</mi><mn>2</mn></msup>',MO('='),FR(MI('N'),EIm),MT('&#8195;'),MI('w'),BR(MI('x')),MO('='),MI('A'),MO('·'),MI('sin'),MI('k'),MI('x'),MO('+'),MI('B'),MO('·'),MI('cos'),MI('k'),MI('x'),MO('+'),MI('C'),MO('·'),MI('x'),MO('+'),MI('D'))
+      +L(`Randbedingungen bei x = 0 (Knoten ${esc(nNm(ck.A))}): ${bc(ck.cA,'0')}`)+L(`Randbedingungen bei x = L (Knoten ${esc(nNm(ck.B))}): ${bc(ck.cB,'L')}`)
+      +L(`Die Determinante des homogenen 4×4-Gleichungssystems für A, B, C, D wird null für den kleinsten Wert ${ML(MI('k'),MI('L'),MO('='),MN(fx(ck.u,5)))}:`)
+      +MB(MI('β'),MO('='),FR(MI('π'),MI('k'),MI('L')),MO('='),FR(MN(fx(Math.PI,5)),MN(fx(ck.u,5))),MO('='),`<mn><b>${fx(ck.beta,4)}</b></mn>`,MT('&#8195;'),MT('FE-Lösung: '),MI('β'),MO('='),MN(fx(ck.betaFE,4)),MT(`  (Abweichung ${fx(100*Math.abs(ck.betaFE-ck.beta)/ck.beta,3)} %)`))
+      +'</div>';}
+  else h+=L('Eine geschlossene Gegenrechnung ist nur für gerade Einzelstäbe mit konstanter Druckkraft möglich; für Stabwerke dient die Konvergenzprüfung als Kontrolle.');
+
+  h+=`<h2>7 Zusammenfassung</h2><table><tr><th>Stab</th><th>L [m]</th><th>N<sub>Ed</sub> [kN]</th><th>Eigenform</th><th>α<sub>cr</sub></th><th>N<sub>cr</sub> [kN]</th><th>β</th><th>L<sub>cr</sub> [m]</th></tr>${mems.map(m=>{const q=S.mem[m.id];if(!q)return'';const ok=q.beta>0;
+      return`<tr><td>${mNm(m)}${m.label?' '+esc(m.label):''}</td><td>${fx(q.L,3)}</td><td>${ok?fx(q.P,2):'Zug'}</td><td>${ok?q.mode+1:''}</td><td>${ok?fx(q.alpha,3):''}</td><td>${ok?fx(q.Ncr,1):''}</td><td><b>${ok?fx(q.beta,3):'–'}</b></td><td><b>${ok?fx(q.Lcr,3):'–'}</b></td></tr>`;}).join('')}</table>
+  <p class="note2"><b>Annahmen und Grenzen:</b> ebenes Stabwerk, Knicken nur in der Zeichenebene (Biegeknicken um die eingegebene Achse; Knicken aus der Ebene, Biegedrillknicken und Drillknicken sind gesondert zu untersuchen); linear-elastisches Material, perfekte Geometrie, dehnstarre Stäbe; Normalkräfte aus Theorie I. Ordnung; Knicklängen beziehen sich auf die jeweilige Stablänge zwischen zwei Knoten. ${S.warn?'<br>Hinweis: '+esc(S.warn):''}</p>
+  <p class="foot">Erstellt mit Statikskizze – Knicklängen · ${new Date().toLocaleString('de-DE')}</p></div>`;
+  return h;}
+function openReport(){const h=reportHTML();if(!h){const S=stability();toast('Protokoll nicht möglich: '+(S?S.msg:'kein System'));return;}
+  $('#rpage').innerHTML=h;$('#report').hidden=false;$('#report').scrollTop=0;}
+
+/* ---------- Anzeige ---------- */
+const svg=$('#cv'),world=$('#world'),content=$('#content'),overlay=$('#overlay'),stage=$('#stage');
+$('#defs').innerHTML=MARK+'<pattern id="grid" patternUnits="userSpaceOnUse" width="15" height="15"><circle cx="7.5" cy="7.5" r="1.1" fill="#c3ccd6"/></pattern>';
+function applyView(){world.setAttribute('transform',`translate(${view.tx} ${view.ty}) scale(${view.k})`);
+  const step=M.settings.grid*M.settings.S*view.k;let mult=1;while(step*mult<10)mult*=2;const s=step*mult;
+  const pat=$('#grid');pat.setAttribute('width',s);pat.setAttribute('height',s);pat.setAttribute('patternTransform',`translate(${view.tx-s/2} ${view.ty-s/2})`);
+  const c=pat.firstChild;c.setAttribute('cx',s/2);c.setAttribute('cy',s/2);
+  $('#zoom').textContent=Math.round(view.k*100)+' %';renderOverlay();}
+function render(){content.innerHTML=build(false);renderOverlay();}
+function toW(cx,cy){const b=svg.getBoundingClientRect();const S=M.settings.S;return{x:(cx-b.left-view.tx)/view.k/S,y:(cy-b.top-view.ty)/view.k/S};}
+const tolM=(px=10)=>px/(view.k*M.settings.S);
+function nearNode(w,px=10,excl){let b=null,bd=tolM(px);for(const n of M.nodes){if(n.id===excl)continue;const d=Math.hypot(n.x-w.x,n.y-w.y);if(d<bd){bd=d;b=n;}}return b;}
+function gridSnap(w){const g=M.settings.grid;return{x:r6(Math.round(w.x/g)*g),y:r6(Math.round(w.y/g)*g)};}
+function snap(w,excl){const n=nearNode(w,10,excl);return n?{x:n.x,y:n.y,node:n}:gridSnap(w);}
+function memberPt(m,w,snapT=true){const a=nd(m.a),b=nd(m.b);const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-9;
+  let tm=clamp(((w.x-a.x)*dx+(w.y-a.y)*dy)/L,0,L);if(snapT){const g=M.settings.grid;tm=clamp(Math.round(tm/g)*g,0,L);}
+  return{tm:r6(tm),L,x:r6(a.x+dx*tm/L),y:r6(a.y+dy*tm/L)};}
+function nearMember(w,px=10){let best=null,bd=tolM(px);for(const m of M.members){if(!nd(m.a)||!nd(m.b))continue;const mp=memberPt(m,w,false);const d=Math.hypot(mp.x-w.x,mp.y-w.y);if(d<bd){bd=d;best=m;}}return best;}
+function renderOverlay(){const S=M.settings.S,k=view.k;let s='';
+  const ring=(n,c)=>`<circle cx="${n.x*S}" cy="${n.y*S}" r="${10/k}" fill="none" stroke="${c}" stroke-width="${2/k}"/>`;
+  const h=find(sel);if(h&&h.type==='node')s+=ring(h.obj,C.acc);
+  if(dimFirst){const n=nd(dimFirst);if(n)s+=ring(n,'#e08a00');}
+  if(cursorW&&tool!=='select'&&!drag){const p=snap(cursorW);const X=p.x*S,Y=p.y*S,q=6/k;
+    if(tool==='stab'&&pending){const a=nd(pending);if(a){const A=P(a);const L=Math.hypot(p.x-a.x,p.y-a.y);
+      s+=`<line x1="${A.x}" y1="${A.y}" x2="${X}" y2="${Y}" stroke="${C.acc}" stroke-width="${2/k}" stroke-dasharray="${6/k} ${4/k}"/>`;
+      if(L>1e-6)s+=`<text x="${(A.x+X)/2+8/k}" y="${(A.y+Y)/2-8/k}" font-size="${13/k}" fill="${C.acc}">l = ${fD(L)} m</text>`;}}
+    if(['stab','dim','text',...SUP].includes(tool))s+=`<g stroke="${C.acc}" stroke-width="${1.4/k}"><line x1="${X-q}" y1="${Y}" x2="${X+q}" y2="${Y}"/><line x1="${X}" y1="${Y-q}" x2="${X}" y2="${Y+q}"/></g>`;}
+  overlay.innerHTML=s;
+  if(cursorW){const p=tool==='select'?cursorW:snap(cursorW);$('#coord').innerHTML=`x = <b>${fD(p.x)}</b> m &nbsp; z = <b>${fD(p.y)}</b> m`;}}
+function fit(){const bb=content.getBBox();const b=svg.getBoundingClientRect();if(!bb.width&&!bb.height){view={k:1,tx:b.width*.2,ty:b.height*.5};applyView();return;}
+  const pad=70;const k=Math.min((b.width-2*pad)/Math.max(bb.width,1),(b.height-2*pad)/Math.max(bb.height,1),2.5);
+  view.k=Math.max(.15,k);view.tx=b.width/2-(bb.x+bb.width/2)*view.k;view.ty=b.height/2-(bb.y+bb.height/2)*view.k;applyView();}
+let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200);}
+
+/* ---------- Verlauf und Speichern ---------- */
+function save(){try{localStorage.setItem(STORE,JSON.stringify(M));}catch(e){}}
+function commit(){const s=JSON.stringify(M);if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>300)hist.shift();hi=hist.length-1;save();}
+function restore(){M=JSON.parse(hist[hi]);if(sel&&!find(sel))sel=null;pending=null;dimFirst=null;render();renderProps();applyView();save();}
+function undo(){if(hi>0){hi--;restore();}}
+function redo(){if(hi<hist.length-1){hi++;restore();}}
+function loadModel(m){M=normalize(m);sel=null;pending=null;dimFirst=null;commit();render();renderProps();requestAnimationFrame(fit);}
+
+/* ---------- Modelländerungen ---------- */
+function newNode(x,y){const n={id:uid('n'),x:r6(x),y:r6(y),hinge:false,support:null,name:''};M.nodes.push(n);return n;}
+function splitMember(m,mp){const n=newNode(mp.x,mp.y);const t0=mp.tm,L=mp.L;
+  const m2={id:uid('m'),a:n.id,b:m.b,hA:false,hB:m.hB,style:m.style,label:''};m.b=n.id;m.hB=false;M.members.push(m2);const add=[];
+  for(const l of M.loads){if(l.member!==m.id)continue;
+    if(l.kind==='F'){if(num(l.t)>t0+1e-9){l.member=m2.id;l.t=r6(num(l.t)-t0);}}
+    else if(l.kind==='q'){const full=l.b===null||l.b===''||l.b===undefined;const a=num(l.a),b=full?L:num(l.b);const qa=num(l.q1),qb=num(l.q2);const qAt=x=>b>a?qa+(qb-qa)*(x-a)/(b-a):qa;
+      if(b<=t0+1e-9){}
+      else if(a>=t0-1e-9){l.member=m2.id;l.a=r6(a-t0);l.b=full?null:r6(b-t0);}
+      else{const q0=r6(qAt(t0));add.push({...l,id:uid('l'),member:m2.id,a:0,b:full?null:r6(b-t0),q1:q0,q2:qb});l.b=null;l.q2=q0;}}}
+  M.loads.push(...add);return n;}
+function getOrCreateNode(p){if(p.node)return p.node;const ex=M.nodes.find(n=>Math.abs(n.x-p.x)<1e-6&&Math.abs(n.y-p.y)<1e-6);if(ex)return ex;
+  for(const m of M.members){if(!nd(m.a)||!nd(m.b))continue;const mp=memberPt(m,p,false);if(mp.tm>1e-6&&mp.tm<mp.L-1e-6&&Math.hypot(mp.x-p.x,mp.y-p.y)<Math.min(tolM(6),0.05))return splitMember(m,mp);}
+  return newNode(p.x,p.y);}
+function autoRot(n){let vx=0,vy=0;for(const m of M.members){const o=m.a===n.id?nd(m.b):m.b===n.id?nd(m.a):null;if(o){const L=Math.hypot(o.x-n.x,o.y-n.y)||1;vx+=(o.x-n.x)/L;vy+=(o.y-n.y)/L;}}
+  if(Math.hypot(vx,vy)<1e-6)return 0;const th=Math.atan2(-vy,-vx)*180/Math.PI;const q=Math.round((th-90)/90)*90;return((q%360)+360)%360;}
+function cleanup(){M.nodes=M.nodes.filter(n=>n.support||n.hinge||n.name||M.members.some(m=>m.a===n.id||m.b===n.id)||M.loads.some(l=>l.node===n.id)||M.dims.some(d=>d.n1===n.id||d.n2===n.id));}
+function del(id){const h=find(id);if(!h)return;
+  if(h.type==='node'){const ms=M.members.filter(m=>m.a===id||m.b===id).map(m=>m.id);M.members=M.members.filter(m=>!ms.includes(m.id));M.loads=M.loads.filter(l=>l.node!==id&&!ms.includes(l.member));M.dims=M.dims.filter(d=>d.n1!==id&&d.n2!==id);M.nodes=M.nodes.filter(n=>n.id!==id);}
+  else if(h.type==='member'){M.members=M.members.filter(m=>m.id!==id);M.loads=M.loads.filter(l=>l.member!==id);}
+  else if(h.type==='load')M.loads=M.loads.filter(l=>l.id!==id);
+  else if(h.type==='dim')M.dims=M.dims.filter(d=>d.id!==id);
+  else if(h.type==='text')M.texts=M.texts.filter(t=>t.id!==id);
+  M.nodes.forEach(n=>{if(!M.members.some(m=>m.a===n.id||m.b===n.id)&&!n.support)n.hinge=false;});
+  cleanup();sel=null;commit();render();renderProps();}
+
+/* ---------- Werkzeuge ---------- */
+const TOOLS=[
+  {g:'Zeichnen',id:'select',name:'Auswahl',key:'V'},{id:'stab',name:'Stab',key:'S'},{id:'dim',name:'Bemaßung',key:'D'},{id:'text',name:'Text',key:'T'},
+  {g:'Lager',id:'fest',name:'Festlager',key:'1'},{id:'los',name:'Loslager',key:'2'},{id:'einsp',name:'Einspannung',key:'3'},{id:'feder',name:'Federlager',key:'4'},{id:'dfeder',name:'Drehfeder',key:'5'},{id:'fuehr',name:'Parallelführung',key:'6'},{id:'gelenk',name:'Gelenk',key:'G'},
+  {g:'Lasten',id:'F',name:'Einzellast',key:'F'},{id:'M',name:'Moment',key:'M'},{id:'q',name:'Streckenlast',key:'Q'}];
+const DROP=new Set(['text','fest','los','einsp','feder','dfeder','fuehr','gelenk','F','M','q']);
+const HINT={select:'Klicken = auswählen · Knoten und Texte ziehen · Leerfläche ziehen = verschieben · Mausrad = Zoom',
+  stab:'Klick = Startpunkt, weitere Klicks = Stabzug · Esc oder Rechtsklick beendet den Zug',
+  dim:'Ersten und zweiten Knoten anklicken',text:'Klick setzt einen Text, rechts bearbeiten',
+  fest:'Auf Knoten klicken oder aus der Palette ziehen · nochmal klicken = um 90° drehen',gelenk:'Knoten = Vollgelenk · nahe Stabende = Stabendgelenk · Stabmitte = neues Gelenk',
+  F:'Auf Knoten oder Stab klicken',M:'Auf Knoten klicken',q:'Auf Stab klicken – mehrere Lasten werden gestapelt'};
+HINT.los=HINT.einsp=HINT.feder=HINT.dfeder=HINT.fuehr=HINT.fest;
+function icon(id){const ln=(x1,y1,x2,y2,w=2.4)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.line}" stroke-width="${w}" stroke-linecap="round"/>`;let s='';
+  switch(id){
+    case'select':s=`<path d="M13 4 L13 24 L18 19 L21.5 26 L24.5 24.5 L21 18 L27 18 Z" fill="#fff" stroke="${C.line}" stroke-width="1.5" stroke-linejoin="round"/>`;break;
+    case'stab':s=ln(5,24,31,8)+`<circle cx="5" cy="24" r="2.6" fill="${C.line}"/><circle cx="31" cy="8" r="2.6" fill="${C.line}"/>`;break;
+    case'dim':s=`<g stroke="${C.mass}" stroke-width="1"><line x1="4" y1="18" x2="32" y2="18"/><line x1="4" y1="12" x2="4" y2="22"/><line x1="32" y1="12" x2="32" y2="22"/><line x1="1" y1="21" x2="7" y2="15" stroke-width="1.5"/><line x1="29" y1="21" x2="35" y2="15" stroke-width="1.5"/></g><text x="18" y="14" text-anchor="middle" font-size="9" fill="${C.line}">5,00</text>`;break;
+    case'text':s=`<text x="18" y="22" text-anchor="middle" font-size="18" font-weight="700" fill="${C.titel}">T</text>`;break;
+    case'fest':case'los':case'einsp':case'feder':case'dfeder':case'fuehr':s=(id==='einsp'||id==='fuehr'?ln(18,4,18,-6):ln(4,4,32,4,2))+supportSVG(18,4,{type:id,rot:0});return `<svg viewBox="-1 -3 38 34">${s}</svg>`;
+    case'gelenk':s=ln(3,15,33,15)+hingeC({x:18,y:15});break;
+    case'F':s=ln(4,25,32,25)+`<line x1="18" y1="3" x2="18" y2="22" stroke="${C.kraft}" stroke-width="2.2" marker-end="url(#pf-kraft)"/>`;break;
+    case'M':s=`<circle cx="18" cy="15" r="2.6" fill="${C.line}"/><path d="M10.6 22.4 A10.5 10.5 0 1 1 25.4 22.4" fill="none" stroke="${C.kraft}" stroke-width="2" marker-end="url(#pf-kraft)"/>`;break;
+    case'q':s=ln(3,26,33,26)+`<rect x="4" y="6" width="28" height="15" fill="#c0392b" fill-opacity=".08"/><line x1="4" y1="6" x2="32" y2="6" stroke="${C.kraft}" stroke-width="1.5"/>`+[6,14,22,30].map(x=>`<line x1="${x}" y1="6" x2="${x}" y2="22" stroke="${C.kraft}" stroke-width="1.3" marker-end="url(#pf-kraft)"/>`).join('');break;}
+  return `<svg viewBox="0 0 36 30">${s}</svg>`;}
+function buildPalette(){let h='';for(const t of TOOLS){if(t.g)h+=`<h3>${t.g}</h3>`;h+=`<div class="tool" data-tool="${t.id}" title="${t.name} (${t.key})${DROP.has(t.id)?' – auch per Drag & Drop':''}">${icon(t.id)}<span>${t.name}</span><kbd>${t.key}</kbd></div>`;}
+  h+=`<h3>Tipp</h3><div class="note" style="padding:0 6px">Lager, Gelenke und Lasten lassen sich direkt aus dieser Liste auf Knoten oder Stäbe ziehen.</div>`;$('#palette').innerHTML=h;}
+function setTool(t){if(pending){pending=null;cleanup();render();}dimFirst=null;tool=t;
+  document.querySelectorAll('.tool').forEach(e=>e.classList.toggle('on',e.dataset.tool===t));
+  stage.className=(t==='select'?'t-select':'c-x');$('#hint').textContent=HINT[t]||'';renderOverlay();}
+
+function applyAt(t,cx,cy,target){
+  const w=toW(cx,cy);const hid=target&&target.closest?target.closest('[data-id]')?.dataset.id:null;const h=find(hid);
+  const hitNode=h&&h.type==='node'?h.obj:nearNode(w,12);
+  const loadMem=h&&h.type==='load'&&h.obj.member?mb(h.obj.member):null;
+  const hitMem=h&&h.type==='member'?h.obj:loadMem||nearMember(w,12);
+  let ns=null;
+  if(SUP.includes(t)){const n=hitNode||(hitMem?getOrCreateNode(memberPt(hitMem,w)):getOrCreateNode(snap(w)));
+    if(n.support&&n.support.type===t)n.support.rot=(num(n.support.rot)+90)%360;else n.support={type:t,rot:t==='einsp'?autoRot(n):0};ns=n.id;}
+  else if(t==='gelenk'){if(hitNode){hitNode.hinge=!hitNode.hinge;ns=hitNode.id;}
+    else if(hitMem){const mp=memberPt(hitMem,w,false);const et=Math.max(tolM(18),0.12*mp.L);
+      if(mp.tm<et){hitMem.hA=!hitMem.hA;ns=hitMem.id;}else if(mp.L-mp.tm<et){hitMem.hB=!hitMem.hB;ns=hitMem.id;}
+      else{const n=getOrCreateNode(memberPt(hitMem,w));n.hinge=true;ns=n.id;}}
+    else return toast('Gelenk auf einen Knoten oder Stab setzen');}
+  else if(t==='F'){let l;
+    if(hitNode&&!(h&&h.type==='member'))l={id:uid('l'),kind:'F',node:hitNode.id,val:10,label:'F',ang:90};
+    else if(hitMem)l={id:uid('l'),kind:'F',member:hitMem.id,t:memberPt(hitMem,w).tm,val:10,label:'F',ang:90};
+    else return toast('Einzellast auf einen Knoten oder Stab setzen');M.loads.push(l);ns=l.id;}
+  else if(t==='M'){const n=hitNode||(hitMem?getOrCreateNode(memberPt(hitMem,w)):null);if(!n)return toast('Moment auf einen Knoten setzen');
+    const l={id:uid('l'),kind:'M',node:n.id,val:10,label:'M',cw:true};M.loads.push(l);ns=l.id;}
+  else if(t==='q'){const m=h&&h.type==='member'?h.obj:loadMem||nearMember(w,16);if(!m)return toast('Streckenlast auf einen Stab setzen');
+    const l={id:uid('l'),kind:'q',member:m.id,q1:5,q2:5,a:0,b:null,dir:'gz',label:'q'};M.loads.push(l);ns=l.id;}
+  else if(t==='text'){const p=gridSnap(w);const x={id:uid('x'),x:p.x,y:p.y,text:'Text',size:15,color:'n',bold:false};M.texts.push(x);ns=x.id;}
+  else return;
+  sel=ns;commit();render();renderProps();
+  if(t==='text'){const ta=$('#props textarea');if(ta){ta.focus();ta.select();}}}
+
+function stabClick(cx,cy){const s=snap(toW(cx,cy));
+  if(!pending){pending=getOrCreateNode(s).id;render();return;}
+  const a=nd(pending);if(!a){pending=null;return;}
+  if(Math.abs(a.x-s.x)<1e-9&&Math.abs(a.y-s.y)<1e-9){endChain();return;}
+  const b=getOrCreateNode(s);
+  if(b.id!==a.id&&!M.members.some(m=>(m.a===a.id&&m.b===b.id)||(m.a===b.id&&m.b===a.id)))M.members.push({id:uid('m'),a:a.id,b:b.id,hA:false,hB:false,style:'solid',label:''});
+  pending=b.id;commit();render();}
+function endChain(){pending=null;cleanup();render();}
+function dimClick(cx,cy,target){const w=toW(cx,cy);const hid=target.closest('[data-id]')?.dataset.id;const h=find(hid);const n=h&&h.type==='node'?h.obj:nearNode(w,14);
+  if(!n)return toast('Bitte einen Knoten anklicken');
+  if(!dimFirst){dimFirst=n.id;renderOverlay();return;}
+  if(n.id===dimFirst)return;const d={id:uid('d'),n1:dimFirst,n2:n.id,off:-0.6};M.dims.push(d);dimFirst=null;sel=d.id;commit();render();renderProps();}
+
+/* ---------- Maus und Tastatur auf der Zeichenfläche ---------- */
+svg.addEventListener('contextmenu',e=>{e.preventDefault();if(pending)endChain();else if(dimFirst){dimFirst=null;renderOverlay();}});
+svg.addEventListener('pointerdown',e=>{
+  if(e.button===1||(e.button===0&&space)){drag={type:'pan',x:e.clientX,y:e.clientY};stage.classList.add('c-pan');svg.setPointerCapture(e.pointerId);e.preventDefault();return;}
+  if(e.button!==0)return;const target=e.target;
+  if(tool==='select'){const hid=target.closest('[data-id]')?.dataset.id;
+    if(hid){sel=hid;render();renderProps();const h=find(hid);if(h.type==='node'||h.type==='text'){drag={type:'move',id:hid,moved:false};svg.setPointerCapture(e.pointerId);}}
+    else{if(sel){sel=null;render();renderProps();}drag={type:'pan',x:e.clientX,y:e.clientY};stage.classList.add('c-pan');svg.setPointerCapture(e.pointerId);}
+    return;}
+  if(tool==='stab')return stabClick(e.clientX,e.clientY);
+  if(tool==='dim')return dimClick(e.clientX,e.clientY,target);
+  applyAt(tool,e.clientX,e.clientY,target);});
+svg.addEventListener('pointermove',e=>{cursorW=toW(e.clientX,e.clientY);
+  if(drag&&drag.type==='pan'){view.tx+=e.clientX-drag.x;view.ty+=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;applyView();return;}
+  if(drag&&drag.type==='move'){const h=find(drag.id);if(h){const p=gridSnap(cursorW);if(p.x!==h.obj.x||p.y!==h.obj.y){h.obj.x=p.x;h.obj.y=p.y;drag.moved=true;render();}}}
+  renderOverlay();});
+svg.addEventListener('pointerup',()=>{if(drag&&drag.type==='move'&&drag.moved){commit();renderProps();}drag=null;stage.classList.remove('c-pan');});
+svg.addEventListener('pointerleave',()=>{if(!drag){cursorW=null;overlay.innerHTML=pending?overlay.innerHTML:'';}});
+svg.addEventListener('dblclick',()=>{const i=$('#props input:not([type=checkbox]),#props textarea');if(i&&sel){i.focus();i.select&&i.select();}});
+svg.addEventListener('wheel',e=>{e.preventDefault();const b=svg.getBoundingClientRect();const sx=e.clientX-b.left,sy=e.clientY-b.top;
+  const k2=clamp(view.k*Math.pow(1.0015,-e.deltaY),.15,8);view.tx=sx-(sx-view.tx)*k2/view.k;view.ty=sy-(sy-view.ty)*k2/view.k;view.k=k2;applyView();},{passive:false});
+const KEYS={v:'select',s:'stab',d:'dim',t:'text','1':'fest','2':'los','3':'einsp','4':'feder','5':'dfeder','6':'fuehr',g:'gelenk',f:'F',m:'M',q:'q'};
+const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(c&&k==='s'){e.preventDefault();saveJSON();return;}
+  if(typing(e))return;
+  if(c&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return;}
+  if(c&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return;}
+  if(c&&e.shiftKey&&k==='c'){e.preventDefault();copyPNG();return;}
+  if(c)return;
+  if(e.key===' '){space=true;e.preventDefault();return;}
+  if(e.key==='Escape'){if(pending)endChain();else if(dimFirst){dimFirst=null;renderOverlay();}else if(tool!=='select')setTool('select');else if(sel){sel=null;render();renderProps();}return;}
+  if(e.key==='Delete'||e.key==='Backspace'){if(sel){e.preventDefault();del(sel);}return;}
+  if(e.key==='Home'){fit();return;}
+  if(k==='r'&&sel){const h=find(sel);if(h&&h.type==='node'&&h.obj.support){h.obj.support.rot=(num(h.obj.support.rot)+90)%360;commit();render();renderProps();}return;}
+  if(KEYS[k])setTool(KEYS[k]);});
+window.addEventListener('keyup',e=>{if(e.key===' ')space=false;});
+
+/* ---------- Drag & Drop aus der Palette ---------- */
+let pal=null;const ghost=$('#ghost');
+$('#palette').addEventListener('pointerdown',e=>{const el=e.target.closest('.tool');if(!el)return;e.preventDefault();const t=el.dataset.tool;pal={t,x:e.clientX,y:e.clientY,on:false,prev:tool};setTool(t);});
+window.addEventListener('pointermove',e=>{if(!pal)return;
+  if(!pal.on&&Math.hypot(e.clientX-pal.x,e.clientY-pal.y)>6&&DROP.has(pal.t)){pal.on=true;ghost.innerHTML=icon(pal.t);ghost.style.display='block';}
+  if(pal.on){ghost.style.left=(e.clientX+10)+'px';ghost.style.top=(e.clientY+10)+'px';
+    if(svg.contains(document.elementFromPoint(e.clientX,e.clientY))){cursorW=toW(e.clientX,e.clientY);renderOverlay();}}});
+window.addEventListener('pointerup',e=>{if(!pal)return;const p=pal;pal=null;ghost.style.display='none';
+  if(p.on){const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&svg.contains(el))applyAt(p.t,e.clientX,e.clientY,el);setTool(p.prev==='stab'||p.prev===p.t?p.prev:'select');}});
+
+/* ---------- Eigenschaften ---------- */
+const row=(l,i)=>`<label class="row"><span>${l}</span>${i}</label>`;
+const inp=(k,v,t='num',ph='')=>`<input data-k="${k}" data-t="${t}" value="${esc(v)}"${t==='num'||t==='numnull'?' inputmode="decimal"':''}${ph?` placeholder="${esc(ph)}"`:''}>`;
+const chk=(k,v)=>`<input type="checkbox" data-k="${k}" data-t="bool"${v?' checked':''}>`;
+const sl=(k,v,opts,t='str')=>`<select data-k="${k}" data-t="${t}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?' selected':''}>${b}</option>`).join('')}</select>`;
+const btn=(act,txt,extra='',cls='')=>`<button data-act="${act}"${extra}${cls?` class="${cls}"`:''}>${txt}</button>`;
+function renderProps(){const h=find(sel);let s='';
+  if(!h){const st=M.settings;
+    s=`<h3>Zeichnung</h3>${row('Titel',inp('title',st.title,'str','z. B. Pos. 1 – Deckenträger'))}${row('Systemmaßstab',sl('S',st.S,[[30,'klein (30 px/m)'],[45,'mittel (45 px/m)'],[60,'normal (60 px/m)'],[80,'groß (80 px/m)'],[110,'sehr groß (110 px/m)']],'num'))}
+    ${row('Raster',sl('grid',st.grid,[[0.05,'0,05 m'],[0.1,'0,10 m'],[0.125,'0,125 m'],[0.25,'0,25 m'],[0.5,'0,50 m'],[1,'1,00 m']],'num'))}
+    ${row('Auto-Bemaßung',chk('autoDim',st.autoDim))}${row('Lastwerte',chk('showVals',st.showVals))}${row('Knotennummern',chk('nodeNr',st.nodeNr))}
+    <h3>Schnittgrößen</h3>${row('M-Linie',chk('dM',st.dM))}${row('V-Linie',chk('dV',st.dV))}${row('N-Linie',chk('dN',st.dN))}${row('Verlaufshöhe',sl('dH',st.dH,[[30,'klein'],[45,'normal'],[65,'groß'],[90,'sehr groß']],'num'))}
+    <div class="note">Lineare Berechnung (Theorie I. Ordnung). Bei statisch unbestimmten Systemen zählt das Steifigkeitsverhältnis, einstellbar je Stab über E und I. Streckenlasten wirken je Meter Stablänge. M wird auf der Zugseite gezeichnet.</div>
+    ${kSetHTML()}<h3>Kurzanleitung</h3><div class="note"><ul>
+    <li><b>Knicklängen:</b> Druckkräfte als Bemessungslasten eingeben, Ergebnis oben, Knickfigur unter der Zeichnung, <b>Protokoll</b> erstellt den Rechenweg zum Drucken.</li>
+    <li><kbd>S</kbd> Stabzug zeichnen, <kbd>Esc</kbd> beendet. Endpunkte auf einem Stab teilen ihn automatisch.</li>
+    <li>Lager <kbd>1</kbd>–<kbd>4</kbd>, Gelenk <kbd>G</kbd>, Lasten <kbd>F</kbd> <kbd>M</kbd> <kbd>Q</kbd> – oder aus der Palette ziehen.</li>
+    <li>Element anklicken und rechts bearbeiten, <kbd>Entf</kbd> löscht, <kbd>R</kbd> dreht ein Lager.</li>
+    <li>Indizes mit Unterstrich: <code>g_k</code>, <code>F_{Ed}</code>.</li>
+    <li><b>Bild kopieren</b> legt ein PNG in die Zwischenablage, z. B. für VCmaster.</li>
+    <li>Leertaste oder mittlere Maustaste + Ziehen verschiebt, Mausrad zoomt, <kbd>Pos1</kbd> passt ein.</li></ul>
+    Die Zeichnung wird im Browser automatisch gespeichert. <b>Speichern</b> legt eine Projektdatei (.json) ab.</div>`;}
+  else{const o=h.obj;
+    if(h.type==='node'){const sp=o.support;
+      s=`<h3>Knoten</h3>${row('x [m]',inp('x',fN(o.x)))}${row('z [m] ↓',inp('y',fN(o.y)))}${row('Name',inp('name',o.name,'str','z. B. A'))}${row('Vollgelenk',chk('hinge',o.hinge))}
+      ${row('Lager',sl('sup',sp?sp.type:'',[['','– kein Lager –'],['fest','Festlager'],['los','Loslager'],['einsp','Einspannung'],['feder','Federlager'],['dfeder','Festlager + Drehfeder'],['fuehr','Parallelführung']]))}
+      ${sp&&sp.type==='feder'?row('Feder [kN/m]',inp('kf',fN(sp.k??1000))):''}${sp&&sp.type==='dfeder'?row('Drehfeder [kNm/rad]',inp('kr',fN(sp.kr??10000))):''}${sp&&sp.type==='fuehr'?'<div class="note">Parallelführung: Verdrehung und eine Verschiebung gehalten (Richtung über „Drehung“).</div>':''}
+      ${sp?row('Drehung [°]',inp('rot',fN(sp.rot)))+`<div class="btns">${btn('rot90','↻ 90° drehen')}${btn('autorot','automatisch ausrichten')}</div>`:''}
+      <div class="btns">${btn('addF','+ Einzellast')}${btn('addM','+ Moment')}${btn('del','Knoten löschen','','del')}</div>`;}
+    else if(h.type==='member'){const g=mg(o);
+      s=`<h3>Stab</h3><div class="info">Länge l = <b>${fD(g.Lm)} m</b>${Math.abs(g.u.y)>1e-6&&Math.abs(g.u.x)>1e-6?` · Neigung ${fN(Math.round(Math.atan2(-g.u.y,g.u.x)*1800/Math.PI)/10)}°`:''}</div>
+      ${row('Darstellung',sl('style',o.style,[['solid','Stab'],['dashed','gestrichelt'],['thin','dünn (Pendel, Seil)']]))}
+      ${row('E [N/mm²]',inp('E',o.E==null?'':fN(o.E),'numnull',fN(M.settings.E0)+' (Standard)'))}${row('I [cm⁴]',inp('I',o.I==null?'':fN(o.I),'numnull',fN(Iof(o))+' (Standard)'))}<div class="info">EI = <b>${fx(EIof(o),1)} kNm²</b></div>${row('Gelenk Anfang',chk('hA',o.hA))}${row('Gelenk Ende',chk('hB',o.hB))}${row('Bezeichnung',inp('label',o.label,'str','z. B. HEA 200'))}
+      <div class="btns">${btn('addq','+ Streckenlast')}${btn('addFm','+ Einzellast Mitte')}${btn('split','in der Mitte teilen')}${btn('del','Stab löschen','','del')}</div>${kMemHTML(o)}`;}
+    else if(h.type==='load'&&o.kind==='F'){
+      s=`<h3>Einzellast</h3>${row('Bezeichnung',inp('label',o.label,'str'))}${row('Wert [kN]',inp('val',fN(o.val)))}${row('Richtung [°]',inp('ang',fN(o.ang)))}
+      <div class="btns">${btn('ang','↓',' data-v="90"')}${btn('ang','↑',' data-v="270"')}${btn('ang','→',' data-v="0"')}${btn('ang','←',' data-v="180"')}${btn('ang','↘ 45°',' data-v="45"')}</div>
+      ${o.member?row('Abstand a [m]',inp('t',fN(o.t)))+`<div class="note">vom Anfangsknoten des Stabs, l = ${fD(mg(mb(o.member)).Lm)} m</div>`:'<div class="note">Last greift am Knoten an.</div>'}
+      <div class="btns">${btn('del','Last löschen','','del')}</div>`;}
+    else if(h.type==='load'&&o.kind==='M'){
+      s=`<h3>Moment</h3>${row('Bezeichnung',inp('label',o.label,'str'))}${row('Wert [kNm]',inp('val',fN(o.val)))}${row('Drehsinn',sl('cw',o.cw?1:0,[[1,'rechtsdrehend ↻'],[0,'linksdrehend ↺']],'b01'))}
+      <div class="btns">${btn('del','Moment löschen','','del')}</div>`;}
+    else if(h.type==='load'&&o.kind==='q'){const L=mb(o.member)?mg(mb(o.member)).Lm:0;
+      s=`<h3>Streckenlast</h3>${row('Bezeichnung',inp('label',o.label,'str','z. B. g_k'))}${row('q Anfang [kN/m]',inp('q1',fN(o.q1)))}${row('q Ende [kN/m]',inp('q2',fN(o.q2)))}
+      ${row('Richtung',sl('dir',o.dir,[['gz','global z ↓ (Schwerkraft)'],['gx','global x →'],['lz','lokal ⟂ zum Stab']]))}
+      ${row('Beginn a [m]',inp('a',fN(o.a)))}${row('Ende b [m]',inp('b',o.b==null?'':fN(o.b),'numnull','Stabende ('+fD(L)+')'))}
+      <div class="note">Negative Werte drehen die Richtung um. Mehrere Lasten auf einem Stab werden übereinander gestapelt.</div>
+      <div class="btns">${btn('qin','Stapel ↓ innen')}${btn('qout','Stapel ↑ außen')}${btn('del','Last löschen','','del')}</div>`;}
+    else if(h.type==='dim'){s=`<h3>Bemaßung</h3>${row('Abstand [m]',inp('off',fN(o.off)))}<div class="note">Abstand der Maßlinie zu den Knoten; das Vorzeichen wählt die Seite.</div><div class="btns">${btn('flip','Seite wechseln')}${btn('del','Maß löschen','','del')}</div>`;}
+    else if(h.type==='text'){s=`<h3>Text</h3>${row('Text',`<textarea data-k="text" data-t="str">${esc(o.text)}</textarea>`)}${row('Größe',sl('size',o.size,[[14,'14'],[15,'15'],[16,'16'],[18,'18'],[22,'22']],'num'))}
+      ${row('Farbe',sl('color',o.color,[['n','Schwarz'],['b','Blau (Titel)'],['r','Rot (Last)'],['g','Grau (Hinweis)']]))}${row('Fett',chk('bold',o.bold))}
+      <div class="note">Indizes mit Unterstrich, z. B. <code>F_{Ed}</code>. Zeilenumbruch mit Enter.</div><div class="btns">${btn('del','Text löschen','','del')}</div>`;}}
+  $('#props').innerHTML=s;}
+function setFromInput(el){const h=find(sel);const o=h?h.obj:M.settings;const k=el.dataset.k,t=el.dataset.t;
+  let v=t==='num'?num(el.value):t==='bool'?el.checked:t==='b01'?el.value==='1':t==='numnull'?(el.value.trim()===''?null:num(el.value)):el.value;
+  if(k==='sup'){o.support=v?{type:v,rot:v==='einsp'?autoRot(o):(o.support?num(o.support.rot):0)}:null;return;}
+  if(k==='rot'){if(o.support)o.support.rot=v;return;}
+  if(k==='kf'){if(o.support)o.support.k=Math.max(v,1e-6);return;}
+  if(k==='kr'){if(o.support)o.support.kr=Math.max(v,1e-6);return;}
+  if(k==='kSub')v=clamp(Math.round(v)||10,2,40);
+  if((k==='E0'||k==='I0')&&!(v>0))v=k==='E0'?210000:3690;
+  if(k==='ei')v=v>0?v:1;
+  if(k==='S')v=clamp(v,10,300);
+  if(k==='grid'&&v<=0)v=0.25;
+  if(k==='size')v=clamp(v,8,60);
+  if(k==='x'||k==='y')v=r6(v);
+  o[k]=v;}
+const props=$('#props');
+props.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k||el.type==='checkbox'||el.tagName==='SELECT')return;setFromInput(el);render();});
+props.addEventListener('change',e=>{const el=e.target;if(!el.dataset.k)return;setFromInput(el);render();commit();if(el.tagName==='SELECT'||el.type==='checkbox'){renderProps();applyView();}});
+props.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const h=find(sel);if(!h)return;const o=h.obj,a=b.dataset.act;
+  if(a==='del')return del(sel);
+  if(a==='rot90'&&o.support)o.support.rot=(num(o.support.rot)+90)%360;
+  if(a==='autorot'&&o.support)o.support.rot=o.support.type==='einsp'?autoRot(o):0;
+  if(a==='ang')o.ang=num(b.dataset.v);
+  if(a==='addF'){const l={id:uid('l'),kind:'F',node:o.id,val:10,label:'F',ang:90};M.loads.push(l);sel=l.id;}
+  if(a==='addM'){const l={id:uid('l'),kind:'M',node:o.id,val:10,label:'M',cw:true};M.loads.push(l);sel=l.id;}
+  if(a==='addq'){const l={id:uid('l'),kind:'q',member:o.id,q1:5,q2:5,a:0,b:null,dir:'gz',label:'q'};M.loads.push(l);sel=l.id;}
+  if(a==='addFm'){const l={id:uid('l'),kind:'F',member:o.id,t:r6(mg(o).Lm/2),val:10,label:'F',ang:90};M.loads.push(l);sel=l.id;}
+  if(a==='split'){const g=mg(o);const n=splitMember(o,{tm:r6(g.Lm/2),L:g.Lm,x:r6((nd(o.a).x+nd(o.b).x)/2),y:r6((nd(o.a).y+nd(o.b).y)/2)});sel=n.id;}
+  if(a==='flip')o.off=-num(o.off);
+  if(a==='qin'||a==='qout'){const same=M.loads.filter(l=>l.kind==='q'&&l.member===o.member);const i=same.indexOf(o),j=a==='qin'?i-1:i+1;
+    if(j>=0&&j<same.length){const other=same[j];const ia=M.loads.indexOf(o),ib=M.loads.indexOf(other);M.loads[ia]=other;M.loads[ib]=o;}}
+  commit();render();renderProps();});
+
+/* ---------- Export ---------- */
+function exportSVG(){const inner=build(true);const meas=$('#measure');meas.innerHTML=inner;const bb=meas.getBBox();meas.innerHTML='';
+  const pad=18,title=M.settings.title,th=title?32:0;
+  const x0=Math.floor(bb.x-pad),y0=Math.floor(bb.y-pad-th);let w=Math.ceil(bb.width+2*pad);const hgt=Math.ceil(bb.height+2*pad+th);
+  if(title)w=Math.max(w,Math.ceil(title.length*9.5+2*pad));
+  const tt=title?`<text x="${x0+pad}" y="${y0+pad+14}" font-size="16" font-weight="700" fill="${C.titel}">${lab(title,16)}</text>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hgt}" viewBox="${x0} ${y0} ${w} ${hgt}" font-family="Inter, DejaVu Sans, sans-serif" font-size="15"><defs>${MARK}</defs><rect x="${x0}" y="${y0}" width="${w}" height="${hgt}" fill="#ffffff"/>${tt}${inner}</svg>`;}
+function toPNG(scale=3){return new Promise((res,rej)=>{const s=exportSVG();const m=s.match(/ width="(\d+)" height="(\d+)"/);const w=+m[1],h=+m[2];const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('PNG-Erzeugung fehlgeschlagen')),'image/png');};
+  img.onerror=()=>rej(new Error('SVG konnte nicht gerendert werden'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);});}
+function fname(ext){return (M.settings.title||'statikskizze').replace(/[^\wäöüÄÖÜß\- ]+/g,'').trim().replace(/\s+/g,'_')+'.'+ext;}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+async function copyPNG(){try{if(!window.ClipboardItem)throw new Error('nicht unterstützt');await navigator.clipboard.write([new ClipboardItem({'image/png':toPNG()})]);toast('Bild in der Zwischenablage – mit Strg+V einfügen');}
+  catch(e){toast('Kopieren im Browser nicht erlaubt ('+e.message+') – bitte PNG herunterladen');}}
+function saveJSON(){download(new Blob([JSON.stringify(M,null,1)],{type:'application/json'}),fname('json'));}
+async function enc(str){let bytes=new TextEncoder().encode(str),pre='j';
+  if(window.CompressionStream){try{const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(cs).arrayBuffer());pre='z';}catch(e){}}
+  let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return pre+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function dec(s){const pre=s[0];let b=s.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';let bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+  if(pre==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(ds).arrayBuffer());}
+  return new TextDecoder().decode(bytes);}
+async function shareLink(){const code=await enc(JSON.stringify(M));const url=location.href.split('#')[0]+'#s='+code;
+  try{history.replaceState(null,'','#s='+code);}catch(e){}
+  try{await navigator.clipboard.writeText(url);toast('Link kopiert – wer ihn öffnet, sieht genau diese Zeichnung');}catch(e){toast('Link steht jetzt in der Adresszeile');}}
+
+$('#bNew').onclick=()=>{loadModel(emptyModel());setTool('stab');toast('Leere Zeichnung – mit „Rückgängig“ zurück');};
+$('#bOpen').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadModel(JSON.parse(await f.text()));toast('Geöffnet: '+f.name);}catch(err){toast('Datei konnte nicht gelesen werden');}e.target.value='';};
+$('#bSave').onclick=saveJSON;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bFit').onclick=fit;
+$('#bSvg').onclick=()=>download(new Blob([exportSVG()],{type:'image/svg+xml'}),fname('svg'));
+$('#bPng').onclick=async()=>{try{download(await toPNG(),fname('png'));}catch(e){toast(e.message);}};
+$('#bRep').onclick=openReport;$('#rPrint').onclick=()=>window.print();$('#rClose').onclick=()=>{$('#report').hidden=true;};
+props.addEventListener('click',e=>{if(e.target.closest('[data-rep]'))openReport();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#report').hidden){$('#report').hidden=true;e.stopImmediatePropagation();}},true);
+$('#bCopy').onclick=copyPNG;$('#bLink').onclick=shareLink;
+$('#tpl').onchange=e=>{if(e.target.value){loadModel(tpl(e.target.value));e.target.value='';}};
+
+/* ---------- Vorlagen ---------- */
+function tpl(name){const m=emptyModel();const N=(x,y,sup,nm='')=>{const n={id:uid('n'),x,y,hinge:false,support:sup?{type:sup,rot:0}:null,name:nm};m.nodes.push(n);return n;};
+  const B=(a,b,st='solid')=>{const s={id:uid('m'),a:a.id,b:b.id,hA:false,hB:false,style:st,label:''};m.members.push(s);return s;};
+  const Q=(s,q,l,dir='gz')=>m.loads.push({id:uid('l'),kind:'q',member:s.id,q1:q,q2:q,a:0,b:null,dir,label:l});
+  const F=(n,v,l,ang=90)=>m.loads.push({id:uid('l'),kind:'F',node:n.id,val:v,label:l,ang});
+  switch(name){
+    case'einfeld':{const s=B(N(0,0,'fest','A'),N(6,0,'los','B'));Q(s,5,'g_k');Q(s,3,'q_k');break;}
+    case'krag':{const a=N(0,0,'einsp','A'),b=N(3,0);const s=B(a,b);Q(s,4,'q');F(b,10,'F');break;}
+    case'einfeldkrag':{const a=N(0,0,'fest','A'),b=N(5,0,'los','B'),c=N(6.5,0);Q(B(a,b),6,'q');Q(B(b,c),6,'q');F(c,8,'F');break;}
+    case'zweifeld':{const a=N(0,0,'fest','A'),b=N(5,0,'los','B'),c=N(10,0,'los','C');Q(B(a,b),5,'g_k');Q(B(b,c),5,'g_k');break;}
+    case'gerber':{const a=N(0,0,'fest','A'),b=N(5,0,'los','B'),g=N(6.5,0),c=N(11,0,'los','C');g.hinge=true;Q(B(a,b),5,'q');Q(B(b,g),5,'q');Q(B(g,c),5,'q');break;}
+    case'rahmen':{const a=N(0,0,'einsp','A'),b=N(0,-4),c=N(6,-4),d=N(6,0,'einsp','B');B(a,b);const r_=B(b,c);B(c,d);Q(r_,8,'q');F(b,12,'H',0);break;}
+    case'dreigelenk':{const a=N(0,0,'fest','A'),b=N(0,-4),g=N(4,-5.5,null,'G'),c=N(8,-4),d=N(8,0,'fest','B');g.hinge=true;B(a,b);Q(B(b,g),6,'q');Q(B(g,c),6,'q');B(c,d);break;}
+    case'fachwerk':{const u=[0,2.5,5,7.5,10].map((x,i)=>N(x,0,i===0?'fest':i===4?'los':null)),o=[2.5,5,7.5].map(x=>N(x,-2.5));
+      for(let i=0;i<4;i++)B(u[i],u[i+1],'thin');B(o[0],o[1],'thin');B(o[1],o[2],'thin');B(u[0],o[0],'thin');B(o[2],u[4],'thin');
+      for(let i=0;i<3;i++)B(u[i+1],o[i],'thin');B(o[0],u[2],'thin');B(u[2],o[2],'thin');[...u,...o].forEach(n=>n.hinge=true);o.forEach(n=>F(n,10,'F'));break;}
+    case'euler1':{const a=N(0,0,'einsp','A'),b=N(0,-5,null,'B');B(a,b);F(b,100,'N_{Ed}');break;}
+    case'euler2':{const a=N(0,0,'fest','A'),b=N(0,-5,'los','B');b.support.rot=90;B(a,b);F(b,100,'N_{Ed}');break;}
+    case'euler3':{const a=N(0,0,'einsp','A'),b=N(0,-5,'los','B');b.support.rot=90;B(a,b);F(b,100,'N_{Ed}');break;}
+    case'euler4':{const a=N(0,0,'einsp','A'),b=N(0,-5,'fuehr','B');b.support.rot=90;B(a,b);F(b,100,'N_{Ed}');break;}
+    case'kdfeder':{const a=N(0,0,'dfeder','A'),b=N(0,-5,null,'B');a.support.kr=5000;B(a,b);F(b,100,'N_{Ed}');break;}
+    case'zwhalt':{const a=N(0,0,'fest','A'),c=N(0,-3,'los','C'),b=N(0,-6,'los','B');c.support.rot=90;b.support.rot=90;B(a,c);B(c,b);F(b,100,'N_{Ed}');break;}
+    case'krahmen':{const a=N(0,0,'einsp','A'),b=N(0,-4),c=N(6,-4),d=N(6,0,'einsp','D');B(a,b);B(b,c);B(c,d);F(b,500,'N_{Ed}');F(c,500,'N_{Ed}');break;}
+    case'zweigelenk':{const a=N(0,0,'fest','A'),b=N(0,-4),c=N(6,-4),d=N(6,0,'fest','D');B(a,b);const r_=B(b,c);B(c,d);Q(r_,40,'q_{Ed}');break;}
+    case'pendel':{const a=N(0,0,'einsp','A'),b=N(0,-4),c=N(6,-4),d=N(6,0,'fest','D');B(a,b);const r_=B(b,c);r_.hA=true;r_.hB=true;B(c,d,'thin');F(b,300,'N_1');F(c,300,'N_2');break;}
+    case'pv':{const a=N(0,0,'fest','A'),b=N(2.5,-1.25,'los','B');const s=B(a,b);Q(s,0.6,'g_k');Q(s,0.9,'s_k');
+      m.loads.push({id:uid('l'),kind:'q',member:s.id,q1:-0.5,q2:-0.5,a:0,b:null,dir:'lz',label:'w_{k,Sog}'});break;}}
+  m.nodes.forEach(n=>{if(n.support&&n.support.type==='einsp'){M=m;n.support.rot=autoRot(n);}});
+  if(/^(euler|kdfeder|zwhalt|krahmen|zweigelenk|pendel)/.test(name))Object.assign(m.settings,{dM:false,dV:false,dN:true,dK:true});
+  return m;}
+
+/* ---------- Start ---------- */
+buildPalette();
+(async()=>{let m=null;const hs=location.hash.match(/[#&]s=([^&]+)/);
+  if(hs){try{m=JSON.parse(await dec(hs[1]));}catch(e){toast('Link konnte nicht gelesen werden');}}
+  if(!m){try{const s=localStorage.getItem(STORE);if(s)m=JSON.parse(s);}catch(e){}}
+  if(!m){M=emptyModel();m=tpl('einfeld');}
+  loadModel(m);setTool('select');})();
+</script>
+</body>
+</html>

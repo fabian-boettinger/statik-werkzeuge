@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statik-Werkzeuge – Browser-Werkzeuge für die Tragwerksplanung</title>
+<meta name="description" content="Browser-Werkzeuge für die Tragwerksplanung: Statikskizze, Knicknachweis, Lastzonen, Profiltabelle und weitere Werkzeuge, die direkt im Browser laufen.">
+<style>
+:root{--ink:#1f2937;--mute:#5b6875;--blue:#1f4e79;--bg:#f4f6f9;--bd:#dde3ea;--panel:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+.kopf{background:var(--blue);color:#fff}
+.kopf .innen{max-width:1180px;margin:0 auto;padding:40px 20px 34px}
+.kopf h1{margin:0 0 4px;font-size:2rem;letter-spacing:.01em}
+.kopf .unter{margin:0 0 18px;opacity:.85;font-size:1.1rem}
+.kopf p{max-width:760px;margin:0 0 10px}
+main{max-width:1180px;margin:0 auto;padding:10px 20px 30px}
+.gruppe h2{font-size:1.05rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:34px 0 14px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+.karte{background:var(--panel);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.karte .bild{display:block;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--bd);background:#eef1f5}
+.karte img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;transition:transform .25s}
+.karte .bild:hover img{transform:scale(1.03)}
+.karte .text{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.karte h3{margin:0 0 4px;font-size:1.15rem}
+.karte h3 a{color:var(--ink);text-decoration:none}
+.satz{margin:0 0 10px;color:var(--mute)}
+details{margin:0 0 12px;font-size:.93rem}
+summary{cursor:pointer;color:var(--blue)}
+details h4{margin:10px 0 2px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+details p,details ul{margin:0}
+details ul{padding-left:20px}
+.hinweis{margin-top:8px!important;font-size:.85rem;color:var(--mute)}
+.los{margin-top:auto;align-self:flex-start;background:var(--blue);color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:600}
+.los:hover{background:#163a5b}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:36px}
+.info section{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:16px 20px}
+.info h2{margin:0 0 8px;font-size:1.05rem}
+.info ul{margin:0;padding-left:20px}
+footer{max-width:1180px;margin:0 auto;padding:10px 20px 40px;font-size:.88rem;color:var(--mute)}
+sub{text-transform:none}
+</style>
+</head>
+<body>
+<header class="kopf"><div class="innen">
+  <h1>Statik-Werkzeuge</h1>
+  <p class="unter">Browser-Werkzeuge für die Tragwerksplanung</p>
+  <p>Fabian Böttinger, M. Eng. – Tragwerksplaner mit Schwerpunkt Stahl- und Holzbau. Für wiederkehrende Aufgaben im Alltag, etwa Vorbemessung, Kontrollrechnungen und Skizzen für die Statik, habe ich mir eigene kleine Werkzeuge gebaut, die direkt im Browser laufen.</p><p>Diese Seite zeigt eine Auswahl davon. Jedes Werkzeug zeigt seinen Rechenweg und nennt die Norm, auf der es beruht. Ausprobieren geht ohne Installation: Werkzeug anklicken, Werte ändern, Ergebnis ansehen.</p><p>Die Werkzeuge rechnen nach den in Deutschland eingeführten Eurocodes mit deutschem Nationalem Anhang.</p>
+</div></header>
+<main>
+  <section class="gruppe">
+    <h2>Tragwerk und Statik</h2>
+    <div class="raster">
+    <article class="karte" id="statikskizze">
+      <a class="bild" href="tools/statikskizze.html"><img src="screenshots/statikskizze.png" alt="Bildschirmfoto: Statikskizze" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/statikskizze.html">Statikskizze</a></h3>
+        <p class="satz">Statische Systeme zeichnen und sofort Schnittgrößen und Knicklängen sehen.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Für die Positionsstatik braucht man saubere Systemskizzen mit Lagern, Lasten und Maßen. Das Werkzeug zeichnet sie mit wenigen Klicks und rechnet gleich mit: Momenten- und Querkraftlinie sowie Knicklängen aus einer Stabilitätsanalyse. Praktisch, um Rahmen und Stützen schnell zu prüfen.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Stäbe, Lager, Gelenke, Einzel- und Streckenlasten mit der Maus zeichnen</li><li>Momenten-, Querkraft- und Normalkraftlinie (Theorie I. Ordnung)</li><li>Knicklängen und Verzweigungslastfaktor α<sub>cr</sub> mit Knickfigur</li><li>Protokoll mit Rechenweg, Export als Bild, Teilen per Link</li></ul>
+          <h4>Grundlage</h4>
+          <p>Weggrößenverfahren für ebene Stabwerke, lineare Verzweigungslastanalyse; Begriffe nach DIN EN 1993-1-1:2010-12 und DIN EN 1995-1-1:2010-12</p>
+          
+        </details>
+        <a class="los" href="tools/statikskizze.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="stuetze">
+      <a class="bild" href="tools/stuetze.html"><img src="screenshots/stuetze.png" alt="Bildschirmfoto: Stütze" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/stuetze.html">Stütze</a></h3>
+        <p class="satz">Knicknachweis für Stahl- und Holzstützen unter zentrischem Druck.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Stützen kommen in fast jeder Statik vor. Das Werkzeug bildet aus den charakteristischen Normalkräften die Lastkombinationen, sucht die maßgebende heraus und führt den Biegeknicknachweis, für Walz- und Hohlprofile aus Stahl ebenso wie für Vollholz und Brettschichtholz.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Lastkombinationen aus ständigen und veränderlichen Einwirkungen</li><li>Stahl: Querschnittsklasse, Knicklinie, Abminderungsbeiwert χ</li><li>Holz: Knickbeiwert k<sub>c</sub> und k<sub>mod</sub> je Lasteinwirkungsdauer</li><li>Protokoll mit allen Zwischenwerten zum Ausdrucken</li></ul>
+          <h4>Grundlage</h4>
+          <p>DIN EN 1993-1-1:2010-12, 6.3.1 und DIN EN 1995-1-1:2010-12, 6.3.2, jeweils mit Nationalem Anhang; DIN EN 1990:2010-12 mit NA</p>
+          
+        </details>
+        <a class="los" href="tools/stuetze.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="gebetteter-holzbalken">
+      <a class="bild" href="tools/gebetteter-holzbalken.html"><img src="screenshots/gebetteter-holzbalken.png" alt="Bildschirmfoto: Gebetteter Holzbalken" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/gebetteter-holzbalken.html">Gebetteter Holzbalken</a></h3>
+        <p class="satz">Schnittgrößen, Verformung und Bodenpressung eines elastisch gebetteten Balkens.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Schwellen und Balken auf nachgiebiger Unterlage liegen nicht auf einzelnen Lagern, sondern auf ganzer Länge auf. Das Werkzeug rechnet solche Balken mit dem Bettungsmodulverfahren und zeigt, wo der Balken einsinkt und welche Pressung dabei entsteht.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Mehrere Bettungsabschnitte, Einzellasten, Momente und Trapezlasten</li><li>Zusätzliche Lager und Federn</li><li>Bettung wahlweise nur auf Druck, Abheben wird erkannt</li><li>Kontrolle von Gleichgewicht und Netzfeinheit, Protokoll</li></ul>
+          <h4>Grundlage</h4>
+          <p>Bettungsmodulverfahren (Winkler) mit Finiten Elementen; Holzkennwerte nach DIN EN 338:2016-07 und DIN EN 14080:2013-09</p>
+          
+        </details>
+        <a class="los" href="tools/gebetteter-holzbalken.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="traglast-simulator">
+      <a class="bild" href="tools/traglast-simulator.html"><img src="screenshots/traglast-simulator.png" alt="Bildschirmfoto: Traglast-Simulator" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/traglast-simulator.html">Traglast-Simulator</a></h3>
+        <p class="satz">Zeigt Schritt für Schritt, wie sich Fließgelenke bilden, bis ein Stahlträger versagt.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Die Fließgelenktheorie erklärt, warum statisch unbestimmte Stahltragwerke mehr tragen, als eine elastische Rechnung zeigt. Das Werkzeug macht das sichtbar: Last steigern und zusehen, wie Gelenke entstehen und sich die Momente umlagern. Gedacht zum Lernen und Erklären.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Fünf typische Systeme, vom eingespannten Träger bis zum Rahmen</li><li>Laststeigerung als Animation mit Momentenlinie und Verformung</li><li>Last-Verformungs-Kurve und Systemreserve</li><li>Vergleich mit der Handrechnung nach dem kinematischen Satz</li></ul>
+          <h4>Grundlage</h4>
+          <p>Fließgelenktheorie (Traglastverfahren); vgl. DIN EN 1993-1-1:2010-12, 5.4.3</p>
+          
+        </details>
+        <a class="los" href="tools/traglast-simulator.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="topologieoptimierung">
+      <a class="bild" href="tools/topologieoptimierung.html"><img src="screenshots/topologieoptimierung.png" alt="Bildschirmfoto: Topologieoptimierung" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/topologieoptimierung.html">Topologieoptimierung</a></h3>
+        <p class="satz">Findet für gegebene Lager und Lasten die steifste Form eines Bauteils.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>In welcher Form trägt ein Bauteil seine Last am besten ab? Das Werkzeug verteilt eine vorgegebene Materialmenge so in einer Scheibe, dass sie möglichst steif wird. Heraus kommen Bögen und Fachwerke: eine Anregung für den Entwurf und ein Blick auf den Kraftfluss.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Bauraum, Lager, Lasten und Aussparungen frei festlegen</li><li>Mehrere Lastfälle, Werkstoff Stahl oder Beton</li><li>Nachrechnung des Ergebnisses: Spannungen und Knicken</li><li>Export als Bild, Ausdruck</li></ul>
+          <h4>Grundlage</h4>
+          <p>SIMP-Verfahren (Bendsøe/Sigmund); Nachrechnung nach DIN EN 1993-1-1:2010-12 bzw. DIN EN 1992-1-1:2011-01</p>
+          
+        </details>
+        <a class="los" href="tools/topologieoptimierung.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="gruppe">
+    <h2>Lasten</h2>
+    <div class="raster">
+    <article class="karte" id="lastzonen">
+      <a class="bild" href="tools/lastzonen/index.html"><img src="screenshots/lastzonen.png" alt="Bildschirmfoto: Lastzonen Deutschland" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/lastzonen/index.html">Lastzonen Deutschland</a></h3>
+        <p class="satz">Schnee-, Wind- und Erdbebenzone für einen Standort in Deutschland, per Karte oder Ortssuche.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Am Anfang jeder Lastaufstellung steht die Frage, welche Schnee- und Windzone am Bauort gilt. Das Werkzeug ermittelt Gemeinde und Geländehöhe, ordnet die Zonen nach den amtlichen Tabellen des DIBt zu und rechnet die Lastwerte aus.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Standort per Karte oder Ortssuche wählen</li><li>Schneelast s<sub>k</sub>, Geschwindigkeitsdruck q<sub>b</sub> und q<sub>p</sub>, Bodenbeschleunigung a<sub>gR</sub></li><li>Hinweise auf Sonderregeln einzelner Länder</li><li>Alle Zonen lassen sich von Hand überschreiben</li></ul>
+          <h4>Grundlage</h4>
+          <p>DIN EN 1991-1-3:2010-12 mit NA:2019-04, DIN EN 1991-1-4:2010-12 mit NA:2010-12, DIN 4149:2005-04; Zonenzuordnung nach den Tabellen des DIBt</p>
+          <p class="hinweis">Karte, Ortssuche und Geländehöhe werden erst nach einem Klick bei öffentlichen Diensten abgefragt (siehe Datenschutz).</p>
+        </details>
+        <a class="los" href="tools/lastzonen/index.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="gruendungslasten-tank">
+      <a class="bild" href="tools/gruendungslasten-tank.html"><img src="screenshots/gruendungslasten-tank.png" alt="Bildschirmfoto: Gründungslasten Tank" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/gruendungslasten-tank.html">Gründungslasten Tank</a></h3>
+        <p class="satz">Lasten aus Sprinkler- und Wassertanks für die Bemessung der Bodenplatte.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Für Sprinkler- und Löschwassertanks braucht man die Lasten, die der Tank an die Bodenplatte abgibt. Das Werkzeug ermittelt sie aus Eigengewicht, Wasser, Schnee, Wind und auf Wunsch Erdbeben: als Flächenlast unter dem Tank, als Ringlast unter dem Mantel und als Ankerkräfte.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Wind auf den zylindrischen Tank mit Kraftbeiwert nach Reynoldszahl</li><li>Lastkombinationen für den leeren und den vollen Tank</li><li>Ringlinienlast n(θ) und Ankerkräfte</li><li>Kontrolle von Kippen und Gleiten</li></ul>
+          <h4>Grundlage</h4>
+          <p>DIN EN 1990:2010-12, DIN EN 1991-1-3:2010-12 und DIN EN 1991-1-4:2010-12, jeweils mit NA; Erdbeben als Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (DIN EN 1998-4:2007-01, Anhang A); in Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend</p>
+          
+        </details>
+        <a class="los" href="tools/gruendungslasten-tank.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    </div>
+  </section>
+  <section class="gruppe">
+    <h2>Querschnitte und Dauerhaftigkeit</h2>
+    <div class="raster">
+    <article class="karte" id="profiltabelle">
+      <a class="bild" href="tools/profiltabelle.html"><img src="screenshots/profiltabelle.png" alt="Bildschirmfoto: Profiltabelle" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/profiltabelle.html">Profiltabelle</a></h3>
+        <p class="satz">Querschnittswerte von Stahlprofilen und Holzquerschnitten suchen, vergleichen und kopieren.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Statt im Tabellenbuch zu blättern: Profilreihe wählen, nach Mindestwerten filtern und bis zu vier Profile nebeneinander vergleichen. Eine Skizze zeigt die Maße des gewählten Profils.</p>
+          <h4>Was es kann</h4>
+          <ul><li>IPE, HEA, HEB, HEM, Quadrat-, Rechteck- und Rundrohre, Vollholz und Brettschichtholz</li><li>Filter nach Mindestwert, z. B. I<sub>y</sub> ≥ …</li><li>Vergleich von bis zu vier Profilen</li><li>Werte per Klick kopieren, Querschnittsskizze mit Maßen</li></ul>
+          <h4>Grundlage</h4>
+          <p>Werte aus den Nennmaßen gerechnet; Hohlprofile nach DIN EN 10210-2:2019-07 und DIN EN 10219-2:2019-07</p>
+          
+        </details>
+        <a class="los" href="tools/profiltabelle.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="abrostung">
+      <a class="bild" href="tools/abrostung.html"><img src="screenshots/abrostung.png" alt="Bildschirmfoto: Abrostung im Erdreich" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/abrostung.html">Abrostung im Erdreich</a></h3>
+        <p class="satz">Restquerschnitt von Stahlprofilen nach Jahren im Boden oder im Wasser.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Stahlstützen, Pfähle und Spundwände im Erdreich verlieren über die Jahre Material. Das Werkzeug ermittelt den Dickenverlust für die gewählte Umgebung und Nutzungsdauer und zeigt, welche Querschnittswerte am Ende noch vorhanden sind.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Abrostung in Boden, Süßwasser und Meerwasser</li><li>Restquerschnitt mit Fläche, Trägheits- und Widerstandsmoment, Querschnittsklasse</li><li>Skizze des Querschnitts vorher und nachher</li><li>Verlauf über die Zeit</li></ul>
+          <h4>Grundlage</h4>
+          <p>DIN EN 1993-5:2010-12, Abschnitt 4.4, mit NA</p>
+          
+        </details>
+        <a class="los" href="tools/abrostung.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    <article class="karte" id="kontaktkorrosion">
+      <a class="bild" href="tools/kontaktkorrosion.html"><img src="screenshots/kontaktkorrosion.png" alt="Bildschirmfoto: Kontaktkorrosion" loading="lazy" width="1600" height="1000"></a>
+      <div class="text">
+        <h3><a href="tools/kontaktkorrosion.html">Kontaktkorrosion</a></h3>
+        <p class="satz">Bewertet, ob zwei Metalle in Kontakt korrodieren, und schlägt Maßnahmen vor.</p>
+        <details>
+          <summary>Mehr erfahren</summary>
+          <h4>Wofür</h4>
+          <p>Edelstahlschraube im Aluminiumblech, verzinkter Stahl an Kupfer: Berühren sich unterschiedliche Metalle, kann das unedlere korrodieren. Das Werkzeug zeigt die Potenzialdifferenz, die Gefährdung je nach Umgebung und Flächenverhältnis und passende Gegenmaßnahmen.</p>
+          <h4>Was es kann</h4>
+          <ul><li>Praktische Spannungsreihe der Baumetalle</li><li>Bewertung nach Umgebung und Flächenverhältnis</li><li>Übersicht aller Paarungen</li><li>Konkrete Maßnahmen</li></ul>
+          <h4>Grundlage</h4>
+          <p>Informationsstelle Edelstahl Rostfrei, Merkblatt 829 ‚Edelstahl Rostfrei in Kontakt mit anderen Werkstoffen‘ (Flächenregel, Bewertung); Spannungsreihe in Meerwasser nach ASTM G82 als Richtwerte; zulässige Potenzialdifferenzen nach MIL-STD-889 als Anhalt</p>
+          
+        </details>
+        <a class="los" href="tools/kontaktkorrosion.html">Im Browser öffnen</a>
+      </div>
+    </article>
+    </div>
+  </section>
+  <div class="info">
+    <section>
+      <h2>So benutzen Sie die Werkzeuge</h2>
+      <ul><li>Auf „Im Browser öffnen“ klicken. Das Werkzeug startet mit einem fertigen Beispiel.</li><li>Es läuft vollständig im Browser, auf dem Computer genauso wie auf dem Tablet. Es muss nichts installiert werden, und es ist keine Anmeldung nötig.</li><li>Eingaben werden nicht übertragen. Die meisten Werkzeuge merken sich die letzten Eingaben im Browser. Nur das Lastzonen-Werkzeug fragt auf Wunsch Karte, Ortssuche und Geländehöhe bei öffentlichen Diensten ab.</li><li>Über „Drucken / PDF“ entsteht ein Protokoll mit Rechenweg.</li></ul>
+    </section>
+    <section>
+      <h2>Haftungshinweis</h2>
+      <p>Hilfswerkzeuge ohne Gewähr. Sie ersetzen keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</p>
+    </section>
+  </div>
+</main>
+<footer>
+  © Fabian Böttinger · <a href="datenschutz.html">Datenschutz</a> · <a href="https://github.com/fabian-boettinger/statik-werkzeuge">Quelltext auf GitHub</a>
+</footer>
+</body>
+</html>

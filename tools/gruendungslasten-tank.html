@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gründungslasten Tank</title>
+<meta name="tool-title" content="Gründungslasten Tank">
+<meta name="tool-description" content="Anschlusslasten von Sprinkler- und Wassertanks an die Bodenplatte: Eigengewicht, Wasser als Flächenlast, Schnee, Wind nach DIN EN 1991-1-4/NA, optional Erdbeben als Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (Anhang A, Malhotra), Kombinationen nach EN 1990, Ringlinienlast n(θ), Ankerkräfte, Kippen/Gleiten – mit Rechenweg und Ausdruck.">
+<meta name="tool-tags" content="Lasten, Wind, Gründung">
+<meta name="tool-icon" content="last">
+<meta name="tool-status" content="fertig">
+<meta name="tool-version" content="1.0">
+<style>
+:root{--line:#1f2937;--blue:#1f4e79;--mute:#5b6875;--bg:#f4f6f9;--panel:#fff;--bd:#dde3ea;--red:#c0392b;--ok:#1e7d4f;--warn:#b26a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--line);background:var(--bg)}
+body{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 12px 0 0;color:var(--blue);font-weight:700;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mute);margin-left:4px}
+.home{text-decoration:none;color:var(--blue);font-size:17px;margin-right:6px;padding:0 4px;border-radius:5px}.home:hover{background:#e8f0fb}
+.tab{border:1px solid transparent;background:none;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.tab:hover{background:#f1f4f8}.tab.on{background:#e8f0fb;border-color:#bcd0ec;color:var(--blue);font-weight:600}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b7c3d0;background:#f7f9fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+main{display:grid;grid-template-columns:330px 1fr;min-height:0}
+#inp{background:var(--panel);border-right:1px solid var(--bd);overflow:auto;padding:4px 12px 24px}
+#inp h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;margin:4px 0}
+.row>span{color:var(--mute);font-size:13px}
+.row input,.row select{width:100%;border:1px solid var(--bd);border-radius:6px;padding:4px 7px;background:#fff;min-width:0}
+.row input[type=checkbox]{width:auto;justify-self:start}
+.pair{display:flex;gap:4px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:6px 0}
+#out{overflow:auto;min-width:0}
+.page{background:#fff;max-width:205mm;margin:16px auto 40px;padding:12mm 13mm 14mm;box-shadow:0 2px 12px rgba(0,0,0,.10);font-size:9.8pt;line-height:1.5;color:#111}
+.page h1{font-size:14.5pt;color:var(--blue);margin:6px 0 2px}
+.page .sub{margin:0 0 6px;color:var(--mute)}
+.page h2{font-size:11.5pt;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:2px;margin:16px 0 8px;break-after:avoid}
+.page h3{font-size:10.3pt;margin:10px 0 4px;break-after:avoid}
+.page table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:8.8pt;break-inside:avoid}
+.page th,.page td{border:1px solid #c9d2dc;padding:2px 5px;text-align:right;vertical-align:top}
+.page th{background:#eef2f7;font-weight:600;text-align:center}
+.page td.l,.page th.l{text-align:left}
+.page tr.hl td{background:#fdf3e1}
+.page .rhead{display:flex;justify-content:space-between;border-bottom:1px solid #c9d2dc;padding-bottom:6px;font-size:9pt;color:#333}
+.ln{display:grid;grid-template-columns:1fr 40mm;gap:10px;margin:2px 0;align-items:baseline}
+.ref{font-size:8pt;color:var(--mute);border-left:1px solid #c9d2dc;padding-left:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;break-inside:avoid}
+.res div{border:1px solid #dbe4ee;border-radius:6px;padding:4px 8px;background:#f8fafc}
+.res span{display:block;font-size:8.5pt;color:var(--mute)}
+.res b{font-size:11.5pt;color:var(--blue)}
+.figs{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+.fig{text-align:center;margin:4px 0;break-inside:avoid}
+.fig svg{width:100%;height:auto}
+.msg{border-left:3px solid var(--warn);background:#fff8ec;padding:3px 8px;margin:3px 0;font-size:9pt}
+.msg.i{border-color:#7aa3d6;background:#f2f7fd}.msg.e{border-color:var(--red);background:#fdf1ef}
+.note2{font-size:8.5pt;color:#444}
+.neg{color:#1d4ed8}.pos{color:#b91c1c}
+.foot{margin-top:16px;font-size:8pt;color:var(--mute);border-top:1px solid #c9d2dc;padding-top:4px}
+@media print{@page{size:A4;margin:12mm 12mm 14mm}
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ header,#inp{display:none!important}
+ main{display:block}#out{overflow:visible}
+ .page{max-width:none;margin:0;padding:0;box-shadow:none}}
+@media (max-width:900px){main{grid-template-columns:1fr}#inp{max-height:50vh}}
+</style>
+<script src="../assets/plankopf.js"></script>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html" title="Alle Werkzeuge">⌂</a>
+  <h1>Gründungslasten Tank<small>Sprinkler- / Wassertank auf Bodenplatte</small></h1>
+  <span class="grow"></span>
+  <select id="tpl"><option value="">Beispiel …</option><option value="std">Sprinklertank Ø 6 m, 9 m</option><option value="gross">Wassertank Ø 10 m, 12 m</option><option value="eq">Sprinklertank mit Erdbeben</option></select>
+  <button id="bSave">Speichern</button><button id="bOpen">Öffnen</button><button id="bPrint" class="pri">Drucken / PDF</button>
+</header>
+<main><aside id="inp"></aside><section id="out"></section></main>
+<input type="file" id="file" accept=".json" hidden>
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: DIN EN 1990:2010-12 mit NA:2010-12 · DIN EN 1991-1-3:2010-12 mit NA:2019-04 · DIN EN 1991-1-4:2010-12 mit NA:2010-12 · Erdbeben: Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (DIN EN 1998-4:2007-01, Anhang A, Malhotra); in Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0;};
+const fx=(v,d=2)=>isFinite(v)?(+v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const fs=(v,d=2)=>isFinite(v)?(v>0?'+':v<0?'−':'')+fx(Math.abs(v),d):'–';
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MI=s=>`<mi>${s}</mi>`,MN=v=>`<mn>${v}</mn>`,MO=s=>`<mo>${s}</mo>`,MT=s=>`<mtext>${s}</mtext>`,MU=s=>`<mspace width="0.25em"/><mi mathvariant="normal">${s}</mi>`;
+const SB=(b,s)=>`<msub><mi>${b}</mi><mi mathvariant="normal">${s}</mi></msub>`,SP=(b,s)=>`<msup><mrow>${b}</mrow><mrow>${s}</mrow></msup>`;
+const FR=(a,b)=>`<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`,BR=a=>`<mrow><mo>(</mo>${a}<mo>)</mo></mrow>`,SQ=a=>`<msqrt>${a}</msqrt>`;
+const ML=(...a)=>`<math><mstyle displaystyle="true">${a.join('')}</mstyle></math>`,EQ=MO('='),DOT=MO('·'),PL=MO('+'),MIN=MO('−');
+const N=(v,d=2)=>MN(fx(v,d)),NB=(v,d=2)=>`<mn mathvariant="bold">${fx(v,d)}</mn>`,NS=(v,d=2)=>MN(fs(v,d));
+const L=(t,r='')=>`<div class="ln"><div>${t}</div><div class="ref">${r}</div></div>`;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const RHO=1.25,NU=15e-6;
+
+/* ================= Standort, q_p ================= */
+const ZONE={1:[22.5,0.32],2:[25.0,0.39],3:[27.5,0.47],4:[30.0,0.56]};
+const GEL={I:'Geländekategorie I (offene See, flaches Land)',II:'Geländekategorie II (Felder, Hecken, einzelne Gehöfte)',III:'Geländekategorie III (Vororte, Industrie, Wald)',IV:'Geländekategorie IV (Stadtgebiete)',
+  BL:'Mischprofil Binnenland (Übergang II/III)',KU:'Mischprofil Küste (Übergang I/II), Inseln der Ostsee',NS:'Inseln der Nordsee (Kategorie I)'};
+// [z_grenze, Faktor, Exponent] Regelfall NA.B.3.3 – qp = Faktor·qb·(z/10)^Exp (NS: absolut in kN/m²)
+const PROF={I:[[2,1.9,0],[300,2.6,0.19]],II:[[4,1.7,0],[300,2.1,0.24]],III:[[8,1.5,0],[300,1.6,0.31]],IV:[[16,1.3,0],[300,1.1,0.40]],
+  BL:[[7,1.5,0],[50,1.7,0.37],[300,2.1,0.24]],KU:[[4,1.8,0],[50,2.3,0.27],[300,2.6,0.19]],NS:[[2,1.1,0],[300,1.5,0.19]]};
+// vereinfachte Werte NA.B.3.2, Tab. NA.B.3: h ≤ 10 / 18 / 25 m
+const SIMP={1:{BL:[0.50,0.65,0.75]},2:{BL:[0.65,0.80,0.90],KU:[0.85,1.00,1.10]},3:{BL:[0.80,0.95,1.10],KU:[1.05,1.20,1.30]},4:{BL:[0.95,1.15,1.30],KU:[1.25,1.40,1.55],NS:[1.40,null,null]}};
+function nnmod(){const H=num(S.loc.Hs);return H<=800?1:0.2+H/1000;}
+function qpReg(z){const l=S.loc,qb=ZONE[l.zone][1],P=PROF[l.gel]||PROF.BL;z=Math.max(0,z);let r=P[P.length-1];for(const p of P)if(z<=p[0]){r=p;break;}
+  const zz=r[2]?z:0;const base=l.gel==='NS'?1:qb;return{q:(r[2]?r[1]*base*Math.pow(z/10,r[2]):r[1]*base)*nnmod(),f:r[1],ex:r[2],qb,ns:l.gel==='NS'};}
+function qpSimp(z){const l=S.loc,t=(SIMP[l.zone]||{})[l.gel==='NS'?'NS':l.gel==='KU'?'KU':'BL'];if(!t||z>25)return null;const i=z<=10?0:z<=18?1:2;return t[i]==null?null:t[i]*nnmod();}
+function qp(z){const s=S.loc.verf==='simp'?qpSimp(z):null;return s!=null?{q:s,simp:true}:{...qpReg(z),simp:false};}
+const vp=q=>Math.sqrt(2*q*1000/RHO),Re=(b,q)=>b*vp(q)/NU;
+function locLines(z,b){const l=S.loc,Q=qp(z),R=qpReg(z),qb=ZONE[l.zone][1];let h='';
+  h+=L(ML(SB('v','b,0'),EQ,N(ZONE[l.zone][0],1),MU('m/s'),MO(';'),SB('q','b'),EQ,FR(MI('ρ'),MN(2))+DOT+SP(SB('v','b'),MN(2)),EQ,N(qb,2),MU('kN/m²')),`Windzone ${l.zone}, NA Anhang NA.A`);
+  if(nnmod()!==1)h+=L(ML(MT('Faktor Höhe über NN: ')+MN('0,2')+PL+FR(SB('H','s'),MN(1000)),EQ,N(nnmod(),3)),'NA.B.3.4 (800 m < H_s ≤ 1100 m)');
+  if(Q.simp)h+=L(ML(SB('q','p'),EQ,NB(Q.q,2),MU('kN/m²')),`vereinfacht, Tab. NA.B.3, h ≤ ${z<=10?10:z<=18?18:25} m`);
+  else h+=L(ML(SB('q','p')+BR(SB('z','e')),EQ,(R.ex?(N(R.f,2)+DOT+(R.ns?'':SB('q','b')+DOT)+SP(BR(FR(SB('z','e'),MN(10))),N(R.ex,2))):(N(R.f,2)+(R.ns?'':DOT+SB('q','b')))),EQ,R.ex?(N(R.f,2)+DOT+(R.ns?'':N(qb,2)+DOT)+SP(BR(FR(N(z,2),MN(10))),N(R.ex,2))):(N(R.f,2)+(R.ns?'':DOT+N(qb,2))),(nnmod()!==1?DOT+N(nnmod(),3):''),EQ,NB(Q.q,3),MU('kN/m²')),`${GEL[l.gel].split(' (')[0]}, NA.B.3.3`);
+  if(b){const v=vp(Q.q),r=Re(b,Q.q);h+=L(ML(MI('v')+BR(SB('z','e')),EQ,SQ(FR(MN(2)+DOT+SB('q','p'),MI('ρ'))),EQ,SQ(FR(MN(2)+DOT+N(Q.q*1000,0),N(RHO,2))),EQ,N(v,1),MU('m/s')),'Spitzengeschwindigkeit, Gl. 7.15')+
+    L(ML(MI('Re'),EQ,FR(MI('b')+DOT+MI('v'),MI('ν')),EQ,FR(N(b,2)+DOT+N(v,1),N(15,0)+DOT+SP(MN(10),MN('−6'))),EQ,NB(r/1e6,2)+DOT+SP(MN(10),MN(6))),'Gl. 7.15, ν = 15·10⁻⁶ m²/s');}
+  return h;}
+
+
+const ROUGH=[['0.0015','Glas'],['0.002','poliertes Metall'],['0.006','feine Farbe'],['0.02','Spritzanstrich'],['0.05','blanker Stahl'],['0.2','Gusseisen / verzinkter Stahl'],['0.2','glatter Beton'],['0.5','gehobeltes Holz'],['1.0','rauer Beton'],['2.0','sägeraues Holz / Rost'],['3.0','Mauerwerk']];
+const CYL=[[5e5,85,-2.2,135,-0.4],[2e6,80,-1.9,120,-0.7],[1e7,75,-1.5,105,-0.8]];// Tab. 7.12
+const PSI1=[[1,0.6],[10,0.7],[70,0.92],[200,1.0]];// Bild 7.36, φ = 1 (abgelesen)
+function psiLam(l){const P=PSI1;if(l<=1)return P[0][1];for(let i=0;i<P.length-1;i++)if(l<=P[i+1][0]){const t=(Math.log10(l)-Math.log10(P[i][0]))/(Math.log10(P[i+1][0])-Math.log10(P[i][0]));return lerp(P[i][1],P[i+1][1],t);}return 1;}
+function lamCyl(l,b){const l1=Math.min(l/b,70),l2=Math.min(0.7*l/b,70);return l<=15?l1:l>=50?l2:lerp(l1,l2,(l-15)/35);}
+function cf0Cyl(Re,kb){const up=1.2+0.18*Math.log10(10*kb)/(1+0.4*Math.log10(Re/1e6));const low=Math.min(1.2,Math.max(0.4,0.11/Math.pow(Re/1e6,1.4)));return{cf:Math.max(low,up),up,low};}
+
+/* ================= Malhotra / EN 1998-4 Anhang A ================= */
+// H/R: C_i, C_c, m_i/m, m_c/m, h_i/H, h_c/H, h_i'/H, h_c'/H (Malhotra et al. 2000)
+const MAL=[[0.3,9.28,2.09,0.176,0.824,0.400,0.521,2.640,3.414],[0.5,7.74,1.74,0.300,0.700,0.400,0.543,1.460,1.517],[0.7,6.97,1.60,0.414,0.586,0.401,0.571,1.009,1.011],[1.0,6.36,1.52,0.548,0.452,0.419,0.616,0.721,0.785],[1.5,6.06,1.48,0.686,0.314,0.439,0.690,0.555,0.734],[2.0,6.21,1.48,0.763,0.237,0.448,0.751,0.500,0.764],[2.5,6.56,1.48,0.810,0.190,0.452,0.794,0.480,0.796],[3.0,7.03,1.48,0.842,0.158,0.453,0.825,0.472,0.825]];
+function malRow(hr){const x=Math.max(0.3,Math.min(3,hr));let i=0;while(i<MAL.length-2&&MAL[i+1][0]<x)i++;const a=MAL[i],b=MAL[i+1],t=(x-a[0])/(b[0]-a[0]);return a.map((v,k)=>lerp(v,b[k],t));}
+function Sd(T,P,TB,TC,TD,eta){const p=P*eta;if(T<TB)return P/2.5+(p-P/2.5)*T/TB;if(T<=TC)return p;if(T<=TD)return p*TC/T;return p*TC*TD/(T*T);}
+
+/* ================= Zustand ================= */
+const STORE='gruendungslasten-tank.v1';
+function ex(k){const s={kopf:{proj:'',pos:'',bearb:''},
+  loc:{zone:'2',gel:'BL',Hs:300,verf:'reg'},
+  t:{D:6.0,H:9.0,hw:8.5,roof:'kegel',ar:15,na:12,Da:'',k:'0.2',cpr:-0.7,
+     Gw:95,Gr:25,Gb:20,Ga:10,gw:10,wasser:'Q',sk:0.85,mu1:0.8,mu:0.4,
+     eq:0,s:6,P:1.2,TB:0.1,TC:0.4,TD:2.0,xi:2,q:1.0,
+     gGi:1.0,gGs:1.35,gQ:1.5,psiW:0.6,psiS:0.5,psiF:1.0}};
+  if(k==='gross')Object.assign(s.t,{D:10,H:12,hw:11.4,Gw:260,Gr:60,Gb:55,Ga:20,na:20,s:8});
+  if(k==='eq'){s.t.eq=1;}
+  return s;}
+let S;try{S=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){S=null;}if(!S||!S.t)S=ex('std');
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}};
+const head=(t,sub)=>{const k=S.kopf;return`<div class="rhead"><div><b>${esc(k.proj||'Projekt')}</b><br>${esc(k.pos||'')}</div><div style="text-align:right">${k.bearb?'Bearbeiter: '+esc(k.bearb)+'<br>':''}Datum: ${new Date().toLocaleDateString('de-DE')}</div></div><h1>${t}</h1><p class="sub">${sub}</p>`;};
+const foot=()=>`<p class="foot">Erstellt mit Gründungslasten Tank · ${new Date().toLocaleString('de-DE')} · DIN EN 1990, DIN EN 1991-1-3/-1-4 mit NA, Erdbeben als Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (Anhang A, Malhotra), in Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend. Ergebnisse vor Verwendung prüfen.</p>`;
+
+/* ================= Berechnung ================= */
+function calc(){const t=S.t,D=num(t.D),R=D/2,H=num(t.H),hw=Math.min(num(t.hw),H),A=Math.PI*R*R;const msg=[];
+  const hr=t.roof==='kegel'?R*Math.tan(num(t.ar)*Math.PI/180):0,ztop=H+hr;
+  const Da=num(t.Da)>0?num(t.Da):D,Ra=Da/2,na=Math.max(3,Math.round(num(t.na))||12);
+  // Eigengewicht
+  const Gw=num(t.Gw),Gr=num(t.Gr),Gb=num(t.Gb),Ga=num(t.Ga),Gring=Gw+Gr+Ga;
+  // Wasser
+  const gw=num(t.gw)||10,pw=gw*hw,Ww=pw*A;
+  // Schnee
+  const sk=num(t.sk),mu1=num(t.mu1),S_=mu1*sk*A;
+  // Wind
+  const Q=qp(ztop),q=Q.q,v=vp(q),re=D*v/NU,kk=num(t.k)/1000,lam=lamCyl(H,D),psl=psiLam(lam),C0=cf0Cyl(re,kk/D),cf=C0.cf*psl;
+  const nS=10;const strips=[];let Fw=0,Mw=0;for(let i=0;i<nS;i++){const za=H*i/nS,zb=H*(i+1)/nS,qq=qp(zb).q,w=cf*qq*D,Fi=w*(zb-za);Fw+=Fi;Mw+=Fi*(za+zb)/2;strips.push({za,zb,qq,w,Fi});}
+  const cpr=num(t.cpr),Fup=Math.max(0,-cpr)*q*A;// Dachsog nach oben
+  // Erdbeben (Malhotra)
+  let E=null;if(num(t.eq)&&hw>0){const m=1000*A*hw,mr=1000*(Gr+Ga)/9.81,mwm=1000*Gw/9.81;const r=malRow(hw/R);const[,Ci,Cc,fi,fc,hi,hc,hi2,hc2]=r;
+    const s=num(t.s)/1000,Es=210e9,rho=1000;const Ti=Ci*hw*Math.sqrt(rho)/(Math.sqrt(s/R)*Math.sqrt(Es)),Tc=Cc*Math.sqrt(R);
+    const etaI=Math.max(0.55,Math.sqrt(10/(5+num(t.xi)))),etaC=Math.max(0.55,Math.sqrt(10/(5+0.5)));const qb=num(t.q)||1;
+    const Si=Sd(Ti,num(t.P),num(t.TB),num(t.TC),num(t.TD),etaI)/qb,Sc=Sd(Tc,num(t.P),num(t.TB),num(t.TC),num(t.TD),etaC);
+    const mi=fi*m,mc=fc*m;const hw_w=H/2,hr_=H+hr/3;
+    const Qi=(mi+mwm+mr)*Si,Qc=mc*Sc;const Qb=Math.sqrt(Qi*Qi+Qc*Qc)/1000;
+    const Mi=(mi*hi*hw+mwm*hw_w+mr*hr_)*Si,Mc=mc*hc*hw*Sc,Mwall=Math.sqrt(Mi*Mi+Mc*Mc)/1000;
+    const Mi2=(mi*hi2*hw+mwm*hw_w+mr*hr_)*Si,Mc2=mc*hc2*hw*Sc,Mfund=Math.sqrt(Mi2*Mi2+Mc2*Mc2)/1000;
+    const dM=Math.max(0,Mfund-Mwall),pB=4*dM/(Math.PI*R*R*R),dwave=0.84*R*Sc/9.81;
+    E={m,mr,mwm,r,Ci,Cc,fi,fc,hi,hc,hi2,hc2,s,Ti,Tc,etaI,etaC,Si,Sc,mi,mc,Qi,Qc,Qb,Mi,Mc,Mwall,Mfund,dM,pB,dwave,qb};
+    if(hw/R<0.3||hw/R>3)msg.push('H/R außerhalb 0,3 … 3 (Malhotra-Tabelle): Randwerte verwendet.');
+    if(dwave>H-hw)msg.push(`Schwappwelle d = ${fx(dwave,2)} m > Freibord ${fx(H-hw,2)} m: Dachstoß durch Flüssigkeit möglich – Dach/Freibord prüfen.`);}
+  // Lastfälle: N = vertikal im Mantelring (+ = Druck nach unten), V, M; pB = Flächenlast unter dem Tankboden
+  const gGi=num(t.gGi),gGs=num(t.gGs),gQ=num(t.gQ),pW=num(t.psiW),pS=num(t.psiS),pF=num(t.psiF);const wQ=t.wasser==='Q';
+  const gF=wQ?gQ:gGs;// Wasser veränderlich oder ständig
+  const LC=[];const add=(k,txt,nr,gGring,gS,gWind,gWat,des,ext={})=>{const N=gGring*Gring+gS*S_-gWind*Fup,V=gWind*Fw,M=gWind*Mw,pb=gGring*(Gb/A)+gWat*pw;LC.push({k,txt,N,V,M,pb,des,nr,...ext});};
+  add('K1','charakt. leer + Wind',1,1,0,1,0,false);
+  add('K2','charakt. voll + Wind + Schnee',2,1,1,1,1,false);
+  add('D1',`leer, Wind leitend: ${fx(gGi,2)}·G + ${fx(gQ,2)}·W`,3,gGi,0,gQ,0,true);
+  add('D2',`voll, ${wQ?'Wasser leitend: ':''}${fx(gGs,2)}·G + ${fx(gF,2)}·F + ${fx(gQ*pW,2)}·W + ${fx(gQ*pS,2)}·S`,4,gGs,gQ*pS,gQ*pW,gF,true);
+  add('D3',`voll, Wind leitend: ${fx(gGs,2)}·G + ${fx(wQ?gQ*pF:gGs,2)}·F + ${fx(gQ,2)}·W + ${fx(gQ*pS,2)}·S`,5,gGs,gQ*pS,gQ,wQ?gQ*pF:gGs,true);
+  add('D4',`voll, Schnee leitend: ${fx(gGs,2)}·G + ${fx(wQ?gQ*pF:gGs,2)}·F + ${fx(gQ*pW,2)}·W + ${fx(gQ,2)}·S`,6,gGs,gQ,gQ*pW,wQ?gQ*pF:gGs,true);
+  if(E){const N=Gring,pb=Gb/A+pw;LC.push({k:'E',txt:'Erdbeben: G + F + A<sub>Ed</sub> (Schnee ψ₂ = 0)',N,V:E.Qb,M:E.Mwall,pb,des:true,eq:true,dp:E.pB,Mf:E.Mfund});}
+  for(const c of LC){c.n0=-c.N/(Math.PI*Da);c.nm=c.M/(Math.PI*Ra*Ra);c.nt=c.n0+c.nm;c.nc=c.n0-c.nm;c.v=c.V/(Math.PI*Ra);c.Fa=-c.N/na+4*c.M/(na*Da);c.Fc=-c.N/na-4*c.M/(na*Da);c.Va=2*c.V/na;
+    c.Nall=c.N+c.pb*A;c.e=c.Nall>0?(c.Mf||c.M)/c.Nall:Infinity;c.slide=c.Nall>0?c.V/(num(t.mu)*c.Nall):Infinity;}
+  const des=LC.filter(c=>c.des);const gZ=des.reduce((a,c)=>c.nt>a.nt?c:a),gD=des.reduce((a,c)=>c.nc<a.nc?c:a),gA=des.reduce((a,c)=>c.Fa>a.Fa?c:a),gP=des.reduce((a,c)=>c.pb+(c.dp||0)>a.pb+(a.dp||0)?c:a);
+  return{t,D,R,H,hw,A,hr,ztop,Da,Ra,na,Gw,Gr,Gb,Ga,Gring,gw,pw,Ww,sk,mu1,S_,Q,q,v,re,kk,lam,psl,C0,cf,strips,Fw,Mw,cpr,Fup,E,LC,gZ,gD,gA,gP,msg};}
+
+/* ================= Zeichnungen ================= */
+function elevSVG(R){const W=330,H=290,sc=Math.min(170/R.ztop,210/R.D),x0=W/2-R.D*sc/2,Y=z=>H-40-z*sc,dw=R.D*sc;
+  let s=`<rect x="10" y="${Y(0)}" width="${W-20}" height="16" fill="#d5dbe3" stroke="#555"/><text x="${W-14}" y="${Y(0)+12}" font-size="9" text-anchor="end">Bodenplatte</text>`;
+  s+=`<rect x="${x0}" y="${Y(R.hw)}" width="${dw}" height="${R.hw*sc}" fill="#cfe3f6"/>`;
+  s+=`<rect x="${x0}" y="${Y(R.H)}" width="${dw}" height="${R.H*sc}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
+  if(R.hr>0)s+=`<polygon points="${x0},${Y(R.H)} ${x0+dw/2},${Y(R.ztop)} ${x0+dw},${Y(R.H)}" fill="#e6ecf3" stroke="#1f4e79" stroke-width="2"/>`;
+  s+=`<line x1="${x0}" x2="${x0+dw}" y1="${Y(R.hw)}" y2="${Y(R.hw)}" stroke="#2563eb" stroke-dasharray="5 3"/><text x="${x0+4}" y="${Y(R.hw)+12}" font-size="9" fill="#2563eb">Wasser h<tspan font-size="7" dy="2">w</tspan><tspan dy="-2"> = ${fx(R.hw,2)} m</tspan></text>`;
+  // Wind
+  const wm=Math.max(...R.strips.map(t=>t.w));for(const t of R.strips){const L_=40*t.w/wm;s+=`<rect x="${x0-6-L_}" y="${Y(t.zb)}" width="${L_}" height="${(t.zb-t.za)*sc}" fill="#d6eaf8" stroke="#1f4e79" stroke-width=".5"/>`;}
+  s+=`<text x="${x0-8}" y="${Y(R.H)-4}" font-size="9" text-anchor="end">w(z)</text>`;
+  // Lasten unten
+  for(let i=0;i<=10;i++){const x=x0+dw*i/10;s+=`<line x1="${x}" x2="${x}" y1="${Y(0)+18}" y2="${Y(0)+30}" stroke="#2563eb"/>`;}
+  s+=`<text x="${W/2}" y="${H-2}" font-size="8.5" text-anchor="middle" fill="#2563eb">Flächenlast Boden p = γ<tspan font-size="6.5" dy="2">w</tspan><tspan dy="-2">·h</tspan><tspan font-size="6.5" dy="2">w</tspan><tspan dy="-2"> + G</tspan><tspan font-size="6.5" dy="2">Boden</tspan><tspan dy="-2">/A · Ringlast n(θ) unter dem Mantel</tspan></text>`;
+  s+=`<circle cx="${x0}" cy="${Y(0)}" r="3" fill="#c0392b"/><circle cx="${x0+dw}" cy="${Y(0)}" r="3" fill="#c0392b"/><text x="${x0+dw+6}" y="${Y(R.H/2)}" font-size="9">Ø ${fx(R.D,2)} m · H = ${fx(R.H,2)} m</text>`;
+  return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,sans-serif">${s}</svg>`;}
+function ringSVG(R){const c=R.gZ,c2=R.gD;const W=400,H=250,cx=128,cy=128,Rr=66;const sm=Math.max(1e-9,...[c,c2].flatMap(x=>[Math.abs(x.nt),Math.abs(x.nc)])),sc=48/sm;
+  let s=`<circle cx="${cx}" cy="${cy}" r="${Rr}" fill="#eef2f7" stroke="#1f4e79" stroke-width="1.4"/>`;
+  const curve=(x,col)=>{const p=[];for(let i=0;i<=72;i++){const th=2*Math.PI*i/72,n=x.n0+x.nm*Math.cos(th),r=Rr+n*sc;p.push((cx-r*Math.cos(th))+','+(cy-r*Math.sin(th)));}return`<polygon points="${p.join(' ')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;};
+  s+=curve(c,'#c0392b')+curve(c2,'#1d4ed8');for(let i=0;i<R.na;i++){const th=2*Math.PI*i/R.na;s+=`<circle cx="${cx-Rr*Math.cos(th)}" cy="${cy-Rr*Math.sin(th)}" r="2.6" fill="#1f2937"/>`;}
+  s+=`<line x1="6" y1="24" x2="44" y2="24" stroke="#1f4e79" stroke-width="2.4"/><polygon points="50,24 40,19 40,29" fill="#1f4e79"/><text x="6" y="14" font-size="10" fill="#1f4e79">Wind / Beben</text><text x="6" y="${H-20}" font-size="8.5" fill="#555">außen = Zug, innen = Druck</text>`;
+  const x0=250,w=140,y0=40,hh=170,Y=n=>y0+hh/2-n*(hh/2)/sm*0.95,X=th=>x0+w*th/360;
+  s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="#f8fafc" stroke="#c9d2dc"/><line x1="${x0}" x2="${x0+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#888"/>`;
+  for(const[x,col]of[[c,'#c0392b'],[c2,'#1d4ed8']]){const p=[];for(let q=0;q<=360;q+=5)p.push(X(q)+','+Y(x.n0+x.nm*Math.cos(q*Math.PI/180)));s+=`<polyline points="${p.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/>`;}
+  for(const q of[0,90,180,270,360])s+=`<text x="${X(q)}" y="${y0+hh+11}" font-size="8.5" text-anchor="middle">${q}°</text>`;
+  s+=`<text x="${x0+2}" y="${y0-14}" font-size="9" fill="#c0392b">— ${c.k}: max ${fs(c.nt,1)} kN/m</text><text x="${x0+2}" y="${y0-3}" font-size="9" fill="#1d4ed8">— ${c2.k}: min ${fs(c2.nc,1)} kN/m</text><text x="${x0+w-2}" y="${y0+hh-4}" font-size="8" text-anchor="end" fill="#666">+ Zug / − Druck</text>`;
+  s+=`<text x="${W/2}" y="${H-4}" font-size="8.5" text-anchor="middle" fill="#666">Ringlinienkraft n(θ) unter dem Mantel · Bemessungswerte</text>`;
+  return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,sans-serif">${s}</svg>`;}
+
+/* ================= Protokoll ================= */
+function report(R){const t=R.t;let h=head('Gründungslasten Tank',`Sprinkler- / Wassertank Ø ${fx(R.D,2)} m, Mantel ${fx(R.H,2)} m, Füllhöhe ${fx(R.hw,2)} m · ${R.na} Anker auf Ø ${fx(R.Da,2)} m · ${locSub()}${R.E?' · mit Erdbeben':''}`);
+  h+=R.msg.map(m=>`<div class="msg">${m}</div>`).join('');
+  h+=`<div class="res"><div><span>max Zug Ring (${R.gZ.k})</span><b>${fs(R.gZ.nt,2)} kN/m</b></div><div><span>max Druck Ring (${R.gD.k})</span><b>${fs(R.gD.nc,2)} kN/m</b></div><div><span>max Ankerzug (${R.gA.k})</span><b>${fs(R.gA.Fa,1)} kN</b></div><div><span>Flächenlast Boden (${R.gP.k})</span><b>${fx(R.gP.pb,1)}${R.gP.dp?' ± '+fx(R.gP.dp,1):''} kN/m²</b></div></div>`;
+  h+=`<div class="figs" style="grid-template-columns:0.75fr 1.25fr;align-items:center"><div class="fig">${elevSVG(R)}</div><div class="fig">${ringSVG(R)}</div></div>`;
+  h+=`<h2>1 Ständige Lasten, Wasser, Schnee</h2><table><tr><th class="l">Einwirkung</th><th>Wert</th><th class="l">Lastweg in die Platte</th></tr>
+   <tr><td class="l">Mantel G<sub>Mantel</sub></td><td>${fx(R.Gw,1)} kN</td><td class="l">Ringlast unter dem Mantel</td></tr>
+   <tr><td class="l">Dach G<sub>Dach</sub> + Ausrüstung</td><td>${fx(R.Gr+R.Ga,1)} kN</td><td class="l">über den Mantel → Ringlast</td></tr>
+   <tr><td class="l">Tankboden G<sub>Boden</sub></td><td>${fx(R.Gb,1)} kN = ${fx(R.Gb/R.A,2)} kN/m²</td><td class="l">Flächenlast</td></tr>
+   <tr><td class="l">Wasser</td><td>${fx(R.Ww,0)} kN</td><td class="l">Flächenlast direkt über den Boden</td></tr>
+   <tr><td class="l">Schnee</td><td>${fx(R.S_,1)} kN</td><td class="l">über Dach und Mantel → Ringlast</td></tr></table>`+
+   L(ML(SB('p','w'),EQ,SB('γ','w')+DOT+SB('h','w'),EQ,N(R.gw,1)+DOT+N(R.hw,2),EQ,NB(R.pw,2),MU('kN/m²')),'hydrostatisch, Fläche A = π·R² = '+fx(R.A,2)+' m²')+
+   L(ML(MI('S'),EQ,SB('μ','1')+DOT+SB('s','k')+DOT+MI('A'),EQ,N(R.mu1,2)+DOT+N(R.sk,2)+DOT+N(R.A,2),EQ,NB(R.S_,1),MU('kN')),'DIN EN 1991-1-3 (μ₁ vereinfacht)');
+  h+=`<h2>2 Wind</h2>`+locLines(R.ztop,R.D)+
+   L(ML(SB('c','f'),EQ,SB('c','f,0')+DOT+SB('ψ','λ'),EQ,N(R.C0.cf,3)+DOT+N(R.psl,3),EQ,NB(R.cf,3)),`Bild 7.28, λ = ${fx(R.lam,2)} (Tab. 7.16), k = ${fx(R.kk*1000,3)} mm`)+
+   L(ML(SB('F','w'),EQ,MO('∑')+SB('c','f')+DOT+SB('q','p')+BR(SB('z','i'))+DOT+MI('b')+DOT+MI('Δz'),EQ,NB(R.Fw,1),MU('kN'),MO(';'),SB('M','w'),EQ,NB(R.Mw,1),MU('kNm')),'10 Streifen, Bezug OK Bodenplatte')+
+   L(ML(SB('F','Dach'),EQ,MI('|')+SB('c','pe,Dach')+MI('|')+DOT+SB('q','p')+DOT+MI('A'),EQ,N(Math.abs(R.cpr),2)+DOT+N(R.q,3)+DOT+N(R.A,2),EQ,NB(R.Fup,1),MU('kN')),'Dachsog nach oben (Annahme, z. B. 7.2.8)');
+  if(R.E){const E=R.E;h+=`<h2>3 Erdbeben – Vorbemessung in Anlehnung an DIN EN 1998-1/-4</h2><div class="msg">Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (Anhang A, Malhotra). Hinweis: In Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend.</div>`+
+   L(ML(MI('m'),EQ,MI('ρ')+DOT+MI('A')+DOT+SB('h','w'),EQ,NB(E.m/1000,1),MU('t'),MO(';'),FR(SB('h','w'),MI('R')),EQ,N(R.hw/R.R,3)),'Füllmasse')+
+   `<table><tr><th>C<sub>i</sub></th><th>C<sub>c</sub></th><th>m<sub>i</sub>/m</th><th>m<sub>c</sub>/m</th><th>h<sub>i</sub>/H</th><th>h<sub>c</sub>/H</th><th>h<sub>i</sub>′/H</th><th>h<sub>c</sub>′/H</th></tr><tr>${[E.Ci,E.Cc,E.fi,E.fc,E.hi,E.hc,E.hi2,E.hc2].map(v=>`<td>${fx(v,3)}</td>`).join('')}</tr></table>`+
+   L(ML(SB('T','imp'),EQ,SB('C','i')+DOT+FR(SB('h','w')+DOT+SQ(MI('ρ')),SQ(MI('s')+MO('/')+MI('R'))+DOT+SQ(MI('E'))),EQ,NB(E.Ti,3),MU('s'),MO(';'),SB('T','con'),EQ,SB('C','c')+DOT+SQ(MI('R')),EQ,NB(E.Tc,2),MU('s')),`s = ${fx(E.s*1000,1)} mm (äquiv. Wanddicke), E = 210 000 N/mm²`)+
+   L(ML(SB('S','d')+BR(SB('T','imp')),EQ,NB(E.Si,3),MU('m/s²'),MO(';'),SB('S','d')+BR(SB('T','con')),EQ,NB(E.Sc,3),MU('m/s²')),`η_imp = ${fx(E.etaI,3)} (ξ = ${fx(num(t.xi),1)} %), η_con = ${fx(E.etaC,3)} (ξ = 0,5 %), q = ${fx(E.qb,2)} nur impulsiv`)+
+   L(ML(SB('Q','b'),EQ,SQ(SP(BR(BR(SB('m','i')+PL+SB('m','w')+PL+SB('m','r'))+DOT+SB('S','imp')),MN(2))+PL+SP(BR(SB('m','c')+DOT+SB('S','con')),MN(2))),EQ,NB(E.Qb,1),MU('kN')),'SRSS')+
+   L(ML(SB('M','Mantel'),EQ,NB(E.Mwall,1),MU('kNm'),MO(';'),SB('M','Fund')+MO('′'),EQ,NB(E.Mfund,1),MU('kNm')),'mit h bzw. h′ (inkl. Bodendruck)')+
+   L(ML(MI('Δ')+SB('p','max'),EQ,FR(MN(4)+DOT+BR(SB('M','Fund')+MO('′')+MIN+SB('M','Mantel')),MI('π')+DOT+SP(MI('R'),MN(3))),EQ,NB(E.pB,2),MU('kN/m²')),'linear über den Boden, ± in Bebenrichtung')+
+   L(ML(SB('d','max'),EQ,MN('0,84')+DOT+MI('R')+DOT+FR(SB('S','con'),MI('g')),EQ,NB(E.dwave,2),MU('m')),`Schwappwellenhöhe, Freibord ${fx(R.H-R.hw,2)} m`);}
+  h+=`<h2>${R.E?4:3} Lastfälle und Anschlusslasten</h2><p class="note2">N = Vertikallast über den Mantel (ohne Wasser und Boden), p<sub>Boden</sub> = Flächenlast unter dem Tankboden, n(θ) = −N/(π·D<sub>a</sub>) + M·cos θ/(π·R<sub>a</sub>²), Anker: −N/n ± 4·M/(n·D<sub>a</sub>). + = Zug, − = Druck. Kombinationen nach DIN EN 1990 (STR), ψ₀ Wind ${fx(num(t.psiW),1)}, Schnee ${fx(num(t.psiS),1)}, Füllung ${fx(num(t.psiF),1)}; Wasser als ${t.wasser==='Q'?'veränderliche':'ständige'} Einwirkung.</p>
+   <table><tr><th class="l">LF</th><th class="l">Kombination</th><th>N [kN]</th><th>V [kN]</th><th>M [kNm]</th><th>p<sub>Boden</sub> [kN/m²]</th><th>n Zug [kN/m]</th><th>n Druck [kN/m]</th><th>v [kN/m]</th><th>Anker Zug [kN]</th><th>Anker Druck [kN]</th><th>V Anker [kN]</th></tr>
+   ${R.LC.map(c=>`<tr${c===R.gZ||c===R.gD||c===R.gA?' class="hl"':''}><td class="l">${c.k}</td><td class="l">${c.txt}</td><td>${fx(c.N,1)}</td><td>${fx(c.V,1)}</td><td>${fx(c.M,1)}</td><td>${fx(c.pb,2)}${c.dp?' ±'+fx(c.dp,2):''}</td><td class="${c.nt>0?'pos':'neg'}">${fs(c.nt,2)}</td><td class="${c.nc>0?'pos':'neg'}">${fs(c.nc,2)}</td><td>${fx(c.v,2)}</td><td class="${c.Fa>0?'pos':'neg'}">${fs(c.Fa,1)}</td><td class="${c.Fc>0?'pos':'neg'}">${fs(c.Fc,1)}</td><td>${fx(c.Va,1)}</td></tr>`).join('')}</table>`;
+  h+=`<h3>Verlauf n(θ) [kN/m] für die maßgebenden Fälle</h3><table><tr><th class="l">LF</th>${[0,30,60,90,120,150,180].map(q=>`<th>${q}°</th>`).join('')}</tr>${[R.gZ,R.gD].filter((c,i,a)=>a.indexOf(c)===i).map(c=>`<tr><td class="l">${c.k}</td>${[0,30,60,90,120,150,180].map(q=>{const n=c.n0+c.nm*Math.cos(q*Math.PI/180);return`<td class="${n>0?'pos':'neg'}">${fs(n,2)}</td>`;}).join('')}</tr>`).join('')}</table>`;
+  h+=`<h3>Plausibilität Gesamtstandsicherheit (unverankert gedacht)</h3><table><tr><th class="l">LF</th><th>N gesamt [kN]</th><th>e = M/N [m]</th><th>e/R</th><th>V/(μ·N)</th></tr>${R.LC.filter(c=>c.des).map(c=>`<tr><td class="l">${c.k}</td><td>${fx(c.Nall,0)}</td><td>${fx(c.e,2)}</td><td class="${c.e/R.R>0.5?'pos':''}">${fx(c.e/R.R,2)}</td><td class="${c.slide>1?'pos':''}">${fx(c.slide,2)}</td></tr>`).join('')}</table>
+   <p class="note2">N gesamt inkl. Wasser und Boden. e/R &gt; 0,5 bedeutet einseitiges Abheben des Bodens am Rand (Kern des Kreises bei R/4 für volle Platte, bei R/2 für den Ring) – dann ist die Verankerung bzw. ein genauerer Nachweis (z. B. EN 1998-4 Anhang A für unverankerte Tanks) erforderlich. Gleiten mit μ = ${fx(num(t.mu),2)}.</p>`;
+  h+=`<h2>Hinweise für die Bodenplattenbemessung</h2><ul class="note2"><li>Lasten als <b>Flächenlast</b> p<sub>Boden</sub> innerhalb des Tankkreises plus <b>Ringlinienlast</b> n(θ) auf dem Mantelkreis bzw. Einzellasten an den Ankern ansetzen; Wind und Beben aus beliebiger Richtung – Extremwerte gelten für jeden Punkt des Rings.</li><li>Beim leeren Tank (D1) ist der Ankerzug maßgebend, beim vollen Tank (D2–D4) die Druckpressung unter Mantel und Boden.</li><li>Nicht enthalten: Füllgut- bzw. Unterdruck aus Betrieb, Temperatur, Wind auf Rohrleitungen/Anbauten, vertikale Bebenkomponente, ungleichmäßige Bettung unter dem Tankboden.</li><li>Erdbebenwerte als Vorbemessung; Spektralwerte S<sub>aP,R</sub>, T<sub>B</sub>, T<sub>C</sub>, T<sub>D</sub> nach DIN EN 1998-1/NA (inkl. Bedeutungsbeiwert γ<sub>I</sub> und Baugrund) einsetzen; Sprinkleranlagen haben oft erhöhte Bedeutung.</li></ul>`;
+  return`<div class="page">${h}${foot()}</div>`;}
+const locSub=()=>{const l=S.loc;return`Windzone ${l.zone} · ${GEL[l.gel].split(' (')[0]}`;};
+
+/* ================= Eingabe ================= */
+const sel=(g,k,opts,v)=>`<select data-g="${g}" data-k="${k}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+const inp=(g,k,v,tt='')=>`<input data-g="${g}" data-k="${k}" value="${esc(v)}" title="${tt}">`;
+const row=(a,x)=>`<div class="row"><span>${a}</span>${x}</div>`;
+const pair=(...x)=>`<div class="pair">${x.join('')}</div>`;
+function inputs(){const l=S.loc,k=S.kopf,t=S.t;return`<h3>Kopf</h3>${row('Projekt',`<input data-kopf="proj" value="${esc(k.proj)}">`)}${row('Position',`<input data-kopf="pos" value="${esc(k.pos)}">`)}${row('Bearbeiter',`<input data-kopf="bearb" value="${esc(k.bearb)}">`)}
+ <h3>Tank</h3>${row('Durchmesser D [m]',inp('t','D',t.D))}${row('Mantelhöhe H [m]',inp('t','H',t.H))}${row('Füllhöhe h<sub>w</sub> [m]',inp('t','hw',t.hw))}
+ ${row('Dach',sel('t','roof',[['kegel','Kegeldach'],['flach','Flachdach']],t.roof))}${t.roof==='kegel'?row('Dachneigung [°]',inp('t','ar',t.ar)):''}
+ ${row('Anker n / Ankerkreis Ø',pair(inp('t','na',t.na),inp('t','Da',t.Da,'leer = D')))}
+ <h3>Eigengewichte [kN]</h3>${row('Mantel / Dach',pair(inp('t','Gw',t.Gw),inp('t','Gr',t.Gr)))}${row('Boden / Ausrüstung',pair(inp('t','Gb',t.Gb),inp('t','Ga',t.Ga)))}
+ <h3>Wasser, Schnee</h3>${row('γ<sub>w</sub> [kN/m³]',inp('t','gw',t.gw))}${row('Wasser als',sel('t','wasser',[['Q','veränderlich (γ_Q)'],['G','ständig (γ_G)']],t.wasser))}${row('s<sub>k</sub> [kN/m²] / μ₁',pair(inp('t','sk',t.sk),inp('t','mu1',t.mu1)))}
+ <h3>Wind</h3>${row('Windzone',sel('loc','zone',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],l.zone))}${row('Gelände',sel('loc','gel',Object.keys(GEL).map(g=>[g,GEL[g].split(' (')[0]]),l.gel))}${row('Höhe ü. NN [m]',inp('loc','Hs',l.Hs))}${row('Verfahren',sel('loc','verf',[['reg','Regelfall'],['simp','vereinfacht']],l.verf))}
+ ${row('Oberfläche k',sel('t','k',ROUGH.map(r=>[r[0],r[1]]),t.k))}${row('c<sub>pe</sub> Dach (Sog)',inp('t','cpr',t.cpr,'Annahme, gemittelt'))}
+ <h3>Erdbeben</h3>${row('berücksichtigen',`<input type="checkbox" data-g="t" data-k="eq" ${num(t.eq)?'checked':''}>`)}
+ ${num(t.eq)?row('Plateau S<sub>d</sub> [m/s²]',inp('t','P',t.P,'inkl. γ_I, Baugrund, bei ξ = 5 %'))+row('T<sub>B</sub> / T<sub>C</sub> / T<sub>D</sub> [s]',pair(inp('t','TB',t.TB),inp('t','TC',t.TC),inp('t','TD',t.TD)))+row('Wanddicke s [mm]',inp('t','s',t.s))+row('Dämpfung impulsiv ξ [%]',inp('t','xi',t.xi))+row('Verhaltensbeiwert q',inp('t','q',t.q))+'<p class="note">Vorbemessung in Anlehnung an DIN EN 1998-1/-4; in Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend. Spektrum nach DIN EN 1998-1/NA. Plateauwert als elastischer Wert bei 5 % Dämpfung eingeben; η wird für impulsiv (ξ) und konvektiv (0,5 %) angepasst.</p>':''}
+ <h3>Kombination</h3>${row('γ<sub>G,inf</sub> / γ<sub>G,sup</sub> / γ<sub>Q</sub>',pair(inp('t','gGi',t.gGi),inp('t','gGs',t.gGs),inp('t','gQ',t.gQ)))}${row('ψ₀ Wind / Schnee / Füllung',pair(inp('t','psiW',t.psiW),inp('t','psiS',t.psiS),inp('t','psiF',t.psiF)))}${row('Reibung μ (Gleiten)',inp('t','mu',t.mu))}`;}
+function out(){$('#out').innerHTML=report(calc());}
+function renderAll(){$('#inp').innerHTML=inputs();out();}
+const I=$('#inp');
+function apply(el){if(el.dataset.kopf){S.kopf[el.dataset.kopf]=el.value;save();return;}const g=el.dataset.g,k=el.dataset.k;if(!g)return;S[g][k]=el.type==='checkbox'?(el.checked?1:0):el.tagName==='SELECT'?el.value:el.value.replace(',','.');save();}
+I.addEventListener('input',e=>{const el=e.target;if(el.tagName==='SELECT'||el.type==='checkbox')return;apply(el);out();});
+I.addEventListener('change',e=>{const el=e.target;apply(el);if(el.tagName==='SELECT'||el.type==='checkbox')renderAll();else out();});
+$('#tpl').onchange=e=>{if(!e.target.value)return;const k=S.kopf;S=ex(e.target.value);S.kopf=k;e.target.value='';save();renderAll();};
+$('#bPrint').onclick=()=>window.print();
+$('#bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='gruendungslasten_tank.json';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),300);};
+$('#bOpen').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.t){S=o;save();renderAll();}}catch(err){}e.target.value='';};
+renderAll();
+window.__tk={calc,load:k=>{S=ex(k);renderAll();},set:(g,k,v)=>{S[g][k]=v;renderAll();}};
+}
+</script>
+</body>
+</html>

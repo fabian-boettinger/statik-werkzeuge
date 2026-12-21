@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontaktkorrosion</title>
+<meta name="tool-title" content="Kontaktkorrosion">
+<meta name="tool-description" content="Kontaktkorrosion zwischen zwei Metallen beurteilen: praktische Spannungsreihe (Meerwasser, Richtwerte), Potenzialdifferenz, Anode/Kathode, Umgebung (trocken innen bis Meeresnähe/Erdreich), Flächenverhältnis und Fließregel; Matrix aller Baumetalle und typische Paarungen (PV-Unterkonstruktion, Schrauben, Dach); Maßnahmen.">
+<meta name="tool-group" content="Dauerhaftigkeit">
+<meta name="tool-tags" content="Korrosion, Dauerhaftigkeit, Stahlbau, PV">
+<meta name="tool-icon" content="kontakt">
+<meta name="tool-status" content="beta">
+<meta name="tool-version" content="0.1">
+<script src="../assets/plankopf.js"></script>
+<style>
+:root{--line:#1f2937;--blue:#1f4e79;--mute:#5b6875;--bg:#f4f6f9;--panel:#fff;--bd:#dde3ea;--red:#c0392b;--ok:#1e7d4f;--warn:#b26a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--line);background:var(--bg)}
+body{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 12px 0 0;color:var(--blue);font-weight:700;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mute);margin-left:4px}
+.home{text-decoration:none;color:var(--blue);font-size:17px;margin-right:6px;padding:0 4px;border-radius:5px}.home:hover{background:#e8f0fb}
+.tab{border:1px solid transparent;background:none;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.tab:hover{background:#f1f4f8}.tab.on{background:#e8f0fb;border-color:#bcd0ec;color:var(--blue);font-weight:600}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b7c3d0;background:#f7f9fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.mini{padding:1px 7px;font-size:12.5px}
+main{display:grid;grid-template-columns:380px 1fr;min-height:0}
+#inp{background:var(--panel);border-right:1px solid var(--bd);overflow:auto;padding:4px 12px 30px}
+#inp h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px;font-weight:600;display:flex;align-items:center;gap:6px}
+#inp h3 .grow{flex:1}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;margin:4px 0}
+.row>span{color:var(--mute);font-size:13px}
+.row input,.row select{width:100%;border:1px solid var(--bd);border-radius:6px;padding:4px 7px;background:#fff;min-width:0}
+.row input[type=checkbox]{width:auto;justify-self:start}
+.pair{display:flex;gap:4px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:6px 0}
+table.ed{border-collapse:collapse;width:100%;font-size:12.5px;margin:2px 0 4px}
+table.ed th{font-weight:600;color:var(--mute);text-align:left;padding:2px 3px;font-size:11.5px;white-space:nowrap}
+table.ed td{padding:1px 2px}
+table.ed input,table.ed select{width:100%;border:1px solid var(--bd);border-radius:5px;padding:2px 4px;background:#fff;min-width:0;font-size:12.5px}
+table.ed input[type=checkbox]{width:auto}
+table.ed select{min-width:64px}
+table.ed td.x{width:22px;text-align:center}
+table.ed td.x button{border:0;background:none;color:#9aa6b2;padding:0 4px;font-size:15px}
+table.ed td.x button:hover{color:var(--red)}
+table.ed td.nr{color:var(--mute);width:22px;text-align:right;padding-right:5px}
+.lastrow td{border-top:1px dashed #e6ebf0;padding-top:3px}
+#out{overflow:auto;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 6px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.amp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:8px 14px;min-width:200px}
+.amp i{width:18px;height:18px;border-radius:50%;display:inline-block;flex:none}
+.amp b{font-size:15px}.amp small{display:block;color:var(--mute);font-size:12px}
+.bars{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:6px 12px;flex:1;min-width:300px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:12.5px}
+.bar{height:9px;background:#eef2f7;border-radius:5px;overflow:hidden}.bar>div{height:100%}
+.err{background:#fdf1ef;border:1px solid #f0c4bd;color:#8c2a1e;border-radius:10px;padding:10px 14px;flex:1}
+.page{background:#fff;max-width:205mm;margin:8px auto 40px;padding:12mm 13mm 14mm;box-shadow:0 2px 12px rgba(0,0,0,.10);font-size:9.8pt;line-height:1.5;color:#111}
+.page h1{font-size:14.5pt;color:var(--blue);margin:6px 0 2px}
+.page .sub{margin:0 0 6px;color:var(--mute)}
+.page h2{font-size:11.5pt;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:2px;margin:16px 0 8px;break-after:avoid}
+.page h3{font-size:10.3pt;margin:10px 0 4px;break-after:avoid}
+.page table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:8.8pt;break-inside:avoid}
+.page th,.page td{border:1px solid #c9d2dc;padding:2px 5px;text-align:right;vertical-align:top}
+.page th{background:#eef2f7;font-weight:600;text-align:center}
+.page td.l,.page th.l{text-align:left}
+.page tr.hl td{background:#fdf3e1}
+.page .rhead{display:flex;justify-content:space-between;border-bottom:1px solid #c9d2dc;padding-bottom:6px;font-size:9pt;color:#333}
+.ln{display:grid;grid-template-columns:1fr 40mm;gap:10px;margin:2px 0;align-items:baseline}
+.ref{font-size:8pt;color:var(--mute);border-left:1px solid #c9d2dc;padding-left:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;break-inside:avoid}
+.res div{border:1px solid #dbe4ee;border-radius:6px;padding:4px 8px;background:#f8fafc}
+.res span{display:block;font-size:8.5pt;color:var(--mute)}
+.res b{font-size:11.5pt;color:var(--blue)}
+.fig{margin:4px 0 8px;break-inside:avoid;position:relative}
+.fig svg{width:100%;height:auto;display:block}
+.fig .cap{font-size:8.5pt;color:var(--mute);margin:0 0 2px;display:flex;justify-content:space-between;align-items:center}
+.fig .cap button{font-size:11px;padding:0 6px;border-color:#e3e8ee;color:var(--mute)}
+.msg{border-left:3px solid var(--warn);background:#fff8ec;padding:3px 8px;margin:3px 0;font-size:9pt}
+.msg.i{border-color:#7aa3d6;background:#f2f7fd}.msg.e{border-color:var(--red);background:#fdf1ef}
+.ok{color:var(--ok);font-weight:600}.nok{color:var(--red);font-weight:600}.gelb{color:var(--warn);font-weight:600}
+.box{border:1.5px solid var(--blue);border-radius:4px;padding:3px 8px;margin:6px 0;display:flex;justify-content:space-between;break-inside:avoid;background:#f8fbff}
+.note2{font-size:8.5pt;color:#444}
+.foot{margin-top:16px;font-size:8pt;color:var(--mute);border-top:1px solid #c9d2dc;padding-top:4px}
+math{font-size:1.02em}
+@media print{@page{size:A4;margin:12mm 12mm 14mm}
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ header,#inp,.top,.fig .cap button,[data-copy]{display:none!important}
+ main{display:block}#out{overflow:visible}
+ .page{max-width:none;margin:0;padding:0;box-shadow:none}}
+@media (max-width:1000px){main{grid-template-columns:1fr}#inp{max-height:50vh}}
+</style>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html" title="Alle Werkzeuge">⌂</a>
+  <h1>Kontaktkorrosion<small>galvanische Spannungsreihe</small></h1>
+  <span class="grow"></span>
+  <select id="tpl"><option value="">Typische Paarung …</option></select>
+  <button id="bSave">Speichern</button><button id="bOpen">Öffnen</button><button id="bPrint" class="pri">Drucken / PDF</button>
+</header>
+<main><aside id="inp"></aside><section id="out"></section></main>
+<input type="file" id="file" accept=".json" hidden>
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: Informationsstelle Edelstahl Rostfrei, Merkblatt 829 ‚Edelstahl Rostfrei in Kontakt mit anderen Werkstoffen‘ (Flächenregel, Bewertung) · Spannungsreihe in Meerwasser nach ASTM G82 als Richtwerte · zulässige Potenzialdifferenzen nach MIL-STD-889 als Anhalt</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script>
+'use strict';
+{
+const $ = s => document.querySelector(s);
+const fx = (v, d = 2) => isFinite(v) ? (+v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Praktische Spannungsreihe in strömendem Meerwasser, Potenzial gegen gesättigte Kalomelelektrode [V]
+// (Richtwerte nach ASTM G82; in anderen Elektrolyten verschieben sich die Werte – Reihenfolge ist der Kern der Aussage)
+const MAT = [
+  ['mg', 'Magnesium', -1.63, -1.60, 'Leichtmetall'],
+  ['zn', 'Zink / Feuerverzinkung', -1.03, -0.98, 'Zink'],
+  ['al', 'Aluminium-Legierungen', -1.00, -0.76, 'Leichtmetall'],
+  ['cd', 'Cadmium', -0.73, -0.70, 'sonstige'],
+  ['st', 'Baustahl, Gusseisen (unbeschichtet)', -0.71, -0.60, 'Stahl'],
+  ['nl', 'niedrig legierter Stahl (Wetterfest)', -0.62, -0.58, 'Stahl'],
+  ['va', 'Edelstahl 1.4301 (A2), aktiv (Spalt, O₂-Mangel)', -0.58, -0.46, 'Edelstahl'],
+  ['vb', 'Edelstahl 1.4401 (A4), aktiv (Spalt, O₂-Mangel)', -0.54, -0.43, 'Edelstahl'],
+  ['pb', 'Blei', -0.25, -0.19, 'sonstige'],
+  ['sn', 'Zinn', -0.33, -0.31, 'sonstige'],
+  ['ms', 'Messing', -0.40, -0.30, 'Kupfer'],
+  ['cu', 'Kupfer', -0.36, -0.30, 'Kupfer'],
+  ['bz', 'Bronze (Zinn-/Siliziumbronze)', -0.34, -0.26, 'Kupfer'],
+  ['ni', 'Nickel', -0.20, -0.10, 'sonstige'],
+  ['pa', 'Edelstahl 1.4301 (A2), passiv', -0.10, -0.05, 'Edelstahl'],
+  ['pp', 'Edelstahl 1.4401/1.4571 (A4), passiv', -0.10, 0.00, 'Edelstahl'],
+  ['ti', 'Titan', -0.05, 0.06, 'sonstige'],
+  ['cf', 'Graphit / Kohlefaser (CFK)', 0.20, 0.30, 'sonstige'],
+];
+const MI = Object.fromEntries(MAT.map(m => [m[0], { k: m[0], name: m[1], lo: m[2], hi: m[3], mid: (m[2] + m[3]) / 2, gr: m[4] }]));
+// Umgebung: zulässige Potenzialdifferenz (Anhalt nach MIL-STD-889 „anodic index“), Elektrolyt vorhanden?
+const UMG = {
+  trocken: ['Innenraum, trocken, beheizt (kein Elektrolyt)', 0.50, false],
+  innen: ['Innenraum feucht / überdacht außen (Kondensat möglich)', 0.25, true],
+  land: ['Außen, Land- und Stadtatmosphäre', 0.25, true],
+  meer: ['Außen, Meeresnähe, Industrie, Taumittel', 0.15, true],
+  erde: ['Erdreich, Wasser, dauernd feucht', 0.15, true],
+};
+const FL = { kk: ['Kathode (edler) klein gegenüber Anode – z. B. Edelstahlschraube in Alublech', -1], gl: ['Flächen etwa gleich groß', 0], ak: ['Anode (unedler) klein gegenüber Kathode – z. B. verzinkte Schraube in Edelstahlblech', 1] };
+const BSP = [
+  ['PV: Alu-Profil + Edelstahlschraube A2', 'al', 'pa', 'land', 'kk', false],
+  ['PV: Alu-Schiene auf verzinktem Stahl', 'al', 'zn', 'land', 'gl', false],
+  ['PV: Alu-Klemme auf Kupfer-Blitzschutz', 'al', 'cu', 'land', 'gl', false],
+  ['Verzinkter Träger + Edelstahlschrauben A4', 'zn', 'pp', 'land', 'kk', false],
+  ['Edelstahlblech + verzinkte Schrauben', 'pa', 'zn', 'land', 'ak', false],
+  ['Baustahl-Konsole an Edelstahl-Anker (Fassade)', 'st', 'pa', 'land', 'gl', false],
+  ['Kupferdach entwässert auf Zinkrinne', 'zn', 'cu', 'land', 'gl', true],
+  ['Stahlträger im Kontakt mit CFK-Verstärkung', 'st', 'cf', 'innen', 'gl', false],
+  ['Verzinkter Stahl + Baustahl im Erdreich (Pfahl)', 'zn', 'st', 'erde', 'gl', false],
+];
+const SK = 'werkzeugkiste.kontakt.modell';
+let M; try { M = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { M = null; }
+if (!M) M = { a: 'al', b: 'pa', umg: 'land', fl: 'kk', fliess: false, notiz: '' };
+$('#tpl').innerHTML += BSP.map((b, i) => `<option value="${i}">${esc(b[0])}</option>`).join('');
+function bewerte(ka, kb, umg, fl, fliess) {
+  const A = MI[ka], B = MI[kb], [, lim, el] = UMG[umg];
+  const anode = A.mid <= B.mid ? A : B, kath = anode === A ? B : A;
+  const dU = kath.mid - anode.mid, dUmax = kath.hi - anode.lo;
+  let stufe = dU <= lim ? 0 : dU <= 2 * lim ? 1 : 2; // 0 gering, 1 mittel, 2 hoch
+  const grund = [];
+  if (!el) { grund.push('kein dauerhafter Elektrolyt – Kontaktkorrosion praktisch nicht wirksam'); stufe = dU > 0.5 ? 1 : 0; }
+  else {
+    const f = FL[fl][1];
+    if (f > 0 && dU > 0.05) { stufe = Math.min(2, stufe + 1); grund.push('kleine Anode: Korrosionsstrom konzentriert sich auf das unedle Teil'); }
+    if (f < 0 && stufe > 0) { stufe -= 1; grund.push('kleine Kathode: Angriff verteilt sich auf die große Anodenfläche'); }
+  }
+  if (fliess) { stufe = Math.max(stufe, A.gr === 'Kupfer' || B.gr === 'Kupfer' ? 2 : 1); grund.push('Fließregel: Wasser vom edleren auf das unedlere Metall – gelöste Ionen (v. a. Kupfer) greifen Zink/Aluminium auch ohne Kontakt an'); }
+  if (A.k === B.k) { stufe = 0; grund.length = 0; grund.push('gleicher Werkstoff'); }
+  return { A, B, anode, kath, dU, dUmax, lim, el, stufe, grund };
+}
+const STUFE = [['gering', '#1e7d4f'], ['mittel – Maßnahmen empfohlen', '#d99a00'], ['hoch – Paarung vermeiden oder trennen', '#c0392b']];
+function massnahmen(r) {
+  const m = [];
+  if (r.stufe === 0) m.push('Keine besonderen Maßnahmen nötig; Spalte und stehendes Wasser trotzdem konstruktiv vermeiden.');
+  if (r.stufe >= 1) {
+    m.push('Elektrisch trennen: Isolierscheiben/-hülsen (EPDM, PA), Trennfolien oder Beschichtung zwischen den Kontaktflächen.');
+    m.push(`Das edlere Teil (${r.kath.name}) beschichten – nie nur das unedle: Fehlstellen in der Beschichtung der Anode verstärken den Angriff.`);
+    m.push('Flächenregel beachten: Verbindungsmittel immer aus dem edleren Werkstoff (kleine Kathode, große Anode).');
+    m.push('Wasserführung so planen, dass kein Wasser vom edleren auf das unedlere Metall läuft; Feuchtenester und Spalte vermeiden.');
+  }
+  if (r.stufe === 2) m.push('Alternativ Werkstoff tauschen (z. B. gleiches Metall, Aluminium mit Edelstahl statt Kupfer, Edelstahl-Schrauben statt verzinkter in Edelstahlblech).');
+  if (/aktiv/.test(r.A.name + r.B.name)) m.push('Edelstahl wird nur „aktiv“, wenn die Passivschicht gestört ist (Spalt, Sauerstoffmangel, Chlorid). Normalfall außen: passiver Zustand.');
+  return m;
+}
+function reihe(r) {
+  const W = 700, x0 = 260, x1 = 680, U0 = -1.7, U1 = 0.35, X = u => x0 + (u - U0) / (U1 - U0) * (x1 - x0), rh = 17, s = [];
+  s.push(`<svg viewBox="0 0 ${W} ${MAT.length * rh + 40}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="10.5">`);
+  for (let u = -1.6; u <= 0.31; u += 0.2) s.push(`<path d="M${X(u)} 10V${MAT.length * rh + 14}" stroke="#e5e9ee"/><text x="${X(u)}" y="${MAT.length * rh + 28}" text-anchor="middle" fill="#5b6875">${fx(u, 1)}</text>`);
+  MAT.forEach((m, i) => {
+    const y = 14 + i * rh, sel = m[0] === r.A.k || m[0] === r.B.k, col = m[0] === r.anode.k ? '#c0392b' : m[0] === r.kath.k ? '#1f4e79' : '#9aa6b2';
+    s.push(`<text x="${x0 - 8}" y="${y + 11}" text-anchor="end" fill="${sel ? '#111' : '#555'}" font-weight="${sel ? 700 : 400}">${esc(m[1])}</text><rect x="${X(m[2])}" y="${y + 3}" width="${Math.max(3, X(m[3]) - X(m[2]))}" height="10" rx="2" fill="${col}" fill-opacity="${sel ? 0.9 : 0.35}"/>`);
+  });
+  const ya = 14 + MAT.findIndex(m => m[0] === r.anode.k) * rh + 8, yk = 14 + MAT.findIndex(m => m[0] === r.kath.k) * rh + 8;
+  s.push(`<path d="M${X(r.anode.mid)} ${ya}C${X(r.anode.mid) + 30} ${(ya + yk) / 2} ${X(r.kath.mid) - 30} ${(ya + yk) / 2} ${X(r.kath.mid)} ${yk}" fill="none" stroke="#111" stroke-dasharray="4 3"/>`);
+  s.push(`<text x="${(X(r.anode.mid) + X(r.kath.mid)) / 2 + 6}" y="${(ya + yk) / 2}" font-weight="700">ΔU ≈ ${fx(r.dU, 2)} V</text><text x="${x1}" y="${MAT.length * rh + 38}" text-anchor="end" fill="#5b6875">Potenzial gegen Kalomelelektrode [V] · unedel ← → edel</text></svg>`);
+  return s.join('');
+}
+function renderInp() {
+  const opt = k => MAT.map(m => `<option value="${m[0]}"${m[0] === k ? ' selected' : ''}>${esc(m[1])}</option>`).join('');
+  $('#inp').innerHTML = `<h3>Werkstoffpaarung</h3>
+  <div class="row"><span>Werkstoff 1</span><select data-k="a">${opt(M.a)}</select></div>
+  <div class="row"><span>Werkstoff 2</span><select data-k="b">${opt(M.b)}</select></div>
+  <h3>Bedingungen</h3>
+  <div class="row"><span>Umgebung</span><select data-k="umg">${Object.entries(UMG).map(([k, v]) => `<option value="${k}"${k === M.umg ? ' selected' : ''}>${esc(v[0])}</option>`).join('')}</select></div>
+  <div class="row"><span>Flächenverhältnis</span><select data-k="fl">${Object.entries(FL).map(([k, v]) => `<option value="${k}"${k === M.fl ? ' selected' : ''}>${esc(v[0])}</option>`).join('')}</select></div>
+  <div class="row"><span>Fließregel</span><label><input type="checkbox" data-k="fliess"${M.fliess ? ' checked' : ''}> Wasser läuft vom edleren auf das unedlere Metall</label></div>
+  <div class="row"><span>Bemerkung</span><input data-k="notiz" value="${esc(M.notiz)}" placeholder="Bauteil, Position …"></div>
+  <p class="note">Bewertung als Anhalt: zulässige Potenzialdifferenz je Umgebung (0,50 / 0,25 / 0,15 V nach MIL-STD-889), verschoben durch Flächenverhältnis und Fließregel. Die Spannungsreihe gilt für Meerwasser; in anderen Medien ändern sich Werte, kaum die Reihenfolge. Für verbindliche Aussagen Herstellerangaben und z. B. Merkblatt 829 „Edelstahl rostfrei in Kontakt mit anderen Werkstoffen“ heranziehen.</p>`;
+}
+$('#inp').addEventListener('change', e => { const t = e.target; if (!t.dataset.k) return; M[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; save(); });
+$('#inp').addEventListener('input', e => { if (e.target.dataset.k === 'notiz') { M.notiz = e.target.value; save(true); } });
+$('#tpl').onchange = e => { const b = BSP[+e.target.value]; if (!b) return; Object.assign(M, { a: b[1], b: b[2], umg: b[3], fl: b[4], fliess: b[5], notiz: b[0] }); e.target.value = ''; renderInp(); save(); };
+function save(nurSpeichern) { try { localStorage.setItem(SK, JSON.stringify(M)); } catch (e) {} if (!nurSpeichern) render(); }
+$('#bPrint').onclick = () => window.print();
+$('#bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(M, null, 1)], { type: 'application/json' })); a.download = 'Kontaktkorrosion.json'; a.click(); };
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { M = JSON.parse(await f.text()); renderInp(); save(); } catch (x) { alert('Datei nicht lesbar.'); } e.target.value = ''; };
+function render() {
+  const r = bewerte(M.a, M.b, M.umg, M.fl, M.fliess), [txt, col] = STUFE[r.stufe], h = [];
+  h.push(`<div class="top"><div class="amp"><i style="background:${col}"></i><div><b>Kontaktkorrosionsgefahr ${txt.split(' –')[0]}</b><small>ΔU ≈ ${fx(r.dU, 2)} V (bis ${fx(r.dUmax, 2)} V) · Grenze ${fx(r.lim, 2)} V · Anode: ${esc(r.anode.name)}</small></div></div></div>`);
+  h.push(`<div class="page"><div class="rhead"><span>Kontaktkorrosion</span><span>${esc(M.notiz || '')}</span><span>${new Date().toLocaleDateString('de-DE')}</span></div><h1>Kontaktkorrosion – ${esc(r.A.name)} / ${esc(r.B.name)}</h1><p class="sub">${esc(UMG[M.umg][0])} · ${esc(FL[M.fl][0])}${M.fliess ? ' · Fließregel verletzt' : ''}</p>`);
+  h.push(`<div class="res"><div><span>Potenzialdifferenz ΔU</span><b>${fx(r.dU, 2)} V</b></div><div><span>zulässig (Anhalt)</span><b>${fx(r.lim, 2)} V</b></div><div><span>Anode (korrodiert)</span><b style="font-size:10pt">${esc(r.anode.name)}</b></div><div><span>Gefährdung</span><b style="color:${col}">${txt.split(' –')[0]}</b></div></div>`);
+  h.push('<h2>1 Praktische Spannungsreihe</h2>', `<div class="fig">${reihe(r)}</div>`);
+  h.push(`<p>Das unedlere Metall (<b>${esc(r.anode.name)}</b>, Mittelwert ${fx(r.anode.mid, 2)} V) wird zur Anode und löst sich bevorzugt auf; das edlere (<b>${esc(r.kath.name)}</b>, ${fx(r.kath.mid, 2)} V) wird geschützt. Voraussetzung ist ein Elektrolyt (Feuchtefilm, Kondensat, Regen, Bodenfeuchte).</p>`);
+  h.push('<h2>2 Bewertung</h2>', `<div class="box"><span>Gefährdung: <b style="color:${col}">${esc(txt)}</b></span><span>ΔU / Grenze = ${fx(r.dU / r.lim, 2)}</span></div>`);
+  if (r.grund.length) h.push('<ul>' + r.grund.map(g => `<li>${esc(g)}</li>`).join('') + '</ul>');
+  h.push('<h2>3 Maßnahmen</h2><ul>' + massnahmen(r).map(x => `<li>${esc(x)}</li>`).join('') + '</ul>');
+  // Matrix der üblichen Baumetalle
+  const K = ['zn', 'al', 'st', 'cu', 'ms', 'pb', 'pa', 'pp', 'ti'];
+  h.push(`<h2>4 Übersicht Baumetalle (${esc(UMG[M.umg][0])}, gleiche Flächen)</h2><table><tr><th></th>${K.map(k => `<th style="font-size:7.5pt">${esc(MI[k].name.split(/[ (,]/)[0])}</th>`).join('')}</tr>${K.map(a => `<tr><td class="l" style="font-size:8pt">${esc(MI[a].name)}</td>${K.map(b => { const x = bewerte(a, b, M.umg, 'gl', false); return `<td style="background:${STUFE[x.stufe][1]}22;text-align:center">${a === b ? '–' : fx(x.dU, 2)}</td>`; }).join('')}</tr>`).join('')}</table><p class="note2">Zahlen: ΔU in V; Farbe: grün gering, gelb mittel, rot hoch. Edelstahl im passiven Zustand.</p>`);
+  h.push('<div class="foot">Kontaktkorrosion · Flächenregel und Bewertung nach Merkblatt 829 der Informationsstelle Edelstahl Rostfrei, Spannungsreihe in Meerwasser nach ASTM G82 als Richtwerte, Grenzen nach MIL-STD-889 als Anhalt · keine Gewähr, Herstellerangaben beachten.</div></div>');
+  $('#out').innerHTML = h.join('');
+}
+window.wkPlankopf = () => ({ position: 'Kontaktkorrosion' + (M.notiz ? ' – ' + M.notiz : '') });
+renderInp(); render();
+}
+</script>
+</body>
+</html>

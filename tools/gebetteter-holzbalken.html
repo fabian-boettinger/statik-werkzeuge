@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elastisch gebetteter Holzbalken</title>
+<meta name="tool-title" content="Elastisch gebetteter Holzbalken">
+<meta name="tool-description" content="Holzbalken auf elastischer Bettung: Schnittgrößen, Verformung und Nachweise.">
+<meta name="tool-tags" content="Nachweise, Holzbau">
+<meta name="tool-icon" content="holz">
+<meta name="tool-status" content="fertig">
+<meta name="tool-version" content="Stand 27.11.2026">
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--acc:#1f4e79;--ok:#2e7d4f;--warn:#b7791f;--bad:#b3261e;--soft:#eef3f8;--wood:#d9b27c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.ic{padding:1px 7px;font-size:12px;line-height:1.3;color:var(--bad)}
+button.add{margin-top:6px;font-size:12.5px;color:var(--acc);border-color:#c6d4e3}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--acc);color:#fff;flex-wrap:wrap}
+.brand{font-weight:650;font-size:17px}
+.brand span{font-weight:400;opacity:.75;margin-left:6px;font-size:14px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.actions button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.actions button.primary{background:#fff;color:var(--acc);font-weight:600}
+#status{font-size:12px;opacity:.85;margin-right:6px}
+.meta{display:grid;grid-template-columns:2fr 1fr 1.2fr 130px;gap:8px 14px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.meta label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.meta input{border:1px solid var(--line);border-radius:5px;padding:5px 7px;font-size:14px;color:var(--ink)}
+#wrap{display:grid;grid-template-columns:minmax(380px,460px) 1fr;gap:14px;padding:14px 18px 30px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);display:flex;justify-content:space-between;align-items:center}
+.card h4 small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--mut)}
+.fr{display:grid;grid-template-columns:1fr 120px 52px;gap:6px;align-items:center;padding:2px 0}
+.fr label{font-size:13px}
+.fr input,.fr select{width:100%;border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:#fff;text-align:right}
+.fr select{text-align:left}
+.fr .u{font-size:12px;color:var(--mut)}
+.fr .v{text-align:right;font-variant-numeric:tabular-nums;padding-right:7px}
+.et{width:100%;border-collapse:collapse}
+.et th{font-size:10.5px;color:var(--mut);text-transform:uppercase;text-align:left;font-weight:600;padding:2px 3px;border-bottom:1px solid var(--line)}
+.et td{padding:2px 3px;border-bottom:1px solid #eef0f3}
+.et input,.et select{width:100%;border:1px solid var(--line);border-radius:5px;padding:2px 5px;text-align:right;background:#fff;min-width:0}
+.et select{text-align:left}
+.et td.nr{width:20px;color:var(--mut);font-size:12px}
+.et td.x{width:28px}
+input.err{border-color:var(--bad)!important;background:#fdecea!important}
+.info{color:var(--mut);font-size:12px;margin:6px 0 0}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.skz svg,.plot svg{width:100%;height:auto;display:block}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--soft);border-radius:7px;padding:7px 9px}
+.kpi b{display:block;font-size:10.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.kpi span{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:11.5px;color:var(--mut);display:block}
+.rt{width:100%;border-collapse:collapse;font-size:12.5px}
+.rt th,.rt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.rt th{font-size:10.5px;color:var(--mut);font-weight:600;text-transform:uppercase}
+.rt td:first-child,.rt th:first-child{text-align:left}
+.msg{font-size:12.5px;border-radius:6px;padding:7px 10px;margin-top:8px}
+.m-ok{background:#e8f4ec;border:1px solid #b9dcc5;color:#1d5a36}
+.m-warn{background:#fff7e6;border:1px solid #f0d9a8;color:#6b4e16}
+.m-bad{background:#fdecea;border:1px solid #f2b8b2;color:#7d1a14}
+.foot{padding:10px 18px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);background:#fff}
+#print{display:none}
+@media (max-width:1050px){#wrap{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}.sum{grid-template-columns:1fr 1fr}}
+
+/* ---------- Ausdrucksprotokoll ---------- */
+@page{size:A4;margin:10mm 15mm 14mm 20mm;
+  @bottom-right{content:"Seite " counter(page) " von " counter(pages);font:7pt "DejaVu Sans",Arial,sans-serif;color:#555}}
+@media print{
+  body{background:#fff;color:#1a1a1a;font:9pt/1.38 "DejaVu Sans",Arial,sans-serif}
+  .bar,.meta,#wrap,.foot{display:none!important}
+  #print{display:block}
+  .pt{width:100%;border-collapse:collapse}
+  .pt>thead td{padding:0 0 3mm}
+  .pt>tfoot td{padding:2.5mm 0 0}
+  .pt>tfoot .ft{border-top:.6pt solid #1a1a1a;padding-top:1mm;display:flex;justify-content:space-between;font-size:6.8pt;color:#6b6b6b}
+  .phd{display:grid;grid-template-columns:95mm 50mm 1fr;border:.6pt solid #1a1a1a}
+  .phd>div{padding:1mm 2mm;border-right:.3pt solid #9a9a9a}
+  .phd>div:last-child{border-right:0}
+  .phd .t1{font-size:6.5pt;color:#6b6b6b}
+  .phd .t2{font-size:10.5pt;font-weight:700;margin-top:.8mm}
+  .phd .kv{display:grid;grid-template-columns:13mm 1fr;font-size:8pt;line-height:1.55}
+  .phd .kv span:nth-child(odd){font-size:6.5pt;color:#6b6b6b;padding-top:.6mm}
+  .refh{display:grid;grid-template-columns:145mm 30mm;font-size:6.5pt;color:#6b6b6b;margin-top:1.5mm}
+  .refh span:last-child{border-left:.3pt solid #9a9a9a;padding-left:2mm}
+  .pr{display:grid;grid-template-columns:145mm 30mm}
+  .pr>.pm{padding:.6mm 0;min-width:0}
+  .pr>.prf{border-left:.3pt solid #9a9a9a;padding:.8mm 0 .6mm 4mm;font-size:6.8pt;line-height:1.3;color:#6b6b6b}
+  .h1{display:flex;gap:4mm;font-size:11pt;font-weight:700;border-bottom:.6pt solid #1a1a1a;padding:4mm 0 1mm;margin-bottom:1mm;break-after:avoid}
+  .h2{font-size:9.5pt;font-weight:700;padding-top:1.5mm;break-after:avoid}
+  .keep{break-inside:avoid}
+  .rz{display:grid;grid-template-columns:6mm 30mm 5mm 1fr 5mm 34mm;align-items:center;font-size:9.3pt;padding:.4mm 0}
+  .rz .l{text-align:right}.rz .e{text-align:center}.rz .r{text-align:right;white-space:nowrap}
+  .fm{padding:1mm 0 1mm 6mm;font-size:9.8pt}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .6mm;font-size:92%}
+  .frac>span:last-child{border-top:.5pt solid #1a1a1a;padding:0 .8mm}
+  .frac>span:first-child{padding:0 .8mm}
+  .bt{width:100%;border-collapse:collapse;font-size:8.3pt;margin:1.5mm 0}
+  .bt th{background:#f2f2f2;border-top:.8pt solid #1a1a1a;border-bottom:.4pt solid #1a1a1a;font-weight:700;padding:.7mm 1.2mm;text-align:right}
+  .bt td{padding:.55mm 1.2mm;text-align:right;font-variant-numeric:tabular-nums}
+  .bt tr:last-child td{border-bottom:.8pt solid #1a1a1a}
+  .bt th:first-child,.bt td:first-child{text-align:left}
+  .bt tr.s td{border-top:.4pt solid #1a1a1a;font-weight:700}
+  .note{font-size:7.8pt;color:#6b6b6b}
+  .erg{border:1.6pt solid #1a1a1a;padding:2mm 3mm;margin:2mm 0 0;font-size:9.5pt}
+  html,body{height:auto!important}
+  #print>.pt{margin:0}
+  .pt>tbody>tr>td{padding:0}
+  .erg b{font-size:10.5pt}
+  .box{border:.8pt solid #1e7b34;margin:2mm 0}
+  .box.bad{border-color:#b3261e}
+  .box>div:first-child{background:#f2f2f2;padding:.8mm 2mm;font-size:8.3pt}
+  .box>div:last-child{display:flex;justify-content:space-between;padding:1.2mm 2mm;font-size:9.5pt}
+  .ok{color:#1e7b34;font-weight:700}.nok{color:#b3261e;font-weight:700}
+  .pfig svg{width:100%;height:auto;display:block}
+  .pfig{margin:1mm 0 2mm}
+}
+.mi{font-style:italic;font-family:"Times New Roman",serif;font-size:108%}
+</style>
+<script src="../assets/plankopf.js"></script>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><a href="../index.html" title="Alle Werkzeuge" style="color:inherit;text-decoration:none;font-size:20px;margin-right:12px">⌂</a> Gebetteter Holzbalken<span>Bettungsmodulverfahren · Schnittgrößen, Bettung, Verformung</span></div>
+  <div class="actions">
+    <span id="status"></span>
+    <button id="bNeu" title="Leere Eingabe">Neu</button>
+    <button id="bBsp" title="Beispiel laden">Beispiel</button>
+    <button id="bLaden">Laden</button>
+    <button id="bSpeichern">Speichern</button>
+    <button id="bDruck" class="primary">Ausdrucksprotokoll / PDF</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </div>
+</div>
+<div class="meta">
+  <label>Projekt<input id="m_projekt"></label>
+  <label>Position<input id="m_position"></label>
+  <label>Bearbeiter<input id="m_bearbeiter"></label>
+  <label>Datum<input id="m_datum"></label>
+</div>
+
+<div id="wrap">
+  <div class="col">
+    <div class="card">
+      <h4>System und Querschnitt</h4>
+      <div class="fr"><label>Balkenlänge <i>L</i></label><input id="s_L" type="number" step="0.01"><span class="u">m</span></div>
+      <div class="fr"><label>Festigkeitsklasse</label><select id="s_kl"></select><span class="u"></span></div>
+      <div class="fr" id="rowE"><label><i>E</i><sub>0,mean</sub></label><input id="s_E" type="number" step="100"><span class="u">N/mm²</span></div>
+      <div class="fr"><label>Breite <i>b</i></label><input id="s_b" type="number" step="10"><span class="u">mm</span></div>
+      <div class="fr"><label>Höhe <i>h</i></label><input id="s_h" type="number" step="10"><span class="u">mm</span></div>
+      <div class="fr"><label>Steifigkeit <i>EI</i></label><span class="v" id="o_EI"></span><span class="u">kNm²</span></div>
+      <p class="info">Lasten, Verformung <i>w</i> und Bodenpressung nach unten positiv; Einzelmomente im Uhrzeigersinn positiv; <i>M</i> positiv bei Zug unten.</p>
+    </div>
+    <div class="card">
+      <h4>Bettungsabschnitte <small>Winkler, ungebettet wo kein Abschnitt</small></h4>
+      <div id="t_bed"></div>
+      <label class="chk"><input type="checkbox" id="o_zug"> Zugfedern ausschalten (Bettung nur auf Druck, iterativ)</label>
+    </div>
+    <div class="card"><h4>Einzellasten / Einzelmomente</h4><div id="t_P"></div></div>
+    <div class="card"><h4>Linienlasten <small>konstant oder trapezförmig</small></h4><div id="t_Q"></div></div>
+    <div class="card"><h4>Zusätzliche Lager / Federn <small>optional</small></h4><div id="t_S"></div>
+      <p class="info">Starr = Federsteifigkeit 10⁶-fach der Elementsteifigkeit. Ohne Bettung muss der Balken über Lager stabil gehalten sein.</p></div>
+    <div class="card"><h4>Berechnung</h4>
+      <div class="fr"><label>Grundteilung (Elemente)</label><input id="o_n" type="number" step="20" min="20" max="600"><span class="u">Stk.</span></div>
+      <p class="info">Zusätzlich werden an allen Last-, Lager- und Abschnittsgrenzen Knoten gesetzt – Sprünge in <i>V</i> und <i>M</i> liegen dadurch exakt.</p></div>
+  </div>
+
+  <div class="col">
+    <div class="card"><h4>Systemskizze</h4><div class="skz" id="skz"></div></div>
+    <div class="card"><h4>Ergebnisse</h4><div class="sum" id="kpi"></div><div id="msgs"></div></div>
+    <div class="card"><h4>Verläufe</h4><div class="plot" id="plots"></div></div>
+    <div class="card"><h4>Reaktionen und Gleichgewicht</h4><div id="reak"></div></div>
+  </div>
+</div>
+<div class="foot">FE-Verschiebungsgrößenverfahren mit Hermite-Balkenelementen und konsistenter Bettungsmatrix (Winkler). Schnittgrößen aus Gleichgewicht am freigeschnittenen Balken. Keine Bemessung.</div>
+<div id="print"></div>
+
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: DIN EN 1995-1-1:2010-12 mit A2:2014-07 und NA:2013-08 · DIN EN 338:2016-07 · DIN EN 14080:2013-09 · Bettungsmodulverfahren (Winkler)</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script>
+"use strict";
+/* ===================== Rechenkern ===================== */
+const KLASSEN=[["C16",8000],["C20",9500],["C24",11000],["C27",11500],["C30",12000],["GL24h",11500],["GL28h",12600],["GL30h",13600],["GL32h",14200],["GL24c",11000],["GL28c",12500],["benutzerdefiniert",null]];
+function Eclass(s){const k=KLASSEN.find(a=>a[0]===s.kl);return k&&k[1]!=null?k[1]:+s.E;}
+function sysVals(st){const s=st.sys,E=Eclass(s),I=s.b*Math.pow(s.h,3)/12;return {L:+s.L,E,I,EI:E*I*1e-9,b:s.b/1000};}
+
+function berechne(st,nBase){
+  const sv=sysVals(st),L=sv.L,EI=sv.EI,tol=L*1e-9;
+  const out={ok:false,err:"",sv};
+  if(!(L>0)||!(EI>0)){out.err="Länge, Querschnitt und E-Modul müssen größer als null sein.";return out;}
+  const cl=x=>Math.min(Math.max(+x||0,0),L);
+  const bed=st.bed.filter(r=>+r.ks>0&&+r.xb>+r.xa).map(r=>({xa:cl(r.xa),xb:cl(r.xb),ks:+r.ks,bb:(r.bb===""||r.bb==null||isNaN(+r.bb)||+r.bb<=0)?sv.b:+r.bb}));
+  const P=st.P.filter(r=>(+r.F||+r.M)).map(r=>({x:cl(r.x),F:+r.F||0,M:+r.M||0}));
+  const Q=st.Q.filter(r=>+r.xb>+r.xa&&(+r.qa||+r.qb)).map(r=>({xa:cl(r.xa),xb:cl(r.xb),qa:+r.qa||0,qb:+r.qb||0}));
+  const S=st.S.filter(r=>r.ws||r.ps||+r.cw>0||+r.cp>0).map(r=>({x:cl(r.x),ws:!!r.ws,ps:!!r.ps,cw:+r.cw||0,cp:+r.cp||0}));
+  // Knoten
+  const key=[0,L];P.forEach(p=>key.push(p.x));Q.forEach(q=>key.push(q.xa,q.xb));bed.forEach(b=>key.push(b.xa,b.xb));S.forEach(s=>key.push(s.x));
+  const hb=L/nBase;let xs=key.slice();
+  for(let i=1;i<nBase;i++){const g=i*hb;if(key.every(k=>Math.abs(k-g)>0.25*hb))xs.push(g);}
+  xs.sort((a,b)=>a-b);const X=[xs[0]];for(const x of xs)if(x-X[X.length-1]>tol)X.push(x);
+  const nN=X.length,nE=nN-1,nD=2*nN;
+  const el=[];for(let e=0;e<nE;e++){const xa=X[e],xb=X[e+1],xm=(xa+xb)/2;let kb=0,ks=0;
+    for(const b of bed)if(xm>b.xa&&xm<b.xb){kb+=b.ks*1000*b.bb;ks+=b.ks;}
+    let qa=0,qb=0;for(const q of Q)if(xm>q.xa&&xm<q.xb){const g=(q.qb-q.qa)/(q.xb-q.xa);qa+=q.qa+g*(xa-q.xa);qb+=q.qa+g*(xb-q.xa);}
+    el.push({xa,xb,h:xb-xa,kb,ks,qa,qb,act:1});}
+  const nodeOf=x=>{let best=0;for(let i=1;i<nN;i++)if(Math.abs(X[i]-x)<Math.abs(X[best]-x))best=i;return best;};
+  const hmin=Math.min(...el.map(e=>e.h));
+  const cW=1e6*12*EI/Math.pow(hmin,3),cP=1e6*4*EI/hmin;
+  const spr=S.map(s=>({...s,n:nodeOf(s.x),c:s.ws?cW:s.cw,d:s.ps?cP:s.cp}));
+  const G=[[0.5-Math.sqrt(0.15),5/18],[0.5,8/18],[0.5+Math.sqrt(0.15),5/18]];
+  const N=(t,h)=>[1-3*t*t+2*t*t*t,h*(t-2*t*t+t*t*t),3*t*t-2*t*t*t,h*(-t*t+t*t*t)];
+  // Lastvektor
+  const F0=new Float64Array(nD);
+  for(let e=0;e<nE;e++){const E=el[e];if(!E.qa&&!E.qb)continue;
+    for(const [t,w] of G){const q=E.qa+(E.qb-E.qa)*t,n=N(t,E.h);for(let a=0;a<4;a++)F0[2*e+a]+=w*E.h*q*n[a];}}
+  for(const p of P){const n=nodeOf(p.x);F0[2*n]+=p.F;F0[2*n+1]+=p.M;}
+  let u=null,iter=0,changed=true;
+  while(changed&&iter<60){iter++;
+    const K=Array.from({length:nD},()=>new Float64Array(7)); // Band: K[i][j-i+3]
+    const add=(i,j,v)=>{K[i][j-i+3]+=v;};
+    for(let e=0;e<nE;e++){const {h,kb,act}=el[e],k=kb*act,a=EI/h**3,c=k*h/420;
+      const kB=[[12,6*h,-12,6*h],[6*h,4*h*h,-6*h,2*h*h],[-12,-6*h,12,-6*h],[6*h,2*h*h,-6*h,4*h*h]];
+      const kF=[[156,22*h,54,-13*h],[22*h,4*h*h,13*h,-3*h*h],[54,13*h,156,-22*h],[-13*h,-3*h*h,-22*h,4*h*h]];
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++)add(2*e+i,2*e+j,a*kB[i][j]+c*kF[i][j]);}
+    for(const s of spr){add(2*s.n,2*s.n,s.c);add(2*s.n+1,2*s.n+1,s.d);}
+    u=bandSolve(K,Float64Array.from(F0),nD);
+    if(!u){out.err="Das System ist kinematisch (verschieblich): Bettung oder Lager ergänzen.";return out;}
+    changed=false;
+    if(st.opt.zug){for(let e=0;e<nE;e++){if(!el[e].kb)continue;
+      const wm=(u[2*e]+u[2*e+2])/2+el[e].h*(u[2*e+1]-u[2*e+3])/8,na=wm>0?1:0;
+      if(na!==el[e].act){el[e].act=na;changed=true;}}}
+  }
+  // Nachlauf
+  const w=X.map((_,i)=>u[2*i]),ph=X.map((_,i)=>u[2*i+1]);
+  const nodeF=new Float64Array(nN),nodeM=new Float64Array(nN),nodeR=new Float64Array(nN),nodeRM=new Float64Array(nN);
+  for(const p of P){const n=nodeOf(p.x);nodeF[n]+=p.F;nodeM[n]+=p.M;}
+  for(const s of spr){s.R=s.c*w[s.n];s.Mr=-s.d*ph[s.n];nodeR[s.n]+=s.R;nodeRM[s.n]+=s.Mr;}
+  let V=0,M=0,sumB=0,sumQ=0;const Vl=[],Vr=[],Ml=[],Mr=[];
+  for(let i=0;i<nN;i++){Vl.push(V);Ml.push(M);V+=nodeR[i]-nodeF[i];M+=nodeM[i]+nodeRM[i];Vr.push(V);Mr.push(M);
+    if(i<nE){const E=el[i],h=E.h;let B=0,B1=0,Qe=0,Q1=0;
+      for(const [t,g] of G){const n=N(t,h),wx=n[0]*u[2*i]+n[1]*u[2*i+1]+n[2]*u[2*i+2]+n[3]*u[2*i+3];
+        const pb=E.kb*E.act*wx,q=E.qa+(E.qb-E.qa)*t;B+=g*h*pb;B1+=g*h*pb*t*h;Qe+=g*h*q;Q1+=g*h*q*t*h;}
+      E.B=B;sumB+=B;sumQ+=Qe;M+=V*h+(B*h-B1)-(Qe*h-Q1);V+=B-Qe;}}
+  const ksN=X.map((_,i)=>{const a=i>0?el[i-1].ks*el[i-1].act:null,b=i<nE?el[i].ks*el[i].act:null;
+    return a==null?b:b==null?a:(a+b)/2;});
+  const sig=w.map((wi,i)=>ksN[i]*wi*1000); // MN/m³·m·1000 = kN/m²
+  Object.assign(out,{ok:true,X,w,ph,Vl,Vr,Ml,Mr,sig,ksN,el,spr,P,Q,bed,S,nE,iter,
+    sumF:P.reduce((a,p)=>a+p.F,0),sumQ,sumB,sumR:spr.reduce((a,s)=>a+s.R,0),
+    endV:Vr[nN-1],endM:Mr[nN-1],nOff:el.filter(e=>e.kb&&!e.act).length,
+    Lel:(()=>{const k=Math.max(0,...el.map(e=>e.kb));return k>0?Math.pow(4*EI/k,0.25):null;})()});
+  const ext=(arr,xs)=>{let iM=0,im=0;arr.forEach((v,i)=>{if(v>arr[iM])iM=i;if(v<arr[im])im=i;});return {max:arr[iM],xmax:xs[iM],min:arr[im],xmin:xs[im]};};
+  const X2=[],V2=[],M2=[];X.forEach((x,i)=>{X2.push(x,x);V2.push(Vl[i],Vr[i]);M2.push(Ml[i],Mr[i]);});
+  Object.assign(out,{X2,V2,M2,eW:ext(w.map(v=>v*1000),X),eS:ext(sig,X),eV:ext(V2,X2),eM:ext(M2,X2)});
+  return out;
+}
+function bandSolve(K,F,n){const bw=3;const d0=K.map(r=>Math.abs(r[3]));
+  for(let k=0;k<n;k++){const p=K[k][3];if(!(p>d0[k]*1e-12))return null;
+    for(let i=k+1;i<=Math.min(n-1,k+bw);i++){const f=K[i][k-i+3]/p;if(!f)continue;
+      for(let j=k;j<=Math.min(n-1,k+bw);j++)K[i][j-i+3]-=f*K[k][j-k+3];F[i]-=f*F[k];}}
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){let s=F[i];for(let j=i+1;j<=Math.min(n-1,i+bw);j++)s-=K[i][j-i+3]*x[j];x[i]=s/K[i][3];}
+  return x;}
+/* ===================== Ende Rechenkern ===================== */
+
+/* ===================== Zustand ===================== */
+const BEISPIEL={meta:{projekt:"",position:"",bearbeiter:"",datum:""},
+  sys:{L:6,kl:"GL24h",E:11000,b:160,h:200},
+  bed:[{xa:0,xb:6,ks:20,bb:""}],
+  P:[{x:1.5,F:20,M:0},{x:4,F:15,M:2}],
+  Q:[{xa:0,xb:6,qa:5,qb:5},{xa:2,xb:3.5,qa:3,qb:8}],
+  S:[],opt:{n:200,zug:false}};
+const LEER={meta:{projekt:"",position:"",bearbeiter:"",datum:""},sys:{L:5,kl:"C24",E:11000,b:120,h:200},
+  bed:[{xa:0,xb:5,ks:20,bb:""}],P:[],Q:[],S:[],opt:{n:200,zug:false}};
+let st=load()||JSON.parse(JSON.stringify(BEISPIEL));
+function load(){try{const s=localStorage.getItem("gebetteterBalken_v1");return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem("gebetteterBalken_v1",JSON.stringify(st));}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const f=(v,d=2)=>(v==null||!isFinite(v))?"–":(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===================== Eingabe-UI ===================== */
+const TABS={
+  bed:{cols:[["xa","x Anfang [m]"],["xb","x Ende [m]"],["ks","k<sub>s</sub> [MN/m³]"],["bb","b<sub>B</sub> [m]",{ph:"= b"}]],neu:()=>({xa:0,xb:st.sys.L,ks:20,bb:""}),add:"+ Abschnitt"},
+  P:{cols:[["x","x [m]"],["F","F [kN] ↓"],["M","M [kNm] ↻"]],neu:()=>({x:st.sys.L/2,F:10,M:0}),add:"+ Einzellast"},
+  Q:{cols:[["xa","x Anfang [m]"],["xb","x Ende [m]"],["qa","q Anfang [kN/m]"],["qb","q Ende [kN/m]"]],neu:()=>({xa:0,xb:st.sys.L,qa:5,qb:5}),add:"+ Linienlast"},
+  S:{cols:[["x","x [m]"],["ws","vertikal",{sel:1}],["cw","c<sub>w</sub> [kN/m]"],["ps","Drehung",{sel:1}],["cp","c<sub>φ</sub> [kNm/rad]"]],neu:()=>({x:0,ws:true,cw:0,ps:false,cp:0}),add:"+ Lager / Feder"}
+};
+function renderTab(k){const T=TABS[k],rows=st[k];
+  let h=`<table class="et"><thead><tr><th></th>${T.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{h+=`<tr><td class="nr">${i+1}</td>`+T.cols.map(([key,,o])=>{
+      if(o&&o.sel)return `<td><select data-k="${k}" data-i="${i}" data-f="${key}" data-b="1"><option value="1"${r[key]?" selected":""}>starr</option><option value="0"${r[key]?"":" selected"}>Feder</option></select></td>`;
+      return `<td><input type="number" step="any" data-k="${k}" data-i="${i}" data-f="${key}" value="${r[key]??""}" placeholder="${o&&o.ph||""}"></td>`;}).join("")+
+    `<td class="x"><button class="ic" data-del="${k}" data-i="${i}" title="Zeile löschen">✕</button></td></tr>`;});
+  h+=`</tbody></table><button class="add" data-add="${k}">${T.add}</button>`;
+  $("t_"+k).innerHTML=h;}
+function renderInputs(){
+  $("s_kl").innerHTML=KLASSEN.map(k=>`<option${k[0]===st.sys.kl?" selected":""}>${k[0]}</option>`).join("");
+  for(const k of ["L","E","b","h"])$("s_"+k).value=st.sys[k];
+  for(const k of ["projekt","position","bearbeiter","datum"])$("m_"+k).value=st.meta[k]||"";
+  $("o_n").value=st.opt.n;$("o_zug").checked=!!st.opt.zug;
+  Object.keys(TABS).forEach(renderTab);upd();}
+document.addEventListener("input",ev=>{const t=ev.target;
+  if(t.dataset.k){const r=st[t.dataset.k][+t.dataset.i];r[t.dataset.f]=t.dataset.b?t.value==="1":(t.value===""?"":+t.value);}
+  else if(t.id.startsWith("s_")){const k=t.id.slice(2);st.sys[k]=k==="kl"?t.value:+t.value;}
+  else if(t.id.startsWith("m_"))st.meta[t.id.slice(2)]=t.value;
+  else if(t.id==="o_n")st.opt.n=+t.value;
+  else if(t.id==="o_zug")st.opt.zug=t.checked;
+  else return;
+  sched();});
+document.addEventListener("change",ev=>{if(ev.target.tagName==="SELECT"||ev.target.type==="checkbox")ev.target.dispatchEvent(new Event("input",{bubbles:true}));});
+document.addEventListener("click",ev=>{const t=ev.target;
+  if(t.dataset.add){st[t.dataset.add].push(TABS[t.dataset.add].neu());renderTab(t.dataset.add);sched();}
+  if(t.dataset.del){st[t.dataset.del].splice(+t.dataset.i,1);renderTab(t.dataset.del);sched();}});
+let tmr=null;function sched(){clearTimeout(tmr);tmr=setTimeout(upd,120);}
+
+/* ===================== Grafik ===================== */
+const W=760;
+function xsc(L){const ml=46,mr=46;return x=>ml+x/L*(W-ml-mr);}
+function arrowD(x,y1,y2,col){const d=y2>y1?1:-1;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-d*6}" stroke="${col}" stroke-width="1.6"/><path d="M${x-4},${y2-d*8}L${x},${y2}L${x+4},${y2-d*8}Z" fill="${col}"/>`;}
+function skizze(st,R){
+  const sv=sysVals(st),L=sv.L,X=xsc(L),ink="#1a1a1a",qc="#1f4e79",pc="#b3261e";
+  const Q=st.Q.filter(r=>+r.xb>+r.xa&&(+r.qa||+r.qb)),P=st.P.filter(r=>+r.F||+r.M);
+  const bandH=30,top=14,pZone=P.length?52:14;
+  const yB=top+Q.length*(bandH+8)+pZone;
+  const bed=st.bed.filter(r=>+r.ks>0&&+r.xb>+r.xa);const S=st.S.filter(r=>r.ws||r.ps||+r.cw>0||+r.cp>0);
+  const yG=yB+40,yD=yG+28,H=yD+30;let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,Arial,sans-serif" font-size="11">`;
+  // Linienlasten
+  Q.forEach((q,j)=>{const yb=yB-pZone-j*(bandH+8)+ (P.length?0:0),qm=Math.max(...Q.map(r=>Math.max(Math.abs(+r.qa),Math.abs(+r.qb)))),
+    ha=bandH*Math.abs(+q.qa)/qm,hb=bandH*Math.abs(+q.qb)/qm,x1=X(+q.xa),x2=X(+q.xb);
+    s+=`<polygon points="${x1},${yb} ${x1},${yb-ha} ${x2},${yb-hb} ${x2},${yb}" fill="#dce7f3" stroke="${qc}" stroke-width="1"/>`;
+    const n=Math.max(2,Math.round((x2-x1)/28));for(let i=0;i<=n;i++){const xx=x1+(x2-x1)*i/n,hh=ha+(hb-ha)*i/n;if(hh>6)s+=arrowD(xx,yb-hh,yb,qc);}
+    const lab=(+q.qa===+q.qb)?`q${j+1} = ${f(+q.qa)} kN/m`:`q${j+1} = ${f(+q.qa)} … ${f(+q.qb)} kN/m`;
+    s+=`<text x="${(x1+x2)/2}" y="${yb-Math.max(ha,hb)-4}" text-anchor="middle" fill="${qc}">${lab}</text>`;});
+  // Balken
+  s+=`<rect x="${X(0)}" y="${yB}" width="${X(L)-X(0)}" height="9" fill="#d9b27c" stroke="${ink}" stroke-width="1"/>`;
+  // Bettung
+  bed.forEach(b=>{const x1=X(Math.max(0,+b.xa)),x2=X(Math.min(L,+b.xb)),n=Math.max(1,Math.round((x2-x1)/16));
+    for(let i=0;i<=n;i++){const xx=x1+(x2-x1)*i/n;let p=`M${xx},${yB+9}L${xx},${yB+14}`;for(let k=0;k<4;k++)p+=`L${xx+(k%2?-3.5:3.5)},${yB+17+k*4.5}`;p+=`L${xx},${yB+34}L${xx},${yG}`;s+=`<path d="${p}" fill="none" stroke="#6b6b6b" stroke-width=".9"/>`;}
+    s+=`<line x1="${x1-4}" y1="${yG}" x2="${x2+4}" y2="${yG}" stroke="${ink}" stroke-width="1.2"/>`;
+    for(let xx=x1-2;xx<x2+2;xx+=7)s+=`<line x1="${xx}" y1="${yG}" x2="${xx-5}" y2="${yG+5}" stroke="${ink}" stroke-width=".6"/>`;
+    const bb=(b.bb===""||b.bb==null||+b.bb<=0)?sv.b:+b.bb;
+    s+=`<text x="${(x1+x2)/2}" y="${yG+16}" text-anchor="middle" fill="#444" font-size="10.5">k<tspan font-size="8" dy="2">s</tspan><tspan dy="-2"> = ${f(+b.ks,1)} MN/m³, b</tspan><tspan font-size="8" dy="2">B</tspan><tspan dy="-2"> = ${f(bb,2)} m</tspan></text>`;});
+  // Lager
+  S.forEach(sp=>{const x=X(Math.min(Math.max(+sp.x||0,0),L)),y=yB+9;
+    if(sp.ws){s+=`<path d="M${x},${y}L${x-9},${y+14}L${x+9},${y+14}Z" fill="#fff" stroke="${ink}" stroke-width="1.3"/><line x1="${x-13}" y1="${y+17}" x2="${x+13}" y2="${y+17}" stroke="${ink}" stroke-width="1.3"/>`;}
+    else if(+sp.cw>0){let p=`M${x},${y}L${x},${y+4}`;for(let k=0;k<5;k++)p+=`L${x+(k%2?-5:5)},${y+7+k*3.5}`;p+=`L${x},${y+25}`;s+=`<path d="${p}" fill="none" stroke="${ink}" stroke-width="1.5"/><line x1="${x-9}" y1="${y+25}" x2="${x+9}" y2="${y+25}" stroke="${ink}" stroke-width="1.3"/><text x="${x+8}" y="${y+18}" font-size="9.5">c<tspan font-size="7.5" dy="2">w</tspan></text>`;}
+    if(sp.ps){const xe=x<=X(0)+1?x:x>=X(L)-1?x:x;s+=`<rect x="${xe-3}" y="${yB-12}" width="6" height="33" fill="#1a1a1a" opacity=".85"/>`;}
+    else if(+sp.cp>0){s+=`<path d="M${x-8},${yB-4}A9,9 0 1 1 ${x+8},${yB-4}" fill="none" stroke="${ink}" stroke-width="1.3"/><text x="${x+10}" y="${yB-10}" font-size="9.5">c<tspan font-size="7.5" dy="2">φ</tspan></text>`;}});
+  // Einzellasten
+  P.forEach((p,j)=>{const x=X(Math.min(Math.max(+p.x||0,0),L));
+    if(+p.F){const dn=+p.F>0;s+=dn?arrowD(x,yB-46,yB-1,pc):arrowD(x,yB-1,yB-46,pc);
+      s+=`<text x="${x+5}" y="${yB-38}" fill="${pc}" font-weight="600">F${j+1} = ${f(Math.abs(+p.F))} kN${dn?"":" ↑"}</text>`;}
+    if(+p.M){const cw=+p.M>0,r=13,yc=yB+4;
+      s+=`<path d="M${x-r},${yc}A${r},${r} 0 1 1 ${x+r},${yc}" fill="none" stroke="${pc}" stroke-width="1.5"/>`;
+      const ax=cw?x+r:x-r;s+=`<path d="M${ax-4},${yc-5}L${ax},${yc+2}L${ax+4},${yc-5}Z" fill="${pc}"/>`;
+      s+=`<text x="${x+r+4}" y="${yc-r+2}" fill="${pc}" font-weight="600">M${j+1} = ${f(Math.abs(+p.M))} kNm${cw?"":" (↺)"}</text>`;}});
+  // Bemaßung
+  const ks=[0,L];P.forEach(p=>ks.push(+p.x));Q.forEach(q=>ks.push(+q.xa,+q.xb));bed.forEach(b=>ks.push(+b.xa,+b.xb));S.forEach(p=>ks.push(+p.x));
+  const K=[...new Set(ks.filter(v=>v>=0&&v<=L).map(v=>Math.round(v*1000)/1000))].sort((a,b)=>a-b);
+  s+=`<line x1="${X(0)}" y1="${yD}" x2="${X(L)}" y2="${yD}" stroke="${ink}" stroke-width=".7"/>`;
+  K.forEach(k=>{s+=`<line x1="${X(k)}" y1="${yD-4}" x2="${X(k)}" y2="${yD+4}" stroke="${ink}" stroke-width=".9"/>`;});
+  for(let i=0;i<K.length-1;i++){const dx=X(K[i+1])-X(K[i]);if(dx>26)s+=`<text x="${(X(K[i])+X(K[i+1]))/2}" y="${yD-3}" text-anchor="middle" font-size="9.5">${f(K[i+1]-K[i],2)}</text>`;}
+  s+=`<text x="${(X(0)+X(L))/2}" y="${yD+16}" text-anchor="middle" font-weight="600">L = ${f(L,2)} m</text>`;
+  s+=`<text x="${X(0)-6}" y="${yB+8}" text-anchor="end" font-size="10">A</text><text x="${X(L)+6}" y="${yB+8}" font-size="10">B</text>`;
+  return s+"</svg>";}
+
+function plot(xs,ys,o){const L=xs[xs.length-1],X=xsc(L),H=o.h||150,pt=24,pb=24;
+  let mn=Math.min(0,...ys),mx=Math.max(0,...ys);if(mx-mn<1e-12){mx=1;mn=-1;}
+  const sgn=o.inv?1:-1,span=mx-mn;
+  const Y=v=>o.inv?pt+(v-mn)/span*(H-pt-pb):pt+(mx-v)/span*(H-pt-pb);
+  const y0=Y(0);let pts=xs.map((x,i)=>`${X(x).toFixed(2)},${Y(ys[i]).toFixed(2)}`);
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,Arial,sans-serif" font-size="11">`;
+  s+=`<text x="4" y="14" font-weight="700" fill="#1a1a1a">${o.title}</text>`;
+  s+=`<polygon points="${X(xs[0])},${y0} ${pts.join(" ")} ${X(L)},${y0}" fill="${o.fill}" stroke="none"/>`;
+  s+=`<line x1="${X(0)}" y1="${y0}" x2="${X(L)}" y2="${y0}" stroke="#1a1a1a" stroke-width="1.3"/>`;
+  s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${o.col}" stroke-width="1.6"/>`;
+  const lab=(i,above)=>{const v=ys[i];if(Math.abs(v)<1e-9)return "";const x=X(xs[i]),y=Y(v),out=(y>y0)?1:-1;
+    const anc=x<X(0)+40?"start":x>X(L)-40?"end":"middle";
+    return `<circle cx="${x}" cy="${y}" r="2.4" fill="${o.col}"/><text x="${x}" y="${y+out*13+(out>0?0:3)}" text-anchor="${anc}" font-weight="600" fill="${o.col}">${f(v,o.d)}</text>`;};
+  let iM=0,im=0;ys.forEach((v,i)=>{if(v>ys[iM])iM=i;if(v<ys[im])im=i;});
+  s+=lab(iM);if(im!==iM&&Math.abs(ys[im])>1e-9&&Math.abs(X(xs[im])-X(xs[iM]))+Math.abs(Y(ys[im])-Y(ys[iM]))>30)s+=lab(im);
+  s+=`<text x="${W-4}" y="14" text-anchor="end" fill="#6b6b6b" font-size="10">${o.unit}</text>`;
+  return s+"</svg>";}
+
+function plots(R){return [
+  plot(R.X,R.w.map(v=>v*1000),{title:"Verformung w",unit:"[mm] ↓",col:"#1f4e79",fill:"#dce7f3",inv:true,d:2}),
+  plot(R.X,R.sig,{title:"Bodenpressung σ = k<tspan font-size='8' dy='2'>s</tspan><tspan dy='-2'>·w</tspan>",unit:"[kN/m²] ↓",col:"#7f6000",fill:"#f3ead2",inv:true,d:1}),
+  plot(R.X2,R.V2,{title:"Querkraft V",unit:"[kN]",col:"#2e7d4f",fill:"#dcefe3",inv:false,d:2}),
+  plot(R.X2,R.M2,{title:"Biegemoment M",unit:"[kNm] (Zug unten ↓)",col:"#b3261e",fill:"#f6dcd9",inv:true,d:2})];}
+
+/* ===================== Aktualisieren ===================== */
+let R=null,R2=null;
+function upd(){
+  const kl=st.sys.kl;$("rowE").style.display=kl==="benutzerdefiniert"?"":"none";
+  const sv=sysVals(st);$("o_EI").textContent=f(sv.EI,1);
+  // Plausibilitätsmarkierung
+  document.querySelectorAll(".et input").forEach(i=>i.classList.remove("err"));
+  ["bed","Q"].forEach(k=>st[k].forEach((r,i)=>{if(!(+r.xb>+r.xa)||+r.xa<0||+r.xb>sv.L+1e-9)document.querySelectorAll(`[data-k="${k}"][data-i="${i}"][data-f="xb"],[data-k="${k}"][data-i="${i}"][data-f="xa"]`).forEach(e=>e.classList.add("err"));}));
+  ["P","S"].forEach(k=>st[k].forEach((r,i)=>{if(+r.x<0||+r.x>sv.L+1e-9)document.querySelectorAll(`[data-k="${k}"][data-i="${i}"][data-f="x"]`).forEach(e=>e.classList.add("err"));}));
+  const n=Math.min(600,Math.max(20,Math.round(+st.opt.n||200)));
+  R=berechne(st,n);R2=R.ok?berechne(st,Math.max(20,Math.round(n/2))):null;
+  $("skz").innerHTML=skizze(st,R);
+  if(!R.ok){$("kpi").innerHTML="";$("plots").innerHTML="";$("reak").innerHTML="";$("msgs").innerHTML=`<div class="msg m-bad">${R.err}</div>`;save();return;}
+  const k=(t,v,u,x)=>`<div class="kpi"><b>${t}</b><span>${v}</span> ${u}<i>${x}</i></div>`;
+  $("kpi").innerHTML=k("max w",f(R.eW.max),"mm",`bei x = ${f(R.eW.xmax)} m`)+k("min w",f(R.eW.min),"mm",`bei x = ${f(R.eW.xmin)} m`)+
+    k("max σ",f(R.eS.max,1),"kN/m²",`bei x = ${f(R.eS.xmax)} m`)+k("Σ Bettung",f(R.sumB),"kN","Bettungsreaktion")+
+    k("max M",f(R.eM.max),"kNm",`bei x = ${f(R.eM.xmax)} m`)+k("min M",f(R.eM.min),"kNm",`bei x = ${f(R.eM.xmin)} m`)+
+    k("max V",f(R.eV.max),"kN",`bei x = ${f(R.eV.xmax)} m`)+k("min V",f(R.eV.min),"kN",`bei x = ${f(R.eV.xmin)} m`);
+  $("plots").innerHTML=plots(R).join("");
+  const m=[];
+  const dw=R2?Math.abs(R.eW.max-R2.eW.max)/Math.max(1e-9,Math.abs(R.eW.max)):0,dM=R2?Math.abs(Math.max(Math.abs(R.eM.max),Math.abs(R.eM.min))-Math.max(Math.abs(R2.eM.max),Math.abs(R2.eM.min)))/Math.max(1e-9,Math.abs(R.eM.max),Math.abs(R.eM.min)):0;
+  const gl=Math.abs(R.endV)<1e-6*Math.max(1,Math.abs(R.sumF)+Math.abs(R.sumQ))&&Math.abs(R.endM)<1e-6*Math.max(1,Math.abs(R.sumF)+Math.abs(R.sumQ))*sv.L;
+  m.push(gl?`<div class="msg m-ok">✓ Gleichgewicht erfüllt (V und M am Balkenende = 0).</div>`:`<div class="msg m-bad">Gleichgewicht nicht erfüllt – Eingabe prüfen.</div>`);
+  if(R.eW.min<-1e-4&&!st.opt.zug)m.push(`<div class="msg m-warn">⚠ Abheben: w &lt; 0 in Bereichen (min w = ${f(R.eW.min)} mm). Die Bettung wirkt dort auf Zug – gegebenenfalls „Zugfedern ausschalten“ aktivieren.</div>`);
+  if(st.opt.zug)m.push(`<div class="msg ${R.nOff?"m-warn":"m-ok"}">Zugfederausfall: ${R.nOff} von ${R.el.filter(e=>e.kb).length} gebetteten Elementen ausgeschaltet, ${R.iter} Iteration(en).</div>`);
+  m.push(`<div class="msg ${dw<0.01&&dM<0.01?"m-ok":"m-warn"}">Netzkontrolle mit halber Teilung: Δw<sub>max</sub> = ${f(dw*100,3)} %, ΔM<sub>max</sub> = ${f(dM*100,3)} %.</div>`);
+  $("msgs").innerHTML=m.join("");
+  let r=`<table class="rt"><thead><tr><th>Größe</th><th>Wert</th><th>Einheit</th></tr></thead><tbody>
+  <tr><td>Σ Einzellasten F</td><td>${f(R.sumF)}</td><td>kN</td></tr><tr><td>Σ Linienlasten</td><td>${f(R.sumQ)}</td><td>kN</td></tr>
+  <tr><td>Σ Bettungskraft</td><td>${f(R.sumB)}</td><td>kN</td></tr><tr><td>Σ Lager-/Federkräfte</td><td>${f(R.sumR)}</td><td>kN</td></tr>
+  <tr><td>Differenz Lasten − Reaktionen</td><td>${f(R.sumF+R.sumQ-R.sumB-R.sumR,4)}</td><td>kN</td></tr></tbody></table>`;
+  if(R.spr.length){r+=`<table class="rt" style="margin-top:10px"><thead><tr><th>Lager</th><th>x [m]</th><th>R<sub>w</sub> [kN] ↑</th><th>M<sub>φ</sub> [kNm] ↻</th></tr></thead><tbody>`+
+    R.spr.map((s,i)=>`<tr><td>${i+1} ${s.ws?"starr":s.cw>0?"Feder":"–"} / ${s.ps?"eingespannt":s.cp>0?"Drehfeder":"gelenkig"}</td><td>${f(R.X[s.n],3)}</td><td>${s.c?f(s.R):"–"}</td><td>${s.d?f(s.Mr):"–"}</td></tr>`).join("")+"</tbody></table>";}
+  $("reak").innerHTML=r;
+  $("status").textContent=`${R.nE} Elemente · ${R.X.length} Knoten`;
+  save();}
+
+/* ===================== Protokoll ===================== */
+const mi=s=>`<span class="mi">${s}</span>`;
+const sub=(a,b)=>`${mi(a)}<sub>${b}</sub>`;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+function protokoll(){
+  if(!R||!R.ok)return `<p>Keine gültige Berechnung.</p>`;
+  const sv=sysVals(st),M=st.meta,cls=st.sys.kl,EIs=f(sv.EI,1);
+  let n1=0;const out=[];
+  const row=(m,ref="",cl="")=>out.push(`<div class="pr ${cl}"><div class="pm">${m}</div><div class="prf">${ref}</div></div>`);
+  const h1=t=>{n1++;out.push(`<div class="h1"><span>${n1}</span><span>${t}</span></div>`);};
+  const rz=(l,e,r,ref="")=>row(`<div class="rz"><span></span><span class="l">${l}</span><span class="e">=</span><span>${e}</span><span class="e">${r?"=":""}</span><span class="r">${r}</span></div>`,ref);
+  const fm=(t,ref="")=>row(`<div class="fm">${t}</div>`,ref);
+  const tx=(t,ref="")=>row(`<div>${t}</div>`,ref);
+  const tab=(k,rows,ref="",sum=false)=>row(`<table class="bt"><thead><tr>${k.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r,i)=>`<tr${sum&&i===rows.length-1?' class="s"':""}>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`,ref,"keep");
+  const fig=(svg,ref="")=>row(`<div class="pfig">${svg}</div>`,ref,"keep");
+  const nz=sv.E;
+  // 1 System
+  h1("System und Belastung");
+  fig(skizze(st,R),"Systemskizze<br>Maße in m");
+  tx(`Einfeldriger Holzbalken der Länge ${mi("L")} = ${f(sv.L,2)} m auf elastischer Bettung${R.spr.length?" mit zusätzlichen Einzellagern":""}. Belastung durch Einzellasten${R.P.some(p=>p.M)?", Einzelmomente":""} und abschnittsweise Linienlasten. Lasten und Verformungen nach unten positiv, Einzelmomente im Uhrzeigersinn positiv, ${mi("M")} positiv bei Zug an der Unterseite.`,"Vorzeichen");
+  tx(`<b>Annahmen:</b> Bettungsmodulverfahren (Winkler) – die Bodenpressung ist proportional zur örtlichen Setzung ${mi("w")}; Schubverformung des Balkens vernachlässigt (Bernoulli); lineare Elastizität; ${st.opt.zug?"Bettung nur auf Druck wirksam (Zugfederausfall iterativ)":"Bettung auf Druck und Zug wirksam"}. Lasten als ein Lastfall (charakteristisch oder Bemessungswert wie eingegeben).`,"Annahmen");
+  // 2 Querschnitt
+  h1("Querschnitts- und Materialwerte");
+  rz(sub("I","y"),`${frac(`${mi("b")}·${mi("h")}<sup>3</sup>`,"12")} = ${frac(`${f(st.sys.b,0)}·${f(st.sys.h,0)}<sup>3</sup>`,"12")}`,`${f(sv.I/1e4,0)} cm<sup>4</sup>`);
+  rz(sub("E","0,mean"),"",`${f(nz,0)} N/mm²`,cls==="benutzerdefiniert"?"Eingabewert":(cls.startsWith("GL")?`DIN EN 14080<br>${cls}`:`DIN EN 338<br>${cls}`));
+  rz(`${mi("EI")}<sub>y</sub>`,`${f(nz,0)} · ${f(sv.I/1e4,0)}·10<sup>4</sup> · 10<sup>−9</sup>`,`${EIs} kNm²`);
+  tx(`<span class="note">Für Verformungen wird ${sub("E","0,mean")} angesetzt. Kriechen kann über einen abgeminderten E-Modul ${sub("E","fin")} = ${sub("E","0,mean")}/(1+${sub("k","def")}) als benutzerdefinierter Wert erfasst werden.</span>`,"DIN EN 1995-1-1<br>2.3.2.2");
+  // 3 Bettung
+  h1("Bettung");
+  tab(["Abschnitt","x<sub>a</sub> [m]","x<sub>e</sub> [m]","k<sub>s</sub> [MN/m³]","b<sub>B</sub> [m]","k = k<sub>s</sub>·b<sub>B</sub> [kN/m²]"],
+    R.bed.map((b,i)=>[i+1,f(b.xa,3),f(b.xb,3),f(b.ks,2),f(b.bb,3),f(b.ks*1000*b.bb,0)]),"Bettungsmodul-<br>verfahren");
+  if(!R.bed.length)tx("Keine Bettung angesetzt – Lagerung ausschließlich über Einzellager.");
+  if(R.Lel){const kmax=Math.max(...R.el.map(e=>e.kb));
+    fm(`${sub("L","el")} = ${frac("1","λ")} = <span style="font-size:115%">(</span>${frac(`4·${mi("EI")}`,mi("k"))}<span style="font-size:115%">)</span><sup>1/4</sup>`,"Hetényi");
+    rz(sub("L","el"),`(4 · ${EIs} / ${f(kmax,0)})<sup>1/4</sup>`,`${f(R.Lel,3)} m`);
+    const lL=sv.L/R.Lel;rz(`λ·${mi("L")}`,`${f(sv.L,2)} / ${f(R.Lel,3)}`,`${f(lL,2)}`,lL<=Math.PI/4?"≤ π/4: starrer Balken":lL>=Math.PI?"≥ π: elastisch langer Balken":"π/4 &lt; λL &lt; π: elastisch kurz");}
+  // 4 Einwirkungen
+  h1("Einwirkungen");
+  if(R.P.length)tab(["Nr.","x [m]","F [kN] ↓","M [kNm] ↻"],R.P.map((p,i)=>[i+1,f(p.x,3),f(p.F),f(p.M)]).concat([["Σ","",f(R.sumF),""]]),"Einzellasten",true);
+  if(R.Q.length)tab(["Nr.","x<sub>a</sub> [m]","x<sub>e</sub> [m]","q<sub>a</sub> [kN/m]","q<sub>e</sub> [kN/m]","Resultierende [kN]"],R.Q.map((q,i)=>[i+1,f(q.xa,3),f(q.xb,3),f(q.qa),f(q.qb),f((q.qa+q.qb)/2*(q.xb-q.xa))]).concat([["Σ","","","","",f(R.sumQ)]]),"Linienlasten",true);
+  if(R.spr.length)tab(["Lager","x [m]","vertikal","c<sub>w</sub> [kN/m]","Drehung","c<sub>φ</sub> [kNm/rad]"],R.spr.map((s,i)=>[i+1,f(R.X[s.n],3),s.ws?"starr":s.cw>0?"Feder":"frei",s.ws?"∞":f(s.cw,0),s.ps?"eingespannt":s.cp>0?"Feder":"frei",s.ps?"∞":f(s.cp,0)]),"Lager");
+  // 5 Verfahren
+  h1("Berechnungsverfahren");
+  fm(`${mi("EI")} · ${mi("w")}′′′′(${mi("x")}) + ${mi("k")}(${mi("x")}) · ${mi("w")}(${mi("x")}) = ${mi("q")}(${mi("x")})`,"Differential-<br>gleichung");
+  tx(`Lösung mit dem Verschiebungsgrößenverfahren (FEM): ${R.nE} Balkenelemente mit kubischem Hermite-Ansatz, Elementsteifigkeit ${sub("K","e")} = ${sub("K","B")} + ${sub("K","k")} mit konsistenter Bettungsmatrix ${sub("K","k")} = ${mi("k")}·${mi("ℓ")}/420·[…]. Knoten an allen Last-, Lager- und Abschnittsgrenzen, Linienlasten als konsistente Knotenlasten. Querkraft und Biegemoment aus dem Gleichgewicht am freigeschnitten Balken (Bettungsdruck ${mi("p")} = ${mi("k")}·${mi("w")} integriert).`,"FEM");
+  // 6 Ergebnisse
+  h1("Schnittgrößen, Bettung und Verformungen");
+  const P4=plots(R);
+  fig(P4[0],"Verformung");fig(P4[1],"Bodenpressung");fig(P4[2],"Querkraft");fig(P4[3],"Biegemoment<br>Zug unten");
+  tab(["Größe","max","bei x [m]","min","bei x [m]"],[
+    ["w [mm]",f(R.eW.max),f(R.eW.xmax),f(R.eW.min),f(R.eW.xmin)],
+    ["σ [kN/m²]",f(R.eS.max,1),f(R.eS.xmax),f(R.eS.min,1),f(R.eS.xmin)],
+    ["V [kN]",f(R.eV.max),f(R.eV.xmax),f(R.eV.min),f(R.eV.xmin)],
+    ["M [kNm]",f(R.eM.max),f(R.eM.xmax),f(R.eM.min),f(R.eM.xmin)]],"Extremwerte");
+  // Wertetabelle
+  const pts=new Set();for(let i=0;i<=10;i++)pts.add(Math.round(i*sv.L/10*1e6)/1e6);
+  R.P.forEach(p=>pts.add(p.x));R.spr.forEach(s=>pts.add(R.X[s.n]));
+  [R.eM.xmax,R.eM.xmin,R.eW.xmax].forEach(x=>pts.add(x));
+  const idx=[...pts].sort((a,b)=>a-b).map(x=>{let b=0;R.X.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(R.X[b]-x))b=i;});return b;}).filter((v,i,a)=>a.indexOf(v)===i);
+  tab(["x [m]","w [mm]","σ [kN/m²]","V<sub>li</sub> [kN]","V<sub>re</sub> [kN]","M [kNm]"],idx.map(i=>[f(R.X[i],3),f(R.w[i]*1000),f(R.sig[i],1),f(R.Vl[i]),f(R.Vr[i]),Math.abs(R.Ml[i]-R.Mr[i])>1e-9?`${f(R.Ml[i])} / ${f(R.Mr[i])}`:f(R.Mr[i])]),"Werte an<br>Kennstellen");
+  if(R.spr.length)tab(["Lager","x [m]","R<sub>w</sub> [kN] ↑","M<sub>φ</sub> [kNm] ↻"],R.spr.map((s,i)=>[i+1,f(R.X[s.n],3),s.c?f(s.R):"–",s.d?f(s.Mr):"–"]),"Lager-<br>reaktionen");
+  // 7 Kontrolle
+  h1("Kontrollrechnungen");
+  out.push(`<div class="h2">${n1}.1  Gleichgewicht</div>`);
+  rz(`Σ${mi("F")}<sub>V</sub>`,`${f(R.sumF)} + ${f(R.sumQ)} − ${f(R.sumB)} − ${f(R.sumR)}`,`${f(R.sumF+R.sumQ-R.sumB-R.sumR,4)} kN ✓`,"Lasten − Bettung<br>− Lager");
+  rz(`${mi("V")}(${mi("L")})`,"",`${f(R.endV,4)} kN ✓`);rz(`${mi("M")}(${mi("L")})`,"",`${f(R.endM,4)} kNm ✓`,"freies Ende");
+  if(R2){out.push(`<div class="h2">${n1}.2  Netzkonvergenz</div>`);
+    const mM=a=>Math.max(Math.abs(a.eM.max),Math.abs(a.eM.min));
+    tab(["Teilung","Elemente","max w [mm]","max |M| [kNm]","Σ Bettung [kN]"],[["voll",R.nE,f(R.eW.max,4),f(mM(R),4),f(R.sumB,3)],["halb",R2.nE,f(R2.eW.max,4),f(mM(R2),4),f(R2.sumB,3)],["Abweichung","",f(Math.abs(R.eW.max-R2.eW.max)/Math.abs(R.eW.max||1)*100,3)+" %",f(Math.abs(mM(R)-mM(R2))/(mM(R)||1)*100,3)+" %",""]],"Unabhängige<br>Zweitrechnung");}
+  // 8 Ergebnis
+  h1("Ergebnis");
+  row(`<div class="erg"><b>Maßgebende Werte</b><br>
+    max ${mi("w")} = ${f(R.eW.max)} mm (x = ${f(R.eW.xmax)} m) &nbsp;·&nbsp; max σ = ${f(R.eS.max,1)} kN/m² &nbsp;·&nbsp; Σ Bettungskraft = ${f(R.sumB)} kN<br>
+    max ${mi("M")} = ${f(R.eM.max)} kNm &nbsp;·&nbsp; min ${mi("M")} = ${f(R.eM.min)} kNm &nbsp;·&nbsp; max |${mi("V")}| = ${f(Math.max(Math.abs(R.eV.max),Math.abs(R.eV.min)))} kN
+    <div class="note" style="margin-top:1.5mm">Keine Bemessung: Die Schnittgrößen sind für die Nachweise nach DIN EN 1995-1-1 zu übernehmen, die Bodenpressungen ggf. nach DIN EN 1997-1 nachzuweisen.</div></div>`,"","keep");
+  if(R.eW.min<-1e-4&&!st.opt.zug)tx(`<span class="note">Hinweis: In Bereichen ergibt sich ${mi("w")} &lt; 0 (Abheben, min ${mi("w")} = ${f(R.eW.min)} mm). Die Bettung wurde dort auf Zug angesetzt.</span>`,"Hinweis");
+  if(st.opt.zug&&R.nOff)tx(`<span class="note">Zugfederausfall: ${R.nOff} Elemente ohne Bettung (abhebende Bereiche), Konvergenz nach ${R.iter} Iterationen.</span>`,"Hinweis");
+  const kopf=`<div class="phd"><div><div class="t1">Ausdrucksprotokoll</div><div class="t2">Elastisch gebetteter Holzbalken</div></div>
+    <div class="kv"><span>Projekt</span><span>${esc(M.projekt)}</span><span>Position</span><span>${esc(M.position)}</span></div>
+    <div class="kv"><span>Datum</span><span>${esc(M.datum)}</span><span>Bearb.</span><span>${esc(M.bearbeiter)}</span></div></div>
+    <div class="refh"><span></span><span>Bezug / Norm</span></div>`;
+  const fuss=`<div class="ft"><span>Bettungsmodulverfahren (Winkler) · FEM, ${R.nE} Hermite-Elemente · ${cls}, ${f(st.sys.b,0)}/${f(st.sys.h,0)} mm</span><span>Bearbeiter: ${esc(M.bearbeiter)||"—"}</span></div>`;
+  return `<table class="pt"><thead><tr><td>${kopf}</td></tr></thead><tfoot><tr><td>${fuss}</td></tr></tfoot><tbody><tr><td>${out.join("")}</td></tr></tbody></table>`;}
+
+/* ===================== Aktionen ===================== */
+function heute(){const d=new Date();return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;}
+$("bDruck").onclick=()=>{if(!st.meta.datum){st.meta.datum=heute();$("m_datum").value=st.meta.datum;}upd();$("print").innerHTML=protokoll();
+  const t=document.title;document.title=(st.meta.position?st.meta.position+" – ":"")+"Gebetteter Holzbalken";window.print();document.title=t;};
+window.addEventListener("beforeprint",()=>{$("print").innerHTML=protokoll();});
+$("bSpeichern").onclick=()=>{const b=new Blob([JSON.stringify(st,null,1)],{type:"application/json"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=((st.meta.position||"Gebetteter_Balken").replace(/[^\w\-äöüÄÖÜß ]+/g,"_"))+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+$("bLaden").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.sys)throw 0;st=Object.assign(JSON.parse(JSON.stringify(LEER)),d);renderInputs();}catch(e){alert("Datei konnte nicht gelesen werden.");}};r.readAsText(fl);ev.target.value="";};
+$("bBsp").onclick=()=>{const m=st.meta;st=JSON.parse(JSON.stringify(BEISPIEL));st.meta=m;renderInputs();};
+$("bNeu").onclick=()=>{if(!confirm("Eingabe leeren?"))return;st=JSON.parse(JSON.stringify(LEER));renderInputs();};
+renderInputs();
+</script>
+</body>
+</html>

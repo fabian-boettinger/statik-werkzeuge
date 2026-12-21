@@ -1,0 +1,192 @@
+{
+  "basis_url": "https://fabian-boettinger.github.io/statik-werkzeuge/",
+  "repo_url": "https://github.com/fabian-boettinger/statik-werkzeuge",
+  "titel": "Statik-Werkzeuge",
+  "untertitel": "Browser-Werkzeuge für die Tragwerksplanung",
+  "intro": [
+    "Fabian Böttinger, M. Eng. – Tragwerksplaner mit Schwerpunkt Stahl- und Holzbau. Für wiederkehrende Aufgaben im Alltag, etwa Vorbemessung, Kontrollrechnungen und Skizzen für die Statik, habe ich mir eigene kleine Werkzeuge gebaut, die direkt im Browser laufen.",
+    "Diese Seite zeigt eine Auswahl davon. Jedes Werkzeug zeigt seinen Rechenweg und nennt die Norm, auf der es beruht. Ausprobieren geht ohne Installation: Werkzeug anklicken, Werte ändern, Ergebnis ansehen.",
+    "Die Werkzeuge rechnen nach den in Deutschland eingeführten Eurocodes mit deutschem Nationalem Anhang."
+  ],
+  "benutzen": [
+    "Auf „Im Browser öffnen“ klicken. Das Werkzeug startet mit einem fertigen Beispiel.",
+    "Es läuft vollständig im Browser, auf dem Computer genauso wie auf dem Tablet. Es muss nichts installiert werden, und es ist keine Anmeldung nötig.",
+    "Eingaben werden nicht übertragen. Die meisten Werkzeuge merken sich die letzten Eingaben im Browser. Nur das Lastzonen-Werkzeug fragt auf Wunsch Karte, Ortssuche und Geländehöhe bei öffentlichen Diensten ab.",
+    "Über „Drucken / PDF“ entsteht ein Protokoll mit Rechenweg."
+  ],
+  "haftung": "Hilfswerkzeuge ohne Gewähr. Sie ersetzen keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.",
+  "gruppen": [
+    {
+      "name": "Tragwerk und Statik",
+      "werkzeuge": [
+        {
+          "id": "statikskizze",
+          "datei": "tools/statikskizze.html",
+          "name": "Statikskizze",
+          "satz": "Statische Systeme zeichnen und sofort Schnittgrößen und Knicklängen sehen.",
+          "wofuer": "Für die Positionsstatik braucht man saubere Systemskizzen mit Lagern, Lasten und Maßen. Das Werkzeug zeichnet sie mit wenigen Klicks und rechnet gleich mit: Momenten- und Querkraftlinie sowie Knicklängen aus einer Stabilitätsanalyse. Praktisch, um Rahmen und Stützen schnell zu prüfen.",
+          "kann": [
+            "Stäbe, Lager, Gelenke, Einzel- und Streckenlasten mit der Maus zeichnen",
+            "Momenten-, Querkraft- und Normalkraftlinie (Theorie I. Ordnung)",
+            "Knicklängen und Verzweigungslastfaktor α<sub>cr</sub> mit Knickfigur",
+            "Protokoll mit Rechenweg, Export als Bild, Teilen per Link"
+          ],
+          "grundlage": "Weggrößenverfahren für ebene Stabwerke, lineare Verzweigungslastanalyse; Begriffe nach DIN EN 1993-1-1:2010-12 und DIN EN 1995-1-1:2010-12"
+        },
+        {
+          "id": "stuetze",
+          "datei": "tools/stuetze.html",
+          "name": "Stütze",
+          "satz": "Knicknachweis für Stahl- und Holzstützen unter zentrischem Druck.",
+          "wofuer": "Stützen kommen in fast jeder Statik vor. Das Werkzeug bildet aus den charakteristischen Normalkräften die Lastkombinationen, sucht die maßgebende heraus und führt den Biegeknicknachweis, für Walz- und Hohlprofile aus Stahl ebenso wie für Vollholz und Brettschichtholz.",
+          "kann": [
+            "Lastkombinationen aus ständigen und veränderlichen Einwirkungen",
+            "Stahl: Querschnittsklasse, Knicklinie, Abminderungsbeiwert χ",
+            "Holz: Knickbeiwert k<sub>c</sub> und k<sub>mod</sub> je Lasteinwirkungsdauer",
+            "Protokoll mit allen Zwischenwerten zum Ausdrucken"
+          ],
+          "grundlage": "DIN EN 1993-1-1:2010-12, 6.3.1 und DIN EN 1995-1-1:2010-12, 6.3.2, jeweils mit Nationalem Anhang; DIN EN 1990:2010-12 mit NA"
+        },
+        {
+          "id": "gebetteter-holzbalken",
+          "datei": "tools/gebetteter-holzbalken.html",
+          "name": "Gebetteter Holzbalken",
+          "satz": "Schnittgrößen, Verformung und Bodenpressung eines elastisch gebetteten Balkens.",
+          "wofuer": "Schwellen und Balken auf nachgiebiger Unterlage liegen nicht auf einzelnen Lagern, sondern auf ganzer Länge auf. Das Werkzeug rechnet solche Balken mit dem Bettungsmodulverfahren und zeigt, wo der Balken einsinkt und welche Pressung dabei entsteht.",
+          "kann": [
+            "Mehrere Bettungsabschnitte, Einzellasten, Momente und Trapezlasten",
+            "Zusätzliche Lager und Federn",
+            "Bettung wahlweise nur auf Druck, Abheben wird erkannt",
+            "Kontrolle von Gleichgewicht und Netzfeinheit, Protokoll"
+          ],
+          "grundlage": "Bettungsmodulverfahren (Winkler) mit Finiten Elementen; Holzkennwerte nach DIN EN 338:2016-07 und DIN EN 14080:2013-09"
+        },
+        {
+          "id": "traglast-simulator",
+          "datei": "tools/traglast-simulator.html",
+          "name": "Traglast-Simulator",
+          "satz": "Zeigt Schritt für Schritt, wie sich Fließgelenke bilden, bis ein Stahlträger versagt.",
+          "wofuer": "Die Fließgelenktheorie erklärt, warum statisch unbestimmte Stahltragwerke mehr tragen, als eine elastische Rechnung zeigt. Das Werkzeug macht das sichtbar: Last steigern und zusehen, wie Gelenke entstehen und sich die Momente umlagern. Gedacht zum Lernen und Erklären.",
+          "kann": [
+            "Fünf typische Systeme, vom eingespannten Träger bis zum Rahmen",
+            "Laststeigerung als Animation mit Momentenlinie und Verformung",
+            "Last-Verformungs-Kurve und Systemreserve",
+            "Vergleich mit der Handrechnung nach dem kinematischen Satz"
+          ],
+          "grundlage": "Fließgelenktheorie (Traglastverfahren); vgl. DIN EN 1993-1-1:2010-12, 5.4.3"
+        },
+        {
+          "id": "topologieoptimierung",
+          "datei": "tools/topologieoptimierung.html",
+          "name": "Topologieoptimierung",
+          "satz": "Findet für gegebene Lager und Lasten die steifste Form eines Bauteils.",
+          "wofuer": "In welcher Form trägt ein Bauteil seine Last am besten ab? Das Werkzeug verteilt eine vorgegebene Materialmenge so in einer Scheibe, dass sie möglichst steif wird. Heraus kommen Bögen und Fachwerke: eine Anregung für den Entwurf und ein Blick auf den Kraftfluss.",
+          "kann": [
+            "Bauraum, Lager, Lasten und Aussparungen frei festlegen",
+            "Mehrere Lastfälle, Werkstoff Stahl oder Beton",
+            "Nachrechnung des Ergebnisses: Spannungen und Knicken",
+            "Export als Bild, Ausdruck"
+          ],
+          "grundlage": "SIMP-Verfahren (Bendsøe/Sigmund); Nachrechnung nach DIN EN 1993-1-1:2010-12 bzw. DIN EN 1992-1-1:2011-01"
+        }
+      ]
+    },
+    {
+      "name": "Lasten",
+      "werkzeuge": [
+        {
+          "id": "lastzonen",
+          "datei": "tools/lastzonen/index.html",
+          "name": "Lastzonen Deutschland",
+          "satz": "Schnee-, Wind- und Erdbebenzone für einen Standort in Deutschland, per Karte oder Ortssuche.",
+          "wofuer": "Am Anfang jeder Lastaufstellung steht die Frage, welche Schnee- und Windzone am Bauort gilt. Das Werkzeug ermittelt Gemeinde und Geländehöhe, ordnet die Zonen nach den amtlichen Tabellen des DIBt zu und rechnet die Lastwerte aus.",
+          "kann": [
+            "Standort per Karte oder Ortssuche wählen",
+            "Schneelast s<sub>k</sub>, Geschwindigkeitsdruck q<sub>b</sub> und q<sub>p</sub>, Bodenbeschleunigung a<sub>gR</sub>",
+            "Hinweise auf Sonderregeln einzelner Länder",
+            "Alle Zonen lassen sich von Hand überschreiben"
+          ],
+          "grundlage": "DIN EN 1991-1-3:2010-12 mit NA:2019-04, DIN EN 1991-1-4:2010-12 mit NA:2010-12, DIN 4149:2005-04; Zonenzuordnung nach den Tabellen des DIBt",
+          "hinweis": "Karte, Ortssuche und Geländehöhe werden erst nach einem Klick bei öffentlichen Diensten abgefragt (siehe Datenschutz)."
+        },
+        {
+          "id": "gruendungslasten-tank",
+          "datei": "tools/gruendungslasten-tank.html",
+          "name": "Gründungslasten Tank",
+          "satz": "Lasten aus Sprinkler- und Wassertanks für die Bemessung der Bodenplatte.",
+          "wofuer": "Für Sprinkler- und Löschwassertanks braucht man die Lasten, die der Tank an die Bodenplatte abgibt. Das Werkzeug ermittelt sie aus Eigengewicht, Wasser, Schnee, Wind und auf Wunsch Erdbeben: als Flächenlast unter dem Tank, als Ringlast unter dem Mantel und als Ankerkräfte.",
+          "kann": [
+            "Wind auf den zylindrischen Tank mit Kraftbeiwert nach Reynoldszahl",
+            "Lastkombinationen für den leeren und den vollen Tank",
+            "Ringlinienlast n(θ) und Ankerkräfte",
+            "Kontrolle von Kippen und Gleiten"
+          ],
+          "grundlage": "DIN EN 1990:2010-12, DIN EN 1991-1-3:2010-12 und DIN EN 1991-1-4:2010-12, jeweils mit NA; Erdbeben als Vorbemessung in Anlehnung an DIN EN 1998-1/-4 (DIN EN 1998-4:2007-01, Anhang A); in Deutschland ist DIN 4149:2005-04 bauaufsichtlich maßgebend"
+        }
+      ]
+    },
+    {
+      "name": "Querschnitte und Dauerhaftigkeit",
+      "werkzeuge": [
+        {
+          "id": "profiltabelle",
+          "datei": "tools/profiltabelle.html",
+          "name": "Profiltabelle",
+          "satz": "Querschnittswerte von Stahlprofilen und Holzquerschnitten suchen, vergleichen und kopieren.",
+          "wofuer": "Statt im Tabellenbuch zu blättern: Profilreihe wählen, nach Mindestwerten filtern und bis zu vier Profile nebeneinander vergleichen. Eine Skizze zeigt die Maße des gewählten Profils.",
+          "kann": [
+            "IPE, HEA, HEB, HEM, Quadrat-, Rechteck- und Rundrohre, Vollholz und Brettschichtholz",
+            "Filter nach Mindestwert, z. B. I<sub>y</sub> ≥ …",
+            "Vergleich von bis zu vier Profilen",
+            "Werte per Klick kopieren, Querschnittsskizze mit Maßen"
+          ],
+          "grundlage": "Werte aus den Nennmaßen gerechnet; Hohlprofile nach DIN EN 10210-2:2019-07 und DIN EN 10219-2:2019-07"
+        },
+        {
+          "id": "abrostung",
+          "datei": "tools/abrostung.html",
+          "name": "Abrostung im Erdreich",
+          "satz": "Restquerschnitt von Stahlprofilen nach Jahren im Boden oder im Wasser.",
+          "wofuer": "Stahlstützen, Pfähle und Spundwände im Erdreich verlieren über die Jahre Material. Das Werkzeug ermittelt den Dickenverlust für die gewählte Umgebung und Nutzungsdauer und zeigt, welche Querschnittswerte am Ende noch vorhanden sind.",
+          "kann": [
+            "Abrostung in Boden, Süßwasser und Meerwasser",
+            "Restquerschnitt mit Fläche, Trägheits- und Widerstandsmoment, Querschnittsklasse",
+            "Skizze des Querschnitts vorher und nachher",
+            "Verlauf über die Zeit"
+          ],
+          "grundlage": "DIN EN 1993-5:2010-12, Abschnitt 4.4, mit NA"
+        },
+        {
+          "id": "kontaktkorrosion",
+          "datei": "tools/kontaktkorrosion.html",
+          "name": "Kontaktkorrosion",
+          "satz": "Bewertet, ob zwei Metalle in Kontakt korrodieren, und schlägt Maßnahmen vor.",
+          "wofuer": "Edelstahlschraube im Aluminiumblech, verzinkter Stahl an Kupfer: Berühren sich unterschiedliche Metalle, kann das unedlere korrodieren. Das Werkzeug zeigt die Potenzialdifferenz, die Gefährdung je nach Umgebung und Flächenverhältnis und passende Gegenmaßnahmen.",
+          "kann": [
+            "Praktische Spannungsreihe der Baumetalle",
+            "Bewertung nach Umgebung und Flächenverhältnis",
+            "Übersicht aller Paarungen",
+            "Konkrete Maßnahmen"
+          ],
+          "grundlage": "Informationsstelle Edelstahl Rostfrei, Merkblatt 829 ‚Edelstahl Rostfrei in Kontakt mit anderen Werkstoffen‘ (Flächenregel, Bewertung); Spannungsreihe in Meerwasser nach ASTM G82 als Richtwerte; zulässige Potenzialdifferenzen nach MIL-STD-889 als Anhalt"
+        },
+        {
+          "id": "expositionsklassen",
+          "veroeffentlicht": false,
+          "hinweis_intern": "Zurückgestellt, bis die Grenzwerte gegen DIN 1045-2:2023-08, Tab. F.2.1 abgeglichen sind.",
+          "datei": "tools/expositionsklassen.html",
+          "name": "Expositionsklassen",
+          "satz": "Expositionsklassen und Betondeckung für Stahlbetonbauteile bestimmen.",
+          "wofuer": "Welche Umweltbedingungen wirken auf ein Betonbauteil, und wie viel Betondeckung braucht die Bewehrung? Ein Assistent führt durch die Auswahl, das Werkzeug rechnet Mindestdeckung, Vorhaltemaß und Verlegemaß.",
+          "kann": [
+            "Assistent oder direkte Auswahl der Expositionsklassen",
+            "Mindestbetonfestigkeit, w/z-Wert und Zementgehalt",
+            "c<sub>min</sub>, c<sub>nom</sub> und Verlegemaß c<sub>v</sub> für Längsstäbe und Bügel",
+            "Vorlagen für typische Bauteile"
+          ],
+          "grundlage": "DIN EN 1992-1-1:2011-01 mit NA:2013-04, Abschnitt 4.4; DIN EN 206:2021-06 mit DIN 1045-2:2023-08, Tab. F.2.1"
+        }
+      ]
+    }
+  ]
+}

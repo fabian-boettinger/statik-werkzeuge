@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abrostung im Erdreich</title>
+<meta name="tool-title" content="Abrostung im Erdreich">
+<meta name="tool-description" content="Dickenverlust von Stahlprofilen im Boden und Wasser nach DIN EN 1993-5 Tab. 4.1/4.2 (Nutzungsdauer interpoliert, verdichtete Auffüllung, Schutzdauer einer Beschichtung) und Atmosphäre; Restquerschnitt von IPE/HE/Hohlprofilen, Flach- und Rundstahl mit A, I, W_el, W_pl, I_T und Querschnittsklasse; Querschnittsskizze vorher/nachher; Verlauf über die Zeit.">
+<meta name="tool-group" content="Dauerhaftigkeit">
+<meta name="tool-tags" content="Korrosion, Dauerhaftigkeit, Stahlbau, Gründung">
+<meta name="tool-icon" content="rost">
+<meta name="tool-status" content="beta">
+<meta name="tool-version" content="0.1">
+<script src="../assets/plankopf.js"></script>
+<style>
+:root{--line:#1f2937;--blue:#1f4e79;--mute:#5b6875;--bg:#f4f6f9;--panel:#fff;--bd:#dde3ea;--red:#c0392b;--ok:#1e7d4f;--warn:#b26a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;color:var(--line);background:var(--bg)}
+body{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 12px 0 0;color:var(--blue);font-weight:700;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--mute);margin-left:4px}
+.home{text-decoration:none;color:var(--blue);font-size:17px;margin-right:6px;padding:0 4px;border-radius:5px}.home:hover{background:#e8f0fb}
+.tab{border:1px solid transparent;background:none;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.tab:hover{background:#f1f4f8}.tab.on{background:#e8f0fb;border-color:#bcd0ec;color:var(--blue);font-weight:600}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b7c3d0;background:#f7f9fb}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.mini{padding:1px 7px;font-size:12.5px}
+main{display:grid;grid-template-columns:380px 1fr;min-height:0}
+#inp{background:var(--panel);border-right:1px solid var(--bd);overflow:auto;padding:4px 12px 30px}
+#inp h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px;font-weight:600;display:flex;align-items:center;gap:6px}
+#inp h3 .grow{flex:1}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;margin:4px 0}
+.row>span{color:var(--mute);font-size:13px}
+.row input,.row select{width:100%;border:1px solid var(--bd);border-radius:6px;padding:4px 7px;background:#fff;min-width:0}
+.row input[type=checkbox]{width:auto;justify-self:start}
+.pair{display:flex;gap:4px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:6px 0}
+table.ed{border-collapse:collapse;width:100%;font-size:12.5px;margin:2px 0 4px}
+table.ed th{font-weight:600;color:var(--mute);text-align:left;padding:2px 3px;font-size:11.5px;white-space:nowrap}
+table.ed td{padding:1px 2px}
+table.ed input,table.ed select{width:100%;border:1px solid var(--bd);border-radius:5px;padding:2px 4px;background:#fff;min-width:0;font-size:12.5px}
+table.ed input[type=checkbox]{width:auto}
+table.ed select{min-width:64px}
+table.ed td.x{width:22px;text-align:center}
+table.ed td.x button{border:0;background:none;color:#9aa6b2;padding:0 4px;font-size:15px}
+table.ed td.x button:hover{color:var(--red)}
+table.ed td.nr{color:var(--mute);width:22px;text-align:right;padding-right:5px}
+.lastrow td{border-top:1px dashed #e6ebf0;padding-top:3px}
+#out{overflow:auto;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 6px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.amp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:8px 14px;min-width:200px}
+.amp i{width:18px;height:18px;border-radius:50%;display:inline-block;flex:none}
+.amp b{font-size:15px}.amp small{display:block;color:var(--mute);font-size:12px}
+.bars{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:6px 12px;flex:1;min-width:300px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:12.5px}
+.bar{height:9px;background:#eef2f7;border-radius:5px;overflow:hidden}.bar>div{height:100%}
+.err{background:#fdf1ef;border:1px solid #f0c4bd;color:#8c2a1e;border-radius:10px;padding:10px 14px;flex:1}
+.page{background:#fff;max-width:205mm;margin:8px auto 40px;padding:12mm 13mm 14mm;box-shadow:0 2px 12px rgba(0,0,0,.10);font-size:9.8pt;line-height:1.5;color:#111}
+.page h1{font-size:14.5pt;color:var(--blue);margin:6px 0 2px}
+.page .sub{margin:0 0 6px;color:var(--mute)}
+.page h2{font-size:11.5pt;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:2px;margin:16px 0 8px;break-after:avoid}
+.page h3{font-size:10.3pt;margin:10px 0 4px;break-after:avoid}
+.page table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:8.8pt;break-inside:avoid}
+.page th,.page td{border:1px solid #c9d2dc;padding:2px 5px;text-align:right;vertical-align:top}
+.page th{background:#eef2f7;font-weight:600;text-align:center}
+.page td.l,.page th.l{text-align:left}
+.page tr.hl td{background:#fdf3e1}
+.page .rhead{display:flex;justify-content:space-between;border-bottom:1px solid #c9d2dc;padding-bottom:6px;font-size:9pt;color:#333}
+.ln{display:grid;grid-template-columns:1fr 40mm;gap:10px;margin:2px 0;align-items:baseline}
+.ref{font-size:8pt;color:var(--mute);border-left:1px solid #c9d2dc;padding-left:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;break-inside:avoid}
+.res div{border:1px solid #dbe4ee;border-radius:6px;padding:4px 8px;background:#f8fafc}
+.res span{display:block;font-size:8.5pt;color:var(--mute)}
+.res b{font-size:11.5pt;color:var(--blue)}
+.fig{margin:4px 0 8px;break-inside:avoid;position:relative}
+.fig svg{width:100%;height:auto;display:block}
+.fig .cap{font-size:8.5pt;color:var(--mute);margin:0 0 2px;display:flex;justify-content:space-between;align-items:center}
+.fig .cap button{font-size:11px;padding:0 6px;border-color:#e3e8ee;color:var(--mute)}
+.msg{border-left:3px solid var(--warn);background:#fff8ec;padding:3px 8px;margin:3px 0;font-size:9pt}
+.msg.i{border-color:#7aa3d6;background:#f2f7fd}.msg.e{border-color:var(--red);background:#fdf1ef}
+.ok{color:var(--ok);font-weight:600}.nok{color:var(--red);font-weight:600}.gelb{color:var(--warn);font-weight:600}
+.box{border:1.5px solid var(--blue);border-radius:4px;padding:3px 8px;margin:6px 0;display:flex;justify-content:space-between;break-inside:avoid;background:#f8fbff}
+.note2{font-size:8.5pt;color:#444}
+.foot{margin-top:16px;font-size:8pt;color:var(--mute);border-top:1px solid #c9d2dc;padding-top:4px}
+math{font-size:1.02em}
+@media print{@page{size:A4;margin:12mm 12mm 14mm}
+ html,body{height:auto;overflow:visible;background:#fff;display:block}
+ header,#inp,.top,.fig .cap button,[data-copy]{display:none!important}
+ main{display:block}#out{overflow:visible}
+ .page{max-width:none;margin:0;padding:0;box-shadow:none}}
+@media (max-width:1000px){main{grid-template-columns:1fr}#inp{max-height:50vh}}
+</style>
+<link rel="stylesheet" href="../assets/sammlung.css">
+<script src="../assets/formel.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html" title="Alle Werkzeuge">⌂</a>
+  <h1>Abrostung im Erdreich<small>Restquerschnitt nach EN 1993-5</small></h1>
+  <span class="grow"></span>
+  <button id="bSave">Speichern</button><button id="bOpen">Öffnen</button><button id="bPrint" class="pri">Drucken / PDF</button>
+</header>
+<main><aside id="inp"></aside><section id="out"></section></main>
+<input type="file" id="file" accept=".json" hidden>
+<footer class="sw-fuss"><span>Hilfswerkzeug ohne Gewähr. Ersetzt keine prüffähige statische Berechnung. Ergebnisse sind eigenverantwortlich zu prüfen.</span><span class="sw-norm">Grundlagen: DIN EN 1993-5:2010-12 mit NA:2010-12, Abschnitt 4.4 · Querschnittswerte nach DIN EN 1993-1-1:2010-12</span><span class="sw-links"><a href="../index.html">Alle Werkzeuge</a> · <a href="../datenschutz.html">Datenschutz</a> · © Fabian Böttinger</span></footer>
+<script id="core">
+const CORE = (() => {
+'use strict';
+// Gemeinsamer Rechenkern der Sammlung (Stabwerk und Querschnitte); dieses Werkzeug nutzt nur die Querschnittsfunktionen.
+// Einheiten: m, kN, kNm (System); N, mm (Querschnitte/Spannungen). w > 0 nach unten, M > 0 Zug unten.
+const STARR = 1e12;
+class Fehler extends Error {}
+
+// ============================================================ Normen
+const NAS = {
+  DIN: { kuerzel: 'DIN', name: 'DIN EN mit NA Deutschland', gM0: 1.0, gM1: 1.1, gM2: 1.25, lamLT0: 0.4, betaLT: 0.75, eta_schub: 1.2, gG_sup: 1.35, gG_inf: 1.0, gQ: 1.5 },
+  EN: { kuerzel: 'EN', name: 'EN-Empfehlungswerte', gM0: 1.0, gM1: 1.0, gM2: 1.25, lamLT0: 0.4, betaLT: 0.75, eta_schub: 1.2, gG_sup: 1.35, gG_inf: 1.0, gQ: 1.5 },
+};
+const ALPHA = { a0: 0.13, a: 0.21, b: 0.34, c: 0.49, d: 0.76 };
+
+// ============================================================ Einwirkungen (DIN EN 1990/NA, Tab. NA.A.1.1)
+const TYPEN = {
+  G: ['Ständige Einwirkung', true, 1.0, 1.0, 1.0],
+  QA: ['Nutzlast Kat. A – Wohn- und Aufenthaltsräume', false, 0.7, 0.5, 0.3],
+  QB: ['Nutzlast Kat. B – Büros', false, 0.7, 0.5, 0.3],
+  QC: ['Nutzlast Kat. C – Versammlungsräume', false, 0.7, 0.7, 0.6],
+  QD: ['Nutzlast Kat. D – Verkaufsräume', false, 0.7, 0.7, 0.6],
+  QE: ['Nutzlast Kat. E – Lagerräume', false, 1.0, 0.9, 0.8],
+  QF: ['Verkehrslast Kat. F – Fahrzeuge ≤ 30 kN', false, 0.7, 0.7, 0.6],
+  QG: ['Verkehrslast Kat. G – Fahrzeuge 30–160 kN', false, 0.7, 0.5, 0.3],
+  QH: ['Nutzlast Kat. H – Dächer', false, 0.0, 0.0, 0.0],
+  S: ['Schnee, Orte bis NN +1000 m', false, 0.5, 0.2, 0.0],
+  S2: ['Schnee, Orte über NN +1000 m', false, 0.7, 0.5, 0.2],
+  W: ['Windlast', false, 0.6, 0.2, 0.0],
+  T: ['Temperatur (nicht Brand)', false, 0.6, 0.5, 0.0],
+  SET: ['Baugrundsetzungen', false, 1.0, 1.0, 1.0],
+  KRAN: ['Kranlasten', false, 1.0, 0.9, null],
+  SONST: ['Sonstige veränderliche Einwirkung', false, 0.8, 0.7, 0.5],
+};
+const SCHNEE = new Set(['S', 'S2']);
+function einwirkung(id, typ, name, psi) {
+  if (!TYPEN[typ]) throw new Fehler(`Einwirkungstyp „${typ}“ unbekannt.`);
+  return { id, typ, name: name || '', psi: psi || null, staendig: TYPEN[typ][1], bez: name || TYPEN[typ][0] };
+}
+function psis(e, p2k = 0.5) {
+  if (e.psi) return e.psi;
+  const t = TYPEN[e.typ];
+  return [t[2], t[3], e.typ === 'KRAN' ? p2k : t[4]];
+}
+
+// ============================================================ Werkstoffe
+const E_ST = 210000, G_ST = 81000;
+const STAHLARTEN = {
+  'EN10025-2': ['Baustahl EN 10025-2', { S235: [235, 360, 215, 360], S275: [275, 430, 255, 410], S355: [355, 490, 335, 470], S450: [440, 550, 410, 550] }],
+  'EN10025-3': ['Feinkornbaustahl normalgeglüht EN 10025-3', { 'S275 N/NL': [275, 390, 255, 370], 'S355 N/NL': [355, 490, 335, 470], 'S420 N/NL': [420, 520, 390, 520], 'S460 N/NL': [460, 540, 430, 540] }],
+  'EN10025-4': ['Feinkornbaustahl thermomechanisch EN 10025-4', { 'S275 M/ML': [275, 370, 255, 360], 'S355 M/ML': [355, 470, 320, 450], 'S420 M/ML': [420, 520, 390, 500], 'S460 M/ML': [460, 540, 430, 530] }],
+  'EN10210-1': ['Hohlprofil warmgefertigt EN 10210-1', { 'S235 H': [235, 360, 215, 340], 'S275 H': [275, 430, 255, 410], 'S355 H': [355, 510, 335, 490], 'S355 NH/NLH': [355, 490, 335, 470], 'S460 NH/NLH': [460, 560, 430, 550] }],
+  'EN10219-1': ['Hohlprofil kaltgefertigt EN 10219-1', { 'S235 H': [235, 360, null, null], 'S275 H': [275, 430, null, null], 'S355 H': [355, 510, null, null], 'S460 NH/NLH': [460, 550, null, null] }],
+};
+function stahl(art, guete, tmax) {
+  const tab = (STAHLARTEN[art] || [])[1];
+  if (!tab || !tab[guete]) throw new Fehler(`Stahlgüte ${guete} gibt es in ${art} nicht.`);
+  const [fy1, fu1, fy2, fu2] = tab[guete];
+  if (tmax > 80) throw new Fehler('Erzeugnisdicke > 80 mm ist durch EN 1993-1-1 Tab. 3.1 nicht abgedeckt.');
+  if (tmax > 40) {
+    if (fy2 == null) throw new Fehler('Kaltgefertigte Hohlprofile nach EN 10219 sind nur bis t = 40 mm geregelt.');
+    return { art, guete, fy: fy2, fu: fu2, t40: false };
+  }
+  return { art, guete, fy: fy1, fu: fu1, t40: true };
+}
+// fm, ft0, fc0, fc90, fv, E0mean, E005, Gmean, rhok, rhomean
+const VOLLHOLZ = {
+  C14: [14, 7.2, 16, 2.0, 3.0, 7000, 4700, 440, 290, 350], C16: [16, 8.5, 17, 2.2, 3.2, 8000, 5400, 500, 310, 370],
+  C18: [18, 10.0, 18, 2.2, 3.4, 9000, 6000, 560, 320, 380], C20: [20, 11.5, 19, 2.3, 3.6, 9500, 6400, 590, 330, 400],
+  C22: [22, 13.0, 20, 2.4, 3.8, 10000, 6700, 630, 340, 410], C24: [24, 14.5, 21, 2.5, 4.0, 11000, 7400, 690, 350, 420],
+  C27: [27, 16.5, 22, 2.5, 4.0, 11500, 7700, 720, 360, 430], C30: [30, 19.0, 24, 2.7, 4.0, 12000, 8000, 750, 380, 460],
+  C35: [35, 22.5, 25, 2.7, 4.0, 13000, 8700, 810, 390, 470], C40: [40, 26.0, 27, 2.8, 4.0, 14000, 9400, 880, 400, 480],
+};
+const BSH = {
+  GL24h: [24, 19.2, 24.0, 2.5, 3.5, 11500, 9600, 650, 385, 420], GL28h: [28, 22.3, 28.0, 2.5, 3.5, 12600, 10500, 650, 425, 460],
+  GL30h: [30, 24.0, 30.0, 2.5, 3.5, 13600, 11300, 650, 430, 480], GL32h: [32, 25.6, 32.0, 2.5, 3.5, 14200, 11800, 650, 440, 490],
+  GL24c: [24, 17.0, 21.5, 2.5, 3.5, 11000, 9100, 650, 365, 400], GL28c: [28, 19.5, 24.0, 2.5, 3.5, 12500, 10400, 650, 390, 420],
+  GL30c: [30, 19.5, 24.5, 2.5, 3.5, 13000, 10800, 650, 390, 430], GL32c: [32, 19.5, 24.5, 2.5, 3.5, 13500, 11200, 650, 400, 440],
+};
+const HOLZARTEN = { VH: ['Nadelholz (Vollholz) EN 338', VOLLHOLZ], BSH: ['Brettschichtholz EN 14080', BSH] };
+const KLED = ['ständig', 'lang', 'mittel', 'kurz', 'sehr kurz'];
+const KMOD = { 1: [0.6, 0.7, 0.8, 0.9, 1.1], 2: [0.6, 0.7, 0.8, 0.9, 1.1], 3: [0.5, 0.55, 0.65, 0.7, 0.9] };
+const KDEF = { 1: 0.6, 2: 0.8, 3: 2.0 };
+const KLED_TYP = { G: 0, QA: 2, QB: 2, QC: 3, QD: 3, QE: 1, QF: 3, QG: 3, QH: 3, S: 3, S2: 2, W: 3, T: 3, SET: 0, KRAN: 3, SONST: 3 };
+const kledTyp = t => (t in KLED_TYP ? KLED_TYP[t] : 3);
+function holz(art, klasse, nkl = 1, wichte = null) {
+  const tab = (HOLZARTEN[art] || [])[1];
+  if (!tab || !tab[klasse]) throw new Fehler('Holzart bzw. Festigkeitsklasse unbekannt.');
+  const [fm, ft0, fc0, fc90, fv, E0mean, E005, Gmean, rhok, rhomean] = tab[klasse];
+  return { art, klasse, fm, ft0, fc0, fc90, fv, E0mean, E005, Gmean, rhok, rhomean, nkl: +nkl || 1, wichte: +wichte || Math.round(rhomean / 100 * 100) / 100 };
+}
+function kmodW(nkl, kled, windGemittelt, istWind) { const k = KMOD[nkl]; return istWind && windGemittelt ? 0.5 * (k[3] + k[4]) : k[kled]; }
+function khW(art, h) {
+  if (art === 'VH' && h < 150) return Math.min((150 / h) ** 0.2, 1.3);
+  if (art === 'BSH' && h < 600) return Math.min((600 / h) ** 0.1, 1.1);
+  return 1.0;
+}
+const kcrW = (mat, na) => (na === 'EN' ? 0.67 : Math.min(1.0, (mat.art === 'VH' ? 2.0 : 2.5) / mat.fv));
+const kcrit = l => (l <= 0.75 ? 1.0 : l <= 1.4 ? 1.56 - 0.75 * l : 1 / (l * l));
+
+// ============================================================ Profile
+const I_PROFILE = {
+  IPE: { 'IPE 80': [80, 46, 3.8, 5.2, 5], 'IPE 100': [100, 55, 4.1, 5.7, 7], 'IPE 120': [120, 64, 4.4, 6.3, 7], 'IPE 140': [140, 73, 4.7, 6.9, 7], 'IPE 160': [160, 82, 5.0, 7.4, 9], 'IPE 180': [180, 91, 5.3, 8.0, 9], 'IPE 200': [200, 100, 5.6, 8.5, 12], 'IPE 220': [220, 110, 5.9, 9.2, 12], 'IPE 240': [240, 120, 6.2, 9.8, 15], 'IPE 270': [270, 135, 6.6, 10.2, 15], 'IPE 300': [300, 150, 7.1, 10.7, 15], 'IPE 330': [330, 160, 7.5, 11.5, 18], 'IPE 360': [360, 170, 8.0, 12.7, 18], 'IPE 400': [400, 180, 8.6, 13.5, 21], 'IPE 450': [450, 190, 9.4, 14.6, 21], 'IPE 500': [500, 200, 10.2, 16.0, 21], 'IPE 550': [550, 210, 11.1, 17.2, 24], 'IPE 600': [600, 220, 12.0, 19.0, 24] },
+  HEA: { 'HEA 100': [96, 100, 5, 8, 12], 'HEA 120': [114, 120, 5, 8, 12], 'HEA 140': [133, 140, 5.5, 8.5, 12], 'HEA 160': [152, 160, 6, 9, 15], 'HEA 180': [171, 180, 6, 9.5, 15], 'HEA 200': [190, 200, 6.5, 10, 18], 'HEA 220': [210, 220, 7, 11, 18], 'HEA 240': [230, 240, 7.5, 12, 21], 'HEA 260': [250, 260, 7.5, 12.5, 24], 'HEA 280': [270, 280, 8, 13, 24], 'HEA 300': [290, 300, 8.5, 14, 27], 'HEA 320': [310, 300, 9, 15.5, 27], 'HEA 340': [330, 300, 9.5, 16.5, 27], 'HEA 360': [350, 300, 10, 17.5, 27], 'HEA 400': [390, 300, 11, 19, 27], 'HEA 450': [440, 300, 11.5, 21, 27], 'HEA 500': [490, 300, 12, 23, 27], 'HEA 550': [540, 300, 12.5, 24, 27], 'HEA 600': [590, 300, 13, 25, 27], 'HEA 650': [640, 300, 13.5, 26, 27], 'HEA 700': [690, 300, 14.5, 27, 27], 'HEA 800': [790, 300, 15, 28, 30], 'HEA 900': [890, 300, 16, 30, 30], 'HEA 1000': [990, 300, 16.5, 31, 30] },
+  HEB: { 'HEB 100': [100, 100, 6, 10, 12], 'HEB 120': [120, 120, 6.5, 11, 12], 'HEB 140': [140, 140, 7, 12, 12], 'HEB 160': [160, 160, 8, 13, 15], 'HEB 180': [180, 180, 8.5, 14, 15], 'HEB 200': [200, 200, 9, 15, 18], 'HEB 220': [220, 220, 9.5, 16, 18], 'HEB 240': [240, 240, 10, 17, 21], 'HEB 260': [260, 260, 10, 17.5, 24], 'HEB 280': [280, 280, 10.5, 18, 24], 'HEB 300': [300, 300, 11, 19, 27], 'HEB 320': [320, 300, 11.5, 20.5, 27], 'HEB 340': [340, 300, 12, 21.5, 27], 'HEB 360': [360, 300, 12.5, 22.5, 27], 'HEB 400': [400, 300, 13.5, 24, 27], 'HEB 450': [450, 300, 14, 26, 27], 'HEB 500': [500, 300, 14.5, 28, 27], 'HEB 550': [550, 300, 15, 29, 27], 'HEB 600': [600, 300, 15.5, 30, 27], 'HEB 650': [650, 300, 16, 31, 27], 'HEB 700': [700, 300, 17, 32, 27], 'HEB 800': [800, 300, 17.5, 33, 30], 'HEB 900': [900, 300, 18.5, 35, 30], 'HEB 1000': [1000, 300, 19, 36, 30] },
+  HEM: { 'HEM 100': [120, 106, 12, 20, 12], 'HEM 120': [140, 126, 12.5, 21, 12], 'HEM 140': [160, 146, 13, 22, 12], 'HEM 160': [180, 166, 14, 23, 15], 'HEM 180': [200, 186, 14.5, 24, 15], 'HEM 200': [220, 206, 15, 25, 18], 'HEM 220': [240, 226, 15.5, 26, 18], 'HEM 240': [270, 248, 18, 32, 21], 'HEM 260': [290, 268, 18, 32.5, 24], 'HEM 280': [310, 288, 18.5, 33, 24], 'HEM 300': [340, 310, 21, 39, 27], 'HEM 320': [359, 309, 21, 40, 27], 'HEM 340': [377, 309, 21, 40, 27], 'HEM 360': [395, 308, 21, 40, 27], 'HEM 400': [432, 307, 21, 40, 27], 'HEM 450': [478, 307, 21, 40, 27], 'HEM 500': [524, 306, 21, 40, 27], 'HEM 550': [572, 306, 21, 40, 27], 'HEM 600': [620, 305, 21, 40, 27], 'HEM 650': [668, 305, 21, 40, 27], 'HEM 700': [716, 304, 21, 40, 27], 'HEM 800': [814, 303, 21, 40, 30], 'HEM 900': [910, 302, 21, 40, 30], 'HEM 1000': [1008, 302, 21, 40, 30] },
+};
+const _T = [2.5, 3.0, 3.2, 3.6, 4.0, 5.0, 6.0, 6.3, 8.0, 10.0, 12.0, 12.5, 14.2, 16.0];
+const _QRO = [40, 50, 60, 70, 80, 90, 100, 120, 140, 150, 160, 180, 200, 220, 250, 260, 300, 350, 400];
+const _RRO = [[50, 30], [60, 40], [80, 40], [80, 60], [90, 50], [100, 50], [100, 60], [100, 80], [120, 60], [120, 80], [140, 80], [150, 100], [160, 80], [160, 120], [180, 100], [200, 100], [200, 120], [200, 150], [250, 150], [260, 180], [300, 100], [300, 200], [350, 250], [400, 200], [450, 250], [500, 300]];
+const _RO = [21.3, 26.9, 33.7, 42.4, 48.3, 60.3, 76.1, 88.9, 101.6, 114.3, 139.7, 168.3, 193.7, 219.1, 244.5, 273.0, 323.9, 355.6, 406.4, 457.0, 508.0];
+const fmtg = v => String(+v).replace('.', ',');
+const ROHRE = (() => {
+  const kat = {};
+  const tb = bmin => _T.filter(t => Math.max(2.5, bmin / 40) <= t && t <= Math.min(16, bmin / 5));
+  for (const f of ['warm', 'kalt']) {
+    const q = {}, r = {};
+    for (const a of _QRO) for (const t of tb(a)) q[`QRo ${fmtg(a)}x${fmtg(t)}`] = [a, a, t];
+    for (const [h, b] of _RRO) for (const t of tb(b)) r[`RRo ${fmtg(h)}x${fmtg(b)}x${fmtg(t)}`] = [h, b, t];
+    kat[`QRo ${f}`] = q; kat[`RRo ${f}`] = r;
+  }
+  const ro = {};
+  for (const d of _RO) for (const t of [2.0, 2.3, 2.6, 2.9, 3.2, 3.6, 4.0, 5.0, 6.3, 8.0, 10.0, 12.5, 16.0]) if (d / 50 <= t && t <= Math.min(16, d / 8)) ro[`RO ${fmtg(d)}x${fmtg(t)}`] = [d, t];
+  kat['RO warm'] = ro; kat['RO kalt'] = { ...ro };
+  return kat;
+})();
+const REIHEN = { IPE: 'IPE', HEA: 'HEA', HEB: 'HEB', HEM: 'HEM', 'QRo warm': 'Quadratrohr warm (EN 10210)', 'RRo warm': 'Rechteckrohr warm (EN 10210)', 'QRo kalt': 'Quadratrohr kalt (EN 10219)', 'RRo kalt': 'Rechteckrohr kalt (EN 10219)', 'RO warm': 'Rundrohr warm (EN 10210)', 'RO kalt': 'Rundrohr kalt (EN 10219)' };
+const profilListe = reihe => Object.keys(I_PROFILE[reihe] || ROHRE[reihe] || {});
+const _K = (10 - 3 * Math.PI) / (12 - 3 * Math.PI);
+function _zwickel(r) { const Af = (1 - Math.PI / 4) * r * r, e = _K * r; return [Af, r ** 4 * (1 / 3 - Math.PI / 16) - Af * e * e, e]; }
+function iProfil(name, h, b, tw, tf, r, reihe) {
+  const [Af, I0, e] = r > 0 ? _zwickel(r) : [0, 0, 0];
+  const hw = h - 2 * tf, A = 2 * b * tf + hw * tw + 4 * Af, zf = h / 2 - tf - e, yf = tw / 2 + e;
+  const Iy = (b * h ** 3 - (b - tw) * hw ** 3) / 12 + 4 * (I0 + Af * zf ** 2);
+  const Iz = (2 * tf * b ** 3 + hw * tw ** 3) / 12 + 4 * (I0 + Af * yf ** 2);
+  const Sy_fl = b * tf * (h - tf) / 2, Sy = Sy_fl + tw * (hw / 2) ** 2 / 2 + 2 * Af * zf;
+  const Wpl_z = tf * b * b / 2 + hw * tw * tw / 4 + 4 * Af * yf;
+  let It;
+  if (r > 0) { const D = ((tf + r) ** 2 + (r + tw / 4) * tw) / (2 * r + tf); It = 2 / 3 * (b - 0.63 * tf) * tf ** 3 + 1 / 3 * hw * tw ** 3 + 2 * (tw / tf) * (0.145 + 0.1 * r / tf) * D ** 4; }
+  else It = (2 * b * tf ** 3 + (h - tf) * tw ** 3) / 3;
+  const Avz = Math.max(A - 2 * b * tf + (tw + 2 * r) * tf, 1.2 * hw * tw);
+  return { name, typ: 'I', reihe, herstellung: 'gewalzt', h, b, tw, tf, r, A, Iy, Iz, Wel_y: 2 * Iy / h, Wel_z: 2 * Iz / b, Wpl_y: 2 * Sy, Wpl_z, It, Iw: Iz * (h - tf) ** 2 / 4, Avz, Avy: 2 * b * tf, Sy, Sy_fl, c_steg: hw - 2 * r, c_gurt: (b - tw - 2 * r) / 2, g: A * 1e-6 * 78.5, t_max: Math.max(tw, tf), ip2: (Iy + Iz) / A };
+}
+function _rundrechteck(b, h, r) {
+  if (r <= 0) return [b * h, b * h ** 3 / 12, h * b ** 3 / 12, b * h * h / 8, h * b * b / 8];
+  const [Af, I0, e] = _zwickel(r), zc = h / 2 - e, yc = b / 2 - e;
+  return [b * h - 4 * Af, b * h ** 3 / 12 - 4 * (I0 + Af * zc * zc), h * b ** 3 / 12 - 4 * (I0 + Af * yc * yc), b * h * h / 8 - 2 * Af * zc, h * b * b / 8 - 2 * Af * yc];
+}
+function rechteckrohr(name, h, b, t, fert, reihe) {
+  let ro, ri;
+  if (fert === 'warm') { ro = 1.5 * t; ri = t; } else { ro = t <= 6 ? 2 * t : t <= 10 ? 2.5 * t : 3 * t; ri = ro - t; }
+  const o = _rundrechteck(b, h, ro), i = _rundrechteck(b - 2 * t, h - 2 * t, ri);
+  const A = o[0] - i[0], Iy = o[1] - i[1], Iz = o[2] - i[2], Sy = o[3] - i[3], Sz = o[4] - i[4];
+  const Rc = (ro + ri) / 2, p = 2 * ((b - t) + (h - t)) - 2 * Rc * (4 - Math.PI), Ah = (b - t) * (h - t) - Rc * Rc * (4 - Math.PI);
+  return { name, typ: 'RHS', reihe, herstellung: fert, h, b, tw: t, tf: t, r: ro, A, Iy, Iz, Wel_y: 2 * Iy / h, Wel_z: 2 * Iz / b, Wpl_y: 2 * Sy, Wpl_z: 2 * Sz, It: 4 * Ah * Ah * t / p + t ** 3 * p / 3, Iw: 0, Avz: A * h / (b + h), Avy: A * b / (b + h), Sy, Sy_fl: b * t * (h - t) / 2, c_steg: h - 3 * t, c_gurt: b - 3 * t, g: A * 1e-6 * 78.5, t_max: t, ip2: (Iy + Iz) / A };
+}
+function rundrohr(name, d, t, fert, reihe) {
+  const di = d - 2 * t, A = Math.PI / 4 * (d * d - di * di), I = Math.PI / 64 * (d ** 4 - di ** 4), Wpl = (d ** 3 - di ** 3) / 6;
+  return { name, typ: 'CHS', reihe, herstellung: fert, h: d, b: d, tw: t, tf: t, r: 0, A, Iy: I, Iz: I, Wel_y: 2 * I / d, Wel_z: 2 * I / d, Wpl_y: Wpl, Wpl_z: Wpl, It: 2 * I, Iw: 0, Avz: 2 * A / Math.PI, Avy: 2 * A / Math.PI, Sy: Wpl / 2, Sy_fl: 0, c_steg: d, c_gurt: d, g: A * 1e-6 * 78.5, t_max: t, ip2: 2 * I / A };
+}
+// Freier Querschnitt aus gespeicherten Kennwerten, Werte in mm (in diesem Werkzeug ungenutzt)
+function freierQs(b) {
+  if (!b || !(b.Iy > 0) || !(b.A > 0)) throw new Fehler('Freier Querschnitt ist unvollständig (I_y, A fehlen).');
+  const zo = +b.zo || 0, zu = +b.zu || 0, Iy = +b.Iy, Sy = +b.Sy || 0, b0 = +b.b0 || 0;
+  return { name: b.name || 'freier Querschnitt', typ: 'FREI', reihe: 'BIB', herstellung: 'frei', h: +b.h || zo + zu, b: +b.b || 0, tw: 0, tf: 0, r: 0,
+    A: +b.A, Iy, Iz: +b.Iz || 0, Wel_y: Iy / Math.max(zo, zu, 1e-9), Wpl_y: +b.Wpl_y || 0, It: +b.It || 0, Iw: +b.Iw || 0,
+    Avz: Sy > 0 && b0 > 0 ? Iy * b0 / Sy : 0, Avy: 0, Sy, Sy_fl: 0, b0, zo, zu, c_steg: 0, c_gurt: 0, g: +b.g || 0, t_max: +b.tmax || 0,
+    ip2: ((+b.Iy) + (+b.Iz || 0)) / (+b.A), Eref: +b.E || E_ST, homogen: b.homogen !== false, quelle: b.quelle || '' };
+}
+function profil(reihe, name) {
+  if (I_PROFILE[reihe]) { const p = I_PROFILE[reihe][name]; if (!p) throw new Fehler(`Profil ${name} nicht gefunden.`); return iProfil(name, ...p, reihe); }
+  if (ROHRE[reihe]) {
+    const p = ROHRE[reihe][name]; if (!p) throw new Fehler(`Profil ${name} nicht gefunden.`);
+    const fert = reihe.split(' ')[1];
+    return reihe.startsWith('RO') ? rundrohr(name, p[0], p[1], fert, reihe) : rechteckrohr(name, p[0], p[1], p[2], fert, reihe);
+  }
+  throw new Fehler(`Unbekannte Profilreihe ${reihe}`);
+}
+
+// ============================================================ Lineare Algebra (dicht)
+function mat(n, m = n) { const a = []; for (let i = 0; i < n; i++) a.push(new Float64Array(m)); return a; }
+function luZerlegen(K) {
+  const n = K.length, A = K.map(r => Float64Array.from(r)), p = new Int32Array(n);
+  let dmax = 0; for (let i = 0; i < n; i++) dmax = Math.max(dmax, Math.abs(A[i][i]));
+  for (let k = 0; k < n; k++) {
+    let im = k, vm = Math.abs(A[k][k]);
+    for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > vm) { vm = Math.abs(A[i][k]); im = i; }
+    if (vm < 1e-13 * dmax) throw new Fehler('Das System ist kinematisch (verschieblich) – Lagerung und Gelenke prüfen.');
+    p[k] = im; if (im !== k) { const t = A[k]; A[k] = A[im]; A[im] = t; }
+    const ak = A[k], piv = ak[k];
+    for (let i = k + 1; i < n; i++) {
+      const ai = A[i], f = ai[k] / piv; if (f === 0) continue; ai[k] = f;
+      for (let j = k + 1; j < n; j++) ai[j] -= f * ak[j];
+    }
+  }
+  return { A, p, n };
+}
+function luLoesen({ A, p, n }, b) {
+  const x = Float64Array.from(b);
+  for (let k = 0; k < n; k++) { const t = x[k]; x[k] = x[p[k]]; x[p[k]] = t; }
+  for (let i = 0; i < n; i++) { let s = x[i]; const ai = A[i]; for (let j = 0; j < i; j++) s -= ai[j] * x[j]; x[i] = s; }
+  for (let i = n - 1; i >= 0; i--) { let s = x[i]; const ai = A[i]; for (let j = i + 1; j < n; j++) s -= ai[j] * x[j]; x[i] = s / ai[i]; }
+  return x;
+}
+function cholesky(K) {
+  const n = K.length, L = mat(n);
+  for (let j = 0; j < n; j++) {
+    let s = K[j][j]; for (let k = 0; k < j; k++) s -= L[j][k] * L[j][k];
+    if (!(s > 0)) return null;
+    const d = Math.sqrt(s); L[j][j] = d;
+    for (let i = j + 1; i < n; i++) { let t = K[i][j]; const li = L[i], lj = L[j]; for (let k = 0; k < j; k++) t -= li[k] * lj[k]; li[j] = t / d; }
+  }
+  return L;
+}
+// Größter Eigenwert einer symmetrischen Matrix: Householder-Tridiagonalisierung + Bisektion (Sturm-Kette)
+function eigMax(Ain) {
+  const n = Ain.length; if (!n) return 0;
+  const a = Ain.map(r => Float64Array.from(r)), d = new Float64Array(n), e = new Float64Array(n);
+  for (let i = n - 1; i > 0; i--) {
+    const l = i - 1; let h = 0, scale = 0;
+    if (l > 0) {
+      for (let k = 0; k <= l; k++) scale += Math.abs(a[i][k]);
+      if (scale === 0) e[i] = a[i][l];
+      else {
+        for (let k = 0; k <= l; k++) { a[i][k] /= scale; h += a[i][k] * a[i][k]; }
+        let f = a[i][l]; const g = f >= 0 ? -Math.sqrt(h) : Math.sqrt(h);
+        e[i] = scale * g; h -= f * g; a[i][l] = f - g; f = 0;
+        for (let j = 0; j <= l; j++) {
+          let gg = 0; for (let k = 0; k <= j; k++) gg += a[j][k] * a[i][k];
+          for (let k = j + 1; k <= l; k++) gg += a[k][j] * a[i][k];
+          e[j] = gg / h; f += e[j] * a[i][j];
+        }
+        const hh = f / (h + h);
+        for (let j = 0; j <= l; j++) {
+          const ff = a[i][j], gg = e[j] - hh * ff; e[j] = gg;
+          for (let k = 0; k <= j; k++) a[j][k] -= ff * e[k] + gg * a[i][k];
+        }
+      }
+    } else e[i] = a[i][l];
+    d[i] = h;
+  }
+  for (let i = 0; i < n; i++) d[i] = a[i][i];
+  // Tridiagonale: Diagonale d, Nebendiagonale e[1..n-1]
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { const r = (i > 0 ? Math.abs(e[i]) : 0) + (i < n - 1 ? Math.abs(e[i + 1]) : 0); lo = Math.min(lo, d[i] - r); hi = Math.max(hi, d[i] + r); }
+  const zaehle = x => { // Anzahl Eigenwerte < x
+    let c = 0, q = d[0] - x; if (q < 0) c++;
+    for (let i = 1; i < n; i++) { q = d[i] - x - e[i] * e[i] / (q === 0 ? 1e-300 : q); if (q < 0) c++; }
+    return c;
+  };
+  const tol = 1e-13 * Math.max(Math.abs(lo), Math.abs(hi), 1e-300);
+  for (let it = 0; it < 200 && hi - lo > tol; it++) { const m = 0.5 * (lo + hi); if (zaehle(m) >= n) hi = m; else lo = m; }
+  return 0.5 * (lo + hi);
+}
+
+// ============================================================ FE-Stab
+const GX = [-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526];
+const GW = [0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538];
+function hermite(xi, h) {
+  return [[1 - 3 * xi ** 2 + 2 * xi ** 3, h * (xi - 2 * xi ** 2 + xi ** 3), 3 * xi ** 2 - 2 * xi ** 3, h * (-(xi ** 2) + xi ** 3)],
+    [-6 + 12 * xi, h * (-4 + 6 * xi), 6 - 12 * xi, h * (-2 + 6 * xi)].map(v => v / (h * h))];
+}
+const kBiege = (EI, h) => { const c = EI / h ** 3; return [[12, 6 * h, -12, 6 * h], [6 * h, 4 * h * h, -6 * h, 2 * h * h], [-12, -6 * h, 12, -6 * h], [6 * h, 2 * h * h, -6 * h, 4 * h * h]].map(r => r.map(v => v * c)); };
+const kGeo = h => [[36, 3 * h, -36, 3 * h], [3 * h, 4 * h * h, -3 * h, -h * h], [-36, -3 * h, 36, -3 * h], [3 * h, -h * h, -3 * h, 4 * h * h]].map(r => r.map(v => v / (30 * h)));
+const kMasse = h => [[156, 22 * h, 54, -13 * h], [22 * h, 4 * h * h, 13 * h, -3 * h * h], [54, 13 * h, 156, -22 * h], [-13 * h, -3 * h * h, -22 * h, 4 * h * h]].map(r => r.map(v => v * h / 420));
+function kTimo(EI, GA, h) {
+  if (!GA) return kBiege(EI, h);
+  const p = 12 * EI / (GA * h * h), c = EI / (h ** 3 * (1 + p));
+  return [[12, 6 * h, -12, 6 * h], [6 * h, (4 + p) * h * h, -6 * h, (2 - p) * h * h], [-12, -6 * h, 12, -6 * h], [6 * h, (2 - p) * h * h, -6 * h, (4 + p) * h * h]].map(r => r.map(v => v * c));
+}
+function knotenIdx(x, xv) { let im = 0, bm = Infinity; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - xv); if (d < bm) { bm = d; im = i; } } if (bm > 1e-6) throw new Fehler(`Knoten fehlt im Netz bei x = ${xv.toFixed(4)}`); return im; }
+
+class Durchlauf {
+  constructor(x, EI, GA, lager, gelenke) {
+    this.x = x; const n = x.length; this.n = n; this.EI = EI;
+    this.dw = [...Array(n).keys()]; this.dthL = this.dw.map(i => n + i); this.dthR = this.dthL.slice();
+    let ndof = 2 * n; this.gelenkknoten = [];
+    for (const xg of gelenke) { const i = knotenIdx(x, xg); if (i > 0 && i < n - 1 && !this.gelenkknoten.includes(i)) { this.dthR[i] = ndof++; this.gelenkknoten.push(i); } }
+    this.ndof = ndof;
+    const K = mat(ndof); this.ke = [];
+    for (let e = 0; e < n - 1; e++) {
+      const h = x[e + 1] - x[e], ke = kTimo(EI[e], GA ? GA[e] : null, h); this.ke.push(ke);
+      const idx = this.edofs(e);
+      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) K[idx[a]][idx[b]] += ke[a][b];
+    }
+    this.lager = lager.map(l => { const i = knotenIdx(x, l.x); if (l.kz) K[i][i] += l.kz; if (l.kphi) K[this.dthL[i]][this.dthL[i]] += l.kphi; return { ...l, i }; });
+    this.K = K; this.lu = null;
+  }
+  edofs(e) { return [this.dw[e], this.dthR[e], this.dw[e + 1], this.dthL[e + 1]]; }
+  qElemente(strecke) {
+    const n = this.n, qe = []; for (let e = 0; e < n - 1; e++) qe.push([0, 0]);
+    for (const [x1, x2, q1, q2] of strecke) {
+      if (x2 - x1 <= 1e-12) continue;
+      const f = s => q1 + (q2 - q1) * (s - x1) / (x2 - x1);
+      for (let e = 0; e < n - 1; e++) { const a = this.x[e], b = this.x[e + 1]; if (b <= x1 + 1e-9 || a >= x2 - 1e-9) continue; qe[e][0] += f(a); qe[e][1] += f(b); }
+    }
+    return qe;
+  }
+  loesen(lasten, senkungen = []) {
+    const F = new Float64Array(this.ndof), feAll = [], qe = this.qElemente(lasten.strecke || []);
+    for (let e = 0; e < this.n - 1; e++) {
+      const h = this.x[e + 1] - this.x[e], [q1, q2] = qe[e];
+      const fe = [h * (7 * q1 + 3 * q2) / 20, h * h * (3 * q1 + 2 * q2) / 60, h * (3 * q1 + 7 * q2) / 20, -h * h * (2 * q1 + 3 * q2) / 60];
+      feAll.push(fe); const idx = this.edofs(e); for (let a = 0; a < 4; a++) F[idx[a]] += fe[a];
+    }
+    for (const [x, P] of lasten.einzel || []) F[this.dw[knotenIdx(this.x, x)]] += P;
+    for (const [x, M] of lasten.moment || []) F[this.dthL[knotenIdx(this.x, x)]] += M;
+    for (const [li, d] of senkungen) { const l = this.lager[li]; if (l.kz) F[this.dw[l.i]] += l.kz * d; }
+    if (!this.lu) this.lu = luZerlegen(this.K);
+    const u = luLoesen(this.lu, F);
+    let wmax = 0; for (let i = 0; i < this.n; i++) { if (!isFinite(u[i])) wmax = Infinity; wmax = Math.max(wmax, Math.abs(u[i])); }
+    if (!(wmax <= 1e3)) throw new Fehler('Das System ist kinematisch (verschieblich) – Lagerung und Gelenke prüfen.');
+    const n = this.n, Vl = new Float64Array(n), Vr = new Float64Array(n), Ml = new Float64Array(n), Mr = new Float64Array(n);
+    for (let e = 0; e < n - 1; e++) {
+      const idx = this.edofs(e), ke = this.ke[e], fe = feAll[e], f = [0, 0, 0, 0];
+      for (let a = 0; a < 4; a++) { let s = 0; for (let b = 0; b < 4; b++) s += ke[a][b] * u[idx[b]]; f[a] = s - fe[a]; }
+      Vr[e] = -f[0]; Vl[e + 1] = f[2]; Mr[e] = f[1]; Ml[e + 1] = -f[3];
+    }
+    Vl[0] = Ml[0] = 0; Vr[n - 1] = Mr[n - 1] = 0;
+    const w = Float64Array.from(u.slice(0, n));
+    const ds = new Map(senkungen.map(([li, d]) => [li, d]));
+    const R = this.lager.map((l, li) => [(l.kz || 0) * (w[l.i] - (ds.get(li) || 0)), (l.kphi || 0) * u[this.dthL[l.i]]]);
+    return { w, V_l: Vl, V_r: Vr, M_l: Ml, M_r: Mr, R, u };
+  }
+}
+
+class BDKSystem {
+  constructor(x, EIz, GIt, EIw, gabel, einsp, halt, bett) {
+    this.x = x; const n = x.length; this.n = n; const N = 4 * n, K = mat(N);
+    const add = (M, ia, ib, f = 1) => { for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) K[ia[a]][ib[b]] += f * M[a][b]; };
+    for (let e = 0; e < n - 1; e++) {
+      const h = x[e + 1] - x[e], iv = [4 * e, 4 * e + 1, 4 * e + 4, 4 * e + 5], ip = [4 * e + 2, 4 * e + 3, 4 * e + 6, 4 * e + 7];
+      add(kBiege(EIz[e], h), iv, iv); add(kBiege(EIw[e], h), ip, ip); add(kGeo(h), ip, ip, GIt[e]);
+      if (bett && bett[0] > 0) { const [c, ex] = bett, Mm = kMasse(h); add(Mm, iv, iv, c); add(Mm, ip, ip, c * ex * ex); add(Mm, iv, ip, c * ex); add(Mm, ip, iv, c * ex); }
+    }
+    for (const [i, k, ex] of halt) { const ii = [4 * i, 4 * i + 2], av = [1, ex]; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) K[ii[a]][ii[b]] += k * av[a] * av[b]; }
+    const fest = new Set();
+    for (const i of gabel) { fest.add(4 * i); fest.add(4 * i + 2); }
+    for (const i of einsp) for (let k = 0; k < 4; k++) fest.add(4 * i + k);
+    this.frei = []; for (let d = 0; d < N; d++) if (!fest.has(d)) this.frei.push(d);
+    const f = this.frei, Kf = f.map(i => Float64Array.from(f.map(j => K[i][j])));
+    this.L = cholesky(Kf);
+  }
+  geo(M, qh, ph) {
+    const n = this.n, xs = this.x, N = 4 * n, G = mat(N);
+    for (let e = 0; e < n - 1; e++) {
+      const h = xs[e + 1] - xs[e], iv = [4 * e, 4 * e + 1, 4 * e + 4, 4 * e + 5], ip = [4 * e + 2, 4 * e + 3, 4 * e + 6, 4 * e + 7];
+      const C = mat(4), D = mat(4);
+      for (let g = 0; g < 4; g++) {
+        const xi = 0.5 * (GX[g] + 1), wg = 0.5 * GW[g] * h, [Nf, Bf] = hermite(xi, h), Mx = M[e] + (M[e + 1] - M[e]) * xi;
+        const qz = qh ? qh[e][0] + (qh[e][1] - qh[e][0]) * xi : 0;
+        for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { C[a][b] += wg * Mx * Bf[a] * Nf[b]; if (qh) D[a][b] += wg * qz * Nf[a] * Nf[b]; }
+      }
+      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { G[iv[a]][ip[b]] += C[a][b]; G[ip[b]][iv[a]] += C[a][b]; if (qh) G[ip[a]][ip[b]] -= D[a][b]; }
+    }
+    for (const [i, P, z] of ph) G[4 * i + 2][4 * i + 2] -= P * z;
+    return G;
+  }
+  lambdaKrit(G) {
+    if (!this.L) return Infinity;
+    const f = this.frei, m = f.length, Gf = mat(m); let any = false;
+    for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) { const v = -G[f[a]][f[b]]; Gf[a][b] = v; if (Math.abs(v) > 1e-14) any = true; }
+    if (!any) return Infinity;
+    const L = this.L;
+    // Y = L⁻¹ Gf (spaltenweise Vorwärtseinsetzen), A = L⁻¹ Yᵀ … symmetrisch: A = L⁻¹ Gf L⁻ᵀ
+    const Y = mat(m);
+    for (let c = 0; c < m; c++) for (let i = 0; i < m; i++) { let s = Gf[i][c]; const li = L[i]; for (let k = 0; k < i; k++) s -= li[k] * Y[k][c]; Y[i][c] = s / li[i]; }
+    const A = mat(m); // A = L⁻¹ (Y)ᵀ, da (L⁻¹ Gf L⁻ᵀ) = L⁻¹ (L⁻¹ Gf)ᵀ für symmetrisches Gf
+    for (let c = 0; c < m; c++) for (let i = 0; i < m; i++) { let s = Y[c][i]; const li = L[i]; for (let k = 0; k < i; k++) s -= li[k] * A[k][c]; A[i][c] = s / li[i]; }
+    for (let i = 0; i < m; i++) for (let j = 0; j < i; j++) { const v = 0.5 * (A[i][j] + A[j][i]); A[i][j] = A[j][i] = v; }
+    const mu = eigMax(A);
+    return mu <= 1e-12 ? Infinity : 1 / mu;
+  }
+}
+
+// ============================================================ EC3-Nachweise
+function _klasseInnen(ct, eps, alpha, psi) {
+  let g1, g2;
+  if (alpha > 0.5) { g1 = 396 * eps / (13 * alpha - 1); g2 = 456 * eps / (13 * alpha - 1); }
+  else { const a = Math.max(alpha, 1e-6); g1 = 36 * eps / a; g2 = 41.5 * eps / a; }
+  const g3 = psi > -1 ? 42 * eps / (0.67 + 0.33 * psi) : 62 * eps * (1 - psi) * Math.sqrt(-psi);
+  return [ct <= g1 ? 1 : ct <= g2 ? 2 : ct <= g3 ? 3 : 4, [g1, g2, g3]];
+}
+function qsKlasse(q, fy) { // reine Biegung
+  const eps = Math.sqrt(235 / fy), teile = [];
+  if (q.typ === 'FREI') return { klasse: 3, eps, teile: [], frei: true };
+  if (q.typ === 'CHS') {
+    const dt = q.h / q.tw, g = [50 * eps ** 2, 70 * eps ** 2, 90 * eps ** 2], kl = dt <= g[0] ? 1 : dt <= g[1] ? 2 : dt <= g[2] ? 3 : 4;
+    teile.push({ teil: 'Rohrwand', c: q.h, t: q.tw, ct: dt, grenzen: g, klasse: kl });
+    return { klasse: kl, eps, teile };
+  }
+  const [ks, gs] = _klasseInnen(q.c_steg / q.tw, eps, 0.5, -1);
+  teile.push({ teil: q.typ === 'I' ? 'Steg' : 'Steg (Seitenwand)', c: q.c_steg, t: q.tw, ct: q.c_steg / q.tw, grenzen: gs, klasse: ks });
+  let kg, gg;
+  if (q.typ === 'I') { const ct = q.c_gurt / q.tf; gg = [9 * eps, 10 * eps, 14 * eps]; kg = ct <= gg[0] ? 1 : ct <= gg[1] ? 2 : ct <= gg[2] ? 3 : 4; }
+  else [kg, gg] = _klasseInnen(q.c_gurt / q.tf, eps, 1.0, 1.0);
+  teile.push({ teil: q.typ === 'I' ? 'Gurt (einseitig gestützt)' : 'Gurt (beidseitig gestützt)', c: q.c_gurt, t: q.tf, ct: q.c_gurt / q.tf, grenzen: gg, klasse: kg });
+  return { klasse: Math.max(ks, kg), eps, teile };
+}
+function qsPlastisch(q, fy, gM0, Vz, My) {
+  const f = fy / gM0, A = q.A;
+  const Vpl = q.Avz * f / Math.sqrt(3) / 1e3, Mpl = q.Wpl_y * f / 1e6;
+  const rho = Math.abs(Vz) > 0.5 * Vpl ? (2 * Math.abs(Vz) / Vpl - 1) ** 2 : 0;
+  let Mv;
+  if (q.typ === 'I') { const hw = q.h - 2 * q.tf; Mv = Math.min(Mpl, (q.Wpl_y - rho * hw * hw * q.tw / 4) * f / 1e6); }
+  else Mv = rho ? Mpl * (1 - rho * q.Avz / A) : Mpl;
+  Mv = Math.max(Mv, 1e-9);
+  // Interaktionsform wie EN 1993-1-1, 6.2.9 (ohne N): (M/M_N)^α, α = 2 (I), 1,66 (RHS), linear (CHS)
+  const rM = Math.abs(My) / Mv, aus = q.typ === 'CHS' ? rM : rM ** (q.typ === 'I' ? 2 : 1.66);
+  const eta_V = Math.abs(Vz) / Vpl, eta_M = Math.max(rM, aus);
+  return { verfahren: 'plastisch', Vpl_z: Vpl, Mpl_y: Mpl, rho_z: rho, Mv_y: Mv, eta_Vz: eta_V, eta_MN: eta_M, eta: Math.max(eta_V, eta_M) };
+}
+function qsElastisch(q, fy, gM0, Vz, My) {
+  const f = fy / gM0, sMy = Math.abs(My) * 1e6 / q.Iy, pk = [];
+  if (q.typ === 'FREI') {
+    pk.push(['Oberrand', sMy * q.zo, 0]);
+    pk.push(['Unterrand', sMy * q.zu, 0]);
+    if (q.Sy > 0 && q.b0 > 0) pk.push(['Schwerachse', 0, Math.abs(Vz) * 1e3 * q.Sy / (q.Iy * q.b0)]);
+  } else if (q.typ === 'I') {
+    pk.push(['Gurtrand', sMy * q.h / 2, 0]);
+    pk.push(['Steganschnitt', sMy * (q.h / 2 - q.tf), Math.abs(Vz) * 1e3 * q.Sy_fl / (q.Iy * q.tw)]);
+    pk.push(['Schwerpunkt', 0, Math.abs(Vz) * 1e3 * q.Sy / (q.Iy * q.tw)]);
+  } else if (q.typ === 'RHS') {
+    pk.push(['Gurt', sMy * q.h / 2, 0]);
+    pk.push(['Stegmitte', 0, Math.abs(Vz) * 1e3 * q.Sy / (q.Iy * 2 * q.tw)]);
+  } else {
+    pk.push(['Rand', sMy * q.h / 2, 0]); pk.push(['Schwerachse', 0, 2 * Math.abs(Vz) * 1e3 / q.A]);
+  }
+  let eta = 0; const punkte = pk.map(([punkt, s, t]) => { const sv = Math.sqrt(s * s + 3 * t * t), e = sv / f; eta = Math.max(eta, e); return { punkt, sigma: s, tau: t, sv, eta: e }; });
+  return { verfahren: 'elastisch', punkte, eta, f };
+}
+function bdkLinie(q) {
+  if (q.typ === 'FREI') return ['d', '6.3.2.2'];
+  if (q.typ === 'I') return [q.h / q.b <= 2 ? 'b' : 'c', '6.3.2.3'];
+  return ['d', '6.3.2.2'];
+}
+function chiLT(lam, linie, verf, lamLT0, beta) {
+  const a = ALPHA[linie];
+  if (verf === '6.3.2.3') {
+    const phi = 0.5 * (1 + a * (lam - lamLT0) + beta * lam * lam);
+    let x = 1 / (phi + Math.sqrt(Math.max(phi * phi - beta * lam * lam, 0)));
+    x = Math.min(x, 1, lam > 0 ? 1 / lam ** 2 : 1);
+    if (lam <= lamLT0) x = 1;
+    return { phi, chi: x, chi_mod: x };
+  }
+  if (lam <= 0.2) return { phi: 0.5 * (1 + a * (lam - 0.2) + lam * lam), chi: 1, chi_mod: 1 };
+  const phi = 0.5 * (1 + a * (lam - 0.2) + lam * lam), x = Math.min(1, 1 / (phi + Math.sqrt(Math.max(phi * phi - lam * lam, 0))));
+  return { phi, chi: x, chi_mod: x };
+}
+
+// ============================================================ Grenzwertbildung (Überlagerung)
+function extrem(werte, lfs, sit, richtung, opt, erlaubt) {
+  // werte: Array nlf × npk (Float64Array)
+  const nlf = werte.length, npk = nlf ? werte[0].length : 0;
+  const v = werte.map(r => r.map(x => x * richtung));
+  const istG = lfs.map(lf => lf.ew.staendig);
+  const F = []; for (let j = 0; j < npk; j++) F.push(new Float64Array(nlf));
+  if (istG.some(Boolean)) {
+    for (let j = 0; j < npk; j++) {
+      if (opt.gleiches_gG) {
+        let sG = 0; for (let i = 0; i < nlf; i++) if (istG[i]) sG += v[i][j];
+        const fg = sG > 0 ? sit.g_sup : sit.g_inf; for (let i = 0; i < nlf; i++) if (istG[i]) F[j][i] = fg;
+      } else for (let i = 0; i < nlf; i++) if (istG[i]) F[j][i] = v[i][j] > 0 ? sit.g_sup : sit.g_inf;
+    }
+  }
+  const basis = new Float64Array(npk);
+  for (let j = 0; j < npk; j++) { let s = 0; for (let i = 0; i < nlf; i++) s += F[j][i] * v[i][j]; basis[j] = s; }
+  const qIdx = []; for (let i = 0; i < nlf; i++) if (!istG[i] && (!erlaubt || erlaubt.has(lfs[i].ew.id))) qIdx.push(i);
+  if (!qIdx.length) return [F, new Array(npk).fill('')];
+  const ews = []; for (const i of qIdx) if (!ews.some(e => e.id === lfs[i].ew.id)) ews.push(lfs[i].ew);
+  const szen = ews.some(e => e.typ === 'QH') ? [new Set(['QH']), new Set(['S', 'S2', 'W'])] : [null];
+  let leits = sit.mit_leit ? ews : [null];
+  if (sit.nur_leit_typen) { leits = ews.filter(e => sit.nur_leit_typen.has(e.typ)); if (!leits.length) return [null, null]; }
+  const best = new Float64Array(npk).fill(-Infinity), bestF = [], bestL = new Array(npk).fill('');
+  for (let j = 0; j < npk; j++) bestF.push(new Float64Array(nlf));
+  const gruppen = new Map(); for (const i of qIdx) if (lfs[i].alt) { if (!gruppen.has(lfs[i].alt)) gruppen.set(lfs[i].alt, []); gruppen.get(lfs[i].alt).push(i); }
+  for (const aus of szen) for (const L of leits) {
+    const fac = new Float64Array(nlf);
+    for (const i of qIdx) {
+      const e = lfs[i].ew;
+      if (aus && aus.has(e.typ)) continue;
+      if (opt.windzone_3_4 && L && L.typ === 'W' && SCHNEE.has(e.typ)) continue;
+      fac[i] = L && e.id === L.id ? sit.lead(e) : sit.other(e);
+    }
+    for (let j = 0; j < npk; j++) {
+      const inc = new Uint8Array(nlf);
+      for (const i of qIdx) inc[i] = fac[i] !== 0 && fac[i] * v[i][j] > 0 ? 1 : 0;
+      for (const idx of gruppen.values()) if (idx.length > 1) {
+        let km = -1, cm = -Infinity; for (const i of idx) if (inc[i] && fac[i] * v[i][j] > cm) { cm = fac[i] * v[i][j]; km = i; }
+        for (const i of idx) if (i !== km) inc[i] = 0;
+      }
+      let aktiv = true;
+      if (L) { aktiv = false; for (const i of qIdx) if (lfs[i].ew.id === L.id && inc[i]) { aktiv = true; break; } }
+      let tot = basis[j]; for (const i of qIdx) if (inc[i]) tot += fac[i] * v[i][j];
+      if (!aktiv) tot = -Infinity;
+      if (tot > best[j] + 1e-12) {
+        best[j] = tot; const bf = bestF[j];
+        for (let i = 0; i < nlf; i++) bf[i] = F[j][i] + (inc[i] ? fac[i] : 0);
+        bestL[j] = L ? L.id : '';
+      }
+    }
+  }
+  for (let j = 0; j < npk; j++) if (!isFinite(best[j])) { bestF[j] = Float64Array.from(F[j]); bestL[j] = ''; }
+  return [bestF, bestL];
+}
+
+// ============================================================ Modell und Standardwerte
+const STANDARD = {
+  position: { projekt: '', position: '1', bezeichnung: 'Durchlaufträger', bearbeiter: '', datum: '' },
+  grundparameter: { material: 'stahl', na: 'DIN', psi2_kran: 0.5, schnee_aussergewoehnlich: false, schnee_faktor_auto: true, schnee_faktor: 2.3, windzone_3_4: false, gleiches_gG: true, wind_kmod_gemittelt: false, schubverformung: false },
+  material: { stahlart: 'EN10025-2', guete: 'S235', holzart: 'VH', holzklasse: 'C24', nkl: 1, wichte: null, E: 30000, G: 12500, wichte_ohne: 0 },
+  querschnitte: [{ nr: 1, reihe: 'IPE', profil: 'IPE 240', b: 100, h: 200, n: 1, I: 10000, A: 100, Av: 0, art: 'rechteck' }],
+  felder: [{ L: 5, qs: 1 }, { L: 5, qs: 1 }],
+  kragarm_links: { L: 0, qs: 1 }, kragarm_rechts: { L: 0, qs: 1 },
+  auflager: [{}, {}, {}], gelenke: [],
+  halterung: { art: 'lager', x0: 2, liste: [], lage: 'OG' },
+  eigengewicht: true,
+  einwirkungen: [{ id: 'G', typ: 'G', name: 'Ausbaulast' }, { id: 'Q1', typ: 'QB', name: '' }],
+  lasten: [
+    { bezug: 'S', art: 'gleich', einwirkung: 'G', a: 0, l1: 0, l2: 0, w1: 6, w2: 6, faktor: 1, feldweise: true, zus: 0, alt: 0, angriff: 'OK', bemerkung: '' },
+    { bezug: 'S', art: 'gleich', einwirkung: 'Q1', a: 0, l1: 0, l2: 0, w1: 5, w2: 5, faktor: 1, feldweise: true, zus: 0, alt: 0, angriff: 'OK', bemerkung: '' },
+  ],
+  bemessung: { qs_bemessung: 'plastisch', gzg_situation: 'char', gzg_abs: true, feld_n: 300, krag_n: 150, gzg_rel: false, stabilitaet: true, schub: 'voll', kippen: true, winst_n: 300, wfin_n: 200, wnet_n: 300, winst_k: 150, wfin_k: 100, wnet_k: 150 },
+};
+const AUFLAGER_STD = { z: 'starr', kz: 1e5, phi: 'frei', kphi: 1e4, prozent: 0, senkung: 0, senkung_ew: '', breite: 100, kc90: 1.0 };
+const kopie = o => JSON.parse(JSON.stringify(o));
+function vervollstaendigen(m) {
+  const out = kopie(STANDARD);
+  for (const [k, v] of Object.entries(m || {})) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) Object.assign(out[k], kopie(v));
+    else out[k] = kopie(v);
+  }
+  const n = out.felder.length, au = (out.auflager || []).slice(0, n + 1);
+  while (au.length < n + 1) au.push({});
+  out.auflager = au.map(a => ({ ...AUFLAGER_STD, ...(a || {}) }));
+  return out;
+}
+const num = (v, d = 0) => { if (v === null || v === undefined || v === '') return d; const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : d; };
+
+// ============================================================ Hauptprogramm
+class DLT {
+  constructor(modell) { this.m = vervollstaendigen(modell); this.meldungen = []; }
+
+  rechnen() {
+    const m = this.m, gp = m.grundparameter, ma = m.material;
+    this.matTyp = gp.material || 'stahl';
+    if (!['stahl', 'holz', 'ohne'].includes(this.matTyp)) throw new Fehler(`Trägerart „${this.matTyp}“ wird in diesem Tool nicht unterstützt.`);
+    this.na = NAS[gp.na] || NAS.DIN;
+    this._geometrie();
+    this.mat = this.matTyp === 'holz' ? holz(ma.holzart, ma.holzklasse, ma.nkl, ma.wichte) : null;
+    const qsd = {}; m.querschnitte.forEach((q, i) => { qsd[+q.nr || i + 1] = q; });
+    const ben = [...new Set(this.qsGrenzen.map(g => g[2]))].sort((a, b) => a - b);
+    const fehl = ben.filter(n => !qsd[n]); if (fehl.length) throw new Fehler(`Querschnitt Nr. ${fehl.join(', ')} ist nicht definiert.`);
+    this.qs = {}; for (const nr of ben) this.qs[nr] = this._qs(qsd[nr], nr);
+    if (this.matTyp === 'stahl') this.stahl = stahl(ma.stahlart, ma.guete, Math.max(...Object.values(this.qs).map(q => q.q.t_max)));
+    this._lager();
+    this.gelenke = (m.gelenke || []).map(g => {
+      const b = this.bereiche.find(b => b.art === 'F' && b.nr === (+g.feld || 1));
+      if (!b) throw new Fehler(`Gelenk: Feld ${g.feld} existiert nicht.`);
+      const xg = b.x0 + num(g.x);
+      if (!(b.x0 < xg && xg < b.x1)) throw new Fehler(`Gelenk in Feld ${b.nr}: x muss innerhalb des Feldes liegen.`);
+      return xg;
+    });
+    this.halte = this._haltepunkte();
+    this.ews = (m.einwirkungen || []).map(e => einwirkung(e.id, e.typ, e.name, e.psi));
+    if (m.auflager.some(a => num(a.senkung) !== 0) && !this.ews.some(e => e.typ === 'SET')) this.ews.push(einwirkung('SET', 'SET', 'Stützensenkung'));
+    this.lasten = this._lasten();
+    // Netz
+    let pkt = [0, this.L, ...this.xLager, ...this.gelenke, ...this.halte];
+    for (const [a, b] of this.qsGrenzen) pkt.push(a, b);
+    for (const l of this.lasten) { pkt.push(l.x1); if (l.x2 !== undefined) pkt.push(l.x2); if (l.xs !== undefined) pkt.push(l.xs); }
+    if (this.matTyp === 'holz' && m.bemessung.schub === 'red') this.xLager.forEach((xl, li) => { const d = num(m.auflager[li].breite) / 2000 + this.qs[this.qsBei(xl)].h / 1000; pkt.push(xl - d, xl + d); });
+    const r9 = v => Math.round(v * 1e9) / 1e9, xsS = new Set();
+    for (const b of this.bereiche) { const nn = b.art === 'F' ? 20 : 10; for (let i = 0; i <= nn; i++) xsS.add(r9(b.x0 + (b.x1 - b.x0) * i / nn)); }
+    for (const p of pkt) if (p >= -1e-9 && p <= this.L + 1e-9) xsS.add(r9(p));
+    const xs0 = [...xsS].sort((a, b) => a - b), xs = [xs0[0]];
+    for (let i = 1; i < xs0.length; i++) if (xs0[i] - xs[xs.length - 1] > 1e-6) xs.push(xs0[i]);
+    this.x = xs;
+    const ne = xs.length - 1;
+    this.elQs = []; for (let e = 0; e < ne; e++) this.elQs.push(this.qsBei(0.5 * (xs[e] + xs[e + 1])));
+    const EI = this.elQs.map(q => this.qs[q].EI), GA = gp.schubverformung ? this.elQs.map(q => this.qs[q].GA || 1e15) : null;
+    this.fe = new Durchlauf(xs, EI, GA, this.xLager.map((x, i) => ({ x, kz: this.lager[i].kz, kphi: this.lager[i].kphi })), this.gelenke);
+    this._lastfaelle();
+    this.lfRes = this.lfs.map(lf => this.fe.loesen(lf.lasten, lf.senkung ? [lf.senkung] : []));
+    this.Mz = {}; for (const k of ['M_l', 'M_r', 'V_l', 'V_r', 'w']) this.Mz[k] = this.lfRes.map(r => r[k]);
+    this.Rz = this.lfRes.map(r => Float64Array.from(r.R.map(a => a[0])));
+    this.Rm = this.lfRes.map(r => Float64Array.from(r.R.map(a => a[1])));
+    this._kombinationen();
+    if (this.matTyp === 'stahl') this._stahl(); else if (this.matTyp === 'holz') this._holz(); else this.nwW = this._verformung(m.bemessung.gzg_situation || 'char', 'feld_n', 'krag_n');
+    return this._zusammenfassen();
+  }
+
+  _geometrie() {
+    const m = this.m, kl = num(m.kragarm_links.L), kr = num(m.kragarm_rechts.L);
+    if (!m.felder.length && !(kl > 0 || kr > 0)) throw new Fehler('Es ist kein Feld definiert.');
+    if (m.felder.length > 12) throw new Fehler('Maximal 12 Felder sind möglich.');
+    if (kl < 0 || kr < 0) throw new Fehler('Kragarmlängen dürfen nicht negativ sein.');
+    this.bereiche = []; let x = 0;
+    if (kl > 0) { this.bereiche.push({ name: 'Kragarm links', kurz: 'KL', art: 'KL', nr: 0, x0: 0, x1: kl, abschnitte: [[kl, +m.kragarm_links.qs || 1]] }); x = kl; }
+    this.xLager = [x];
+    m.felder.forEach((f, i0) => {
+      const i = i0 + 1, L = num(f.L);
+      if (L <= 0) throw new Fehler(`Feld ${i}: Die Feldlänge muss größer als 0 sein.`);
+      let ab = (f.abschnitte || []).filter(a => num(a.l) > 0).map(a => [num(a.l), +a.qs || 1]);
+      if (!ab.length) ab = [[L, +f.qs || 1]];
+      const s = ab.reduce((t, a) => t + a[0], 0);
+      if (s < L - 1e-6) ab.push([L - s, ab[ab.length - 1][1]]); else if (s > L + 1e-6) throw new Fehler(`Feld ${i}: Die Summe der Abschnittslängen ist größer als die Feldlänge.`);
+      this.bereiche.push({ name: `Feld ${i}`, kurz: String(i), art: 'F', nr: i, x0: x, x1: x + L, abschnitte: ab });
+      x += L; this.xLager.push(x);
+    });
+    if (!m.felder.length) this.xLager = [kl > 0 ? kl : 0];
+    if (kr > 0) { this.bereiche.push({ name: 'Kragarm rechts', kurz: 'KR', art: 'KR', nr: m.felder.length + 1, x0: x, x1: x + kr, abschnitte: [[kr, +m.kragarm_rechts.qs || 1]] }); x += kr; }
+    this.L = x; this.qsGrenzen = [];
+    for (const b of this.bereiche) { let xx = b.x0; for (const [l, q] of b.abschnitte) { this.qsGrenzen.push([xx, xx + l, q]); xx += l; } }
+  }
+  qsBei(x) { for (const [a, b, q] of this.qsGrenzen) if (a - 1e-9 <= x && x <= b + 1e-9) return q; return this.qsGrenzen[this.qsGrenzen.length - 1][2]; }
+  bereichBei(x) { for (const b of this.bereiche) if (b.x0 - 1e-9 <= x && x <= b.x1 + 1e-9) return b; return this.bereiche[this.bereiche.length - 1]; }
+  bezugX0(bz) {
+    if (bz === 'S' || !bz) return [0, this.L];
+    const b = this.bereiche.find(b => String(bz) === b.kurz);
+    if (!b) throw new Fehler(`Lastbezug „${bz}“ existiert nicht (Feld bzw. Kragarm fehlt).`);
+    return [b.x0, b.x1];
+  }
+  _qs(d, nr) {
+    const gp = this.m.grundparameter, ma = this.m.material, schub = !!gp.schubverformung;
+    const o = { nr, d };
+    if (this.matTyp === 'stahl') {
+      const q = d.reihe === 'BIB' ? freierQs(d.bib) : profil(d.reihe || 'IPE', d.profil || ''); o.q = q; o.name = q.name;
+      o.EI = (q.Eref || E_ST) * 1e3 * q.Iy * 1e-12; o.GA = G_ST * 1e3 * q.Avz * 1e-6; o.A = q.A; o.h = q.h; o.g = q.g;
+    } else if (this.matTyp === 'holz') {
+      const b = num(d.b), h = num(d.h), n = Math.max(1, Math.round(num(d.n, 1)));
+      if (b <= 0 || h <= 0) throw new Fehler(`Querschnitt ${nr}: Breite und Höhe müssen größer als 0 sein.`);
+      Object.assign(o, { b1: b, h, n, b: b * n }); o.A = o.b * h; o.I = o.b * h ** 3 / 12; o.W = o.b * h * h / 6;
+      o.name = (n > 1 ? `${n} × ` : '') + `${fmtg(b)}/${fmtg(h)} mm`;
+      o.EI = this.mat.E0mean * 1e3 * o.I * 1e-12; o.GA = this.mat.Gmean * 1e3 * o.A * 1e-6 * 5 / 6; o.g = this.mat.wichte * o.A * 1e-6;
+    } else {
+      const E = num(ma.E, 30000) * 1e3, G = num(ma.G, 12500) * 1e3; let I, A, Av;
+      if (d.art === 'bib') {
+        const b = d.bib || {}; if (!(b.Iy > 0)) throw new Fehler(`Querschnitt ${nr}: Bitte die Kennwerte des freien Querschnitts angeben.`);
+        o.I = +b.Iy; o.A = +b.A || 0; o.EI = (+b.E || 1) * 1e3 * o.I * 1e-12; o.GA = G * (o.A || 1) * 1e-6; o.g = +b.g || 0; o.h = +b.h || 0; o.name = b.name; o.bib = b;
+        if (!schub) o.GA = null;
+        return o;
+      }
+      if ((d.art || d.reihe) === 'rechteck') {
+        const b = num(d.b), h = num(d.h); if (b <= 0 || h <= 0) throw new Fehler(`Querschnitt ${nr}: Breite und Höhe müssen größer als 0 sein.`);
+        I = b * h ** 3 / 12; A = b * h; Av = A * 5 / 6; o.name = `Rechteck ${fmtg(b)}/${fmtg(h)} mm`; o.h = h;
+      } else {
+        I = num(d.I) * 1e4; A = num(d.A) * 1e2; Av = num(d.Av) * 1e2 || A;
+        if (I <= 0 || A <= 0) throw new Fehler(`Querschnitt ${nr}: I und A müssen größer als 0 sein.`);
+        o.name = `I = ${fmtg(I / 1e4)} cm⁴, A = ${fmtg(A / 1e2)} cm²`; o.h = 0;
+      }
+      o.I = I; o.A = A; o.EI = E * I * 1e-12; o.GA = G * Av * 1e-6; o.g = num(ma.wichte_ohne) * A * 1e-6;
+    }
+    if (!schub) o.GA = null;
+    return o;
+  }
+  _lager() {
+    const m = this.m; this.lager = [];
+    this.xLager.forEach((xl, i) => {
+      const a = m.auflager[i]; const kz = a.z === 'feder' ? num(a.kz) : a.z === 'frei' ? 0 : STARR;
+      let kphi = 0;
+      if (a.phi === 'starr') kphi = STARR; else if (a.phi === 'feder') kphi = num(a.kphi);
+      else if (a.phi === 'prozent') {
+        const p = Math.min(99.9, Math.max(0, num(a.prozent)));
+        const bnb = this.bereiche.filter(b => b.art === 'F' && (Math.abs(b.x0 - xl) < 1e-6 || Math.abs(b.x1 - xl) < 1e-6));
+        if (bnb.length && p > 0) { const b = bnb[0], EI = this.qs[this.qsBei(0.5 * (b.x0 + b.x1))].EI; kphi = p / (100 - p) * 3 * EI / (b.x1 - b.x0); }
+      }
+      this.lager.push({ kz, kphi, roh: a });
+    });
+    if (this.xLager.length === 1 && this.lager[0].kphi === 0) throw new Fehler('Ein Kragträger benötigt eine Einspannung am Auflager (Drehung „starr“ oder Feder).');
+  }
+  _haltepunkte() {
+    const h = this.m.halterung, art = h.art || 'lager', felder = this.bereiche.filter(b => b.art === 'F');
+    let pts = [];
+    if (['mitte', 'drittel', 'viertel'].includes(art)) { const k = { mitte: 2, drittel: 3, viertel: 4 }[art]; for (const b of felder) for (let i = 1; i < k; i++) pts.push(b.x0 + (b.x1 - b.x0) * i / k); }
+    else if (art === 'x0') {
+      const a = num(h.x0); if (a <= 0) throw new Fehler('Halterung: Der Abstand x0 muss größer als 0 sein.');
+      for (const b of felder) for (let x = b.x0 + a; x < b.x1 - 1e-6; x += a) pts.push(x);
+    } else if (art === 'benutzer') pts = (h.liste || []).map(v => num(v)).filter(v => v > 0 && v < this.L);
+    return [...new Set(pts.map(p => Math.round(p * 1e9) / 1e9))].sort((a, b) => a - b);
+  }
+  _lasten() {
+    const m = this.m, ids = new Set(this.ews.map(e => e.id)), out = [];
+    if (m.eigengewicht) {
+      this.ews.unshift(einwirkung('EG', 'G', 'Eigengewicht Träger')); ids.add('EG');
+      for (const [a, b, q] of this.qsGrenzen) { const g = this.qs[q].g; if (g > 0) out.push({ art: 'gleich', einwirkung: 'EG', x1: a, x2: b, w1: g, w2: g, angriff: 'SP', feldweise: false, zus: 0, alt: 0, auto: true, nr: 0, bemerkung: 'Eigengewicht' }); }
+    }
+    (m.lasten || []).forEach((l, i0) => {
+      const i = i0 + 1;
+      if (!ids.has(l.einwirkung)) throw new Fehler(`Last ${i}: Einwirkung „${l.einwirkung}“ ist nicht definiert.`);
+      const [x0b, x1b] = this.bezugX0(l.bezug || 'S'), a = num(l.a), l1 = num(l.l1), l2 = num(l.l2);
+      const f = l.faktor === '' || l.faktor == null ? 1 : num(l.faktor, 1);
+      const w1 = num(l.w1) * f, w2 = (l.w2 === '' || l.w2 == null ? num(l.w1) : num(l.w2)) * f, art = l.art || 'gleich', xa = x0b + a;
+      const d = { art, einwirkung: l.einwirkung, angriff: l.angriff || 'OK', feldweise: l.feldweise !== false, zus: Math.round(num(l.zus)), alt: Math.round(num(l.alt)), nr: i, bemerkung: l.bemerkung || '' };
+      if (!(x0b - 1e-9 <= xa && xa <= x1b + 1e-9)) throw new Fehler(`Last ${i}: Der Abstand A liegt außerhalb des Bezugs.`);
+      if (art === 'gleich' || art === 'trapez') {
+        const xe = l1 <= 0 ? x1b : xa + l1; if (xe > x1b + 1e-9) throw new Fehler(`Last ${i}: Die Last reicht über das Ende des Bezugs hinaus.`);
+        Object.assign(d, { x1: xa, x2: xe, w1, w2: art === 'gleich' ? w1 : w2 });
+      } else if (art === 'dreieck') {
+        if (l1 + l2 <= 0) throw new Fehler(`Last ${i}: Für die Dreieckslast L1 und/oder L2 > 0 angeben.`);
+        if (xa + l1 + l2 > x1b + 1e-9) throw new Fehler(`Last ${i}: Die Last reicht über das Ende des Bezugs hinaus.`);
+        Object.assign(d, { x1: xa, x2: xa + l1 + l2, xs: xa + l1, w1, w2: 0 });
+      } else if (art === 'einzel' || art === 'moment') Object.assign(d, { x1: xa, w1 });
+      else throw new Fehler(`Last ${i}: unbekannte Lastart.`);
+      out.push(d);
+    });
+    return out;
+  }
+  _strecken(l, x0, x1) {
+    let segs;
+    if (l.art === 'gleich' || l.art === 'trapez') segs = [[l.x1, l.x2, l.w1, l.w2]];
+    else if (l.art === 'dreieck') segs = [[l.x1, l.xs, 0, l.w1], [l.xs, l.x2, l.w1, 0]].filter(s => s[1] - s[0] > 1e-9);
+    else return [];
+    if (x0 === undefined) return segs;
+    const out = [];
+    for (const [a, b, p, q] of segs) { const aa = Math.max(a, x0), bb = Math.min(b, x1); if (bb - aa > 1e-9) { const f = s => p + (q - p) * (s - a) / (b - a); out.push([aa, bb, f(aa), f(bb)]); } }
+    return out;
+  }
+  _lastfaelle() {
+    const ew = Object.fromEntries(this.ews.map(e => [e.id, e])), lfs = [], key2 = new Map();
+    const zh = l => ({ OK: 1, SP: 0, UK: -1 }[l.angriff] ?? 0);
+    const neu = (e, name, alt = 0, bereich = null, senkung = null) => { const lf = { nr: lfs.length + 1, ew: e, name, lasten: { strecke: [], einzel: [], moment: [] }, alt, bereich, senkung, hoehe: { strecke: [], einzel: [] }, lastnr: [] }; lfs.push(lf); return lf; };
+    for (const l of this.lasten) {
+      const e = ew[l.einwirkung], vert = ['gleich', 'trapez', 'dreieck'].includes(l.art);
+      let teile = [];
+      if (vert && l.feldweise && !e.staendig && !l.zus) for (const b of this.bereiche) { const s = this._strecken(l, b.x0, b.x1); if (s.length) teile.push([b, s]); }
+      if (teile.length <= 1) teile = [[null, this._strecken(l)]];
+      for (const [b, segs] of teile) {
+        const key = l.zus ? `${e.id}|Z|${l.zus}` : `${e.id}|L|${l.nr}|${b ? b.kurz : ''}`;
+        let lf = key2.has(key) ? lfs[key2.get(key)] : null;
+        if (!lf) {
+          let name = l.zus ? `Zus ${l.zus}` : (l.nr ? `Last ${l.nr}` : 'Eigengewicht');
+          if (b) name += `, ${b.name}`;
+          lf = neu(e, name, l.alt, b ? b.kurz : null); key2.set(key, lfs.length - 1);
+        }
+        if (l.nr && !lf.lastnr.includes(l.nr)) lf.lastnr.push(l.nr);
+        if (vert) { lf.lasten.strecke.push(...segs); lf.hoehe.strecke.push(...segs.map(s => [s, zh(l)])); }
+        else if (l.art === 'einzel') { lf.lasten.einzel.push([l.x1, l.w1]); lf.hoehe.einzel.push([l.x1, l.w1, zh(l)]); }
+        else lf.lasten.moment.push([l.x1, l.w1]);
+        if (l.alt && !lf.alt) lf.alt = l.alt;
+      }
+    }
+    this.m.auflager.slice(0, this.xLager.length).forEach((a, li) => {
+      const d = num(a.senkung); if (d !== 0) { const e = ew[a.senkung_ew] || ew.SET; neu(e, `Senkung Lager ${li + 1}`, 0, null, [li, d / 1000]); }
+    });
+    if (!lfs.length) throw new Fehler('Es sind keine Lasten definiert.');
+    this.lfs = lfs;
+  }
+  _sit(sit) {
+    const na = this.na, p2k = num(this.m.grundparameter.psi2_kran, 0.5), psi = e => psis(e, p2k);
+    if (sit === 'PT') return { g_sup: na.gG_sup, g_inf: na.gG_inf, mit_leit: true, lead: () => na.gQ, other: e => na.gQ * psi(e)[0] };
+    if (sit === 'A') { const gp = this.m.grundparameter, c = gp.schnee_faktor_auto !== false ? 2.3 : num(gp.schnee_faktor, 2.3); return { g_sup: 1, g_inf: 1, mit_leit: true, nur_leit_typen: SCHNEE, lead: () => c, other: e => psi(e)[2] }; }
+    if (sit === 'char') return { g_sup: 1, g_inf: 1, mit_leit: true, lead: () => 1, other: e => psi(e)[0] };
+    if (sit === 'haeufig') return { g_sup: 1, g_inf: 1, mit_leit: true, lead: e => psi(e)[1], other: e => psi(e)[2] };
+    if (sit === 'quasi') return { g_sup: 1, g_inf: 1, mit_leit: false, other: e => psi(e)[2] };
+    const kd = this.matTyp === 'holz' ? KDEF[this.mat.nkl] : 0;
+    if (sit === 'wfin') return { g_sup: 1 + kd, g_inf: 1 + kd, mit_leit: true, lead: e => 1 + psi(e)[2] * kd, other: e => psi(e)[0] + psi(e)[2] * kd };
+    if (sit === 'wnet') return { g_sup: 1 + kd, g_inf: 1 + kd, mit_leit: false, other: e => psi(e)[2] * (1 + kd) };
+    throw new Error(sit);
+  }
+  _kombi(sit, f, leit, kled) {
+    const key = sit + '|' + Array.from(f, v => Math.round(v * 1e6) / 1e6).join(',');
+    let k = this._kk.get(key);
+    if (!k) { k = { nr: 0, sit, f: Float64Array.from(f), leit, kled }; this._kk.set(key, k); }
+    return k;
+  }
+  _suche(W, sit, erlaubt, kled = 0) {
+    const opt = { gleiches_gG: this.m.grundparameter.gleiches_gG !== false, windzone_3_4: !!this.m.grundparameter.windzone_3_4 };
+    for (const r of [1, -1]) { const [F, L] = extrem(W, this.lfs, this._sit(sit), r, opt, erlaubt); if (!F) continue; for (let j = 0; j < F.length; j++) this._kombi(sit, F[j], L[j], kled); }
+  }
+  _kombinationen() {
+    const gp = this.m.grundparameter; this._kk = new Map();
+    const n = this.x.length, nl = this.lfs.length;
+    const W = this.lfs.map((_, i) => { const r = new Float64Array(4 * n + this.xLager.length); r.set(this.Mz.M_l[i], 0); r.set(this.Mz.M_r[i], n); r.set(this.Mz.V_l[i], 2 * n); r.set(this.Mz.V_r[i], 3 * n); r.set(this.Rz[i], 4 * n); return r; });
+    const situ = ['PT']; if (gp.schnee_aussergewoehnlich && this.lfs.some(lf => SCHNEE.has(lf.ew.typ))) situ.push('A');
+    if (this.matTyp === 'holz') {
+      const stufen = [...new Set(this.lfs.map(lf => kledTyp(lf.ew.typ)))].sort((a, b) => a - b);
+      for (const st of stufen) { const erl = new Set(this.lfs.filter(lf => !lf.ew.staendig && kledTyp(lf.ew.typ) <= st).map(lf => lf.ew.id)); for (const s of situ) this._suche(W, s, erl, st); }
+      for (const s of ['char', 'wfin', 'wnet']) this._suche(this.Mz.w, s);
+    } else { for (const s of situ) this._suche(W, s); this._suche(this.Mz.w, this.m.bemessung.gzg_situation || 'char'); }
+    const reih = { PT: 0, A: 1, char: 2, haeufig: 3, quasi: 4, wfin: 5, wnet: 6 };
+    const alle = [...this._kk.values()].sort((a, b) => reih[a.sit] - reih[b.sit] || a.kled - b.kled);
+    alle.forEach((k, i) => {
+      k.nr = i + 1; k.i = i;
+      k.text = Array.from(k.f).map((fv, j) => Math.abs(fv) > 1e-9 ? fv.toFixed(2).replace('.', ',') + '·LF' + (j + 1) : null).filter(Boolean).join(' + ') || '–';
+      if (this.matTyp === 'holz' && (k.sit === 'PT' || k.sit === 'A')) {
+        const bet = []; let wind = false;
+        k.f.forEach((fv, j) => { if (Math.abs(fv) > 1e-9) bet.push(kledTyp(this.lfs[j].ew.typ)); });
+        k.kled = bet.length ? Math.max(...bet) : 0;
+        k.f.forEach((fv, j) => { if (Math.abs(fv) > 1e-9 && this.lfs[j].ew.typ === 'W' && KLED_TYP.W === k.kled) wind = true; });
+        k.wind = wind;
+      }
+    });
+    this.kombis = alle;
+    const mul = M => alle.map(k => { const out = new Float64Array(M[0].length); k.f.forEach((fv, j) => { if (fv) { const r = M[j]; for (let p = 0; p < out.length; p++) out[p] += fv * r[p]; } }); return out; });
+    this.kRes = {}; for (const key of Object.keys(this.Mz)) this.kRes[key] = mul(this.Mz[key]);
+    this.kRz = mul(this.Rz); this.kRm = mul(this.Rm);
+  }
+  kombisSit(...s) { return this.kombis.filter(k => s.includes(k.sit)); }
+  bereichKnoten(b) { const o = []; this.x.forEach((xx, j) => { if (b.x0 - 1e-9 <= xx && xx <= b.x1 + 1e-9) o.push(j); }); return o; }
+  qsKnoten(j, s) { let e = s === 'l' ? j - 1 : j; e = Math.min(Math.max(e, 0), this.elQs.length - 1); return this.qs[this.elQs[e]]; }
+
+  _stahl() {
+    const st = this.stahl, na = this.na, bm = this.m.bemessung, f = st.fy / na.gM0, uls = this.kombisSit('PT', 'A'), n = this.x.length;
+    this.klassen = {};
+    for (const [nr, q] of Object.entries(this.qs)) { const kl = qsKlasse(q.q, st.fy); if (kl.klasse === 4) throw new Fehler(`Querschnitt ${q.name}: Klasse 4 – wirksame Querschnitte sind nicht implementiert.`); this.klassen[nr] = kl; }
+    let bester = null; this.qsJeBereich = {};
+    const mpl = {}, vpl = {};
+    for (const s of ['l', 'r']) { mpl[s] = []; vpl[s] = []; for (let j = 0; j < n; j++) { const q = this.qsKnoten(j, s).q; mpl[s].push((q.Wpl_y || q.Wel_y) * f / 1e6); vpl[s].push((q.Avz || q.A) * f / Math.sqrt(3) / 1e3); } }
+    for (const k of uls) for (const s of ['l', 'r']) {
+      const M = this.kRes['M_' + s][k.i], V = this.kRes['V_' + s][k.i];
+      const idx = [...Array(n).keys()];
+      const grob = idx.map(j => Math.abs(M[j]) / mpl[s][j] + 0.5 * Math.abs(V[j]) / vpl[s][j]);
+      const kand = new Set([...idx.slice().sort((a, b) => grob[b] - grob[a]).slice(0, 4), ...idx.slice().sort((a, b) => Math.abs(V[b]) / vpl[s][b] - Math.abs(V[a]) / vpl[s][a]).slice(0, 2)]);
+      for (const j of kand) {
+        const q = this.qsKnoten(j, s), kl = this.klassen[q.nr];
+        const r = bm.qs_bemessung === 'elastisch' || kl.klasse === 3 || q.q.typ === 'FREI' ? qsElastisch(q.q, st.fy, na.gM0, V[j], M[j]) : qsPlastisch(q.q, st.fy, na.gM0, V[j], M[j]);
+        Object.assign(r, { x: this.x[j], seite: s, M: M[j], V: V[j], kombi: k, qs: q, klasse: kl });
+        const b = this.bereichBei(this.x[j]), alt = this.qsJeBereich[b.kurz];
+        if (!alt || r.eta > alt.eta) this.qsJeBereich[b.kurz] = r;
+        if (!bester || r.eta > bester.eta) bester = r;
+      }
+    }
+    this.nwQs = bester;
+    this.nwStab = {};
+    if (bm.stabilitaet !== false) this._bdk(uls);
+    this.nwW = this._verformung(bm.gzg_situation || 'char', 'feld_n', 'krag_n');
+  }
+  _bdk(uls) {
+    const st = this.stahl, na = this.na, h = this.m.halterung;
+    const pts = new Set([0, this.L, ...this.xLager, ...this.halte]);
+    for (const b of this.bereiche) { const nn = b.art === 'F' ? 12 : 6; for (let i = 0; i <= nn; i++) pts.add(b.x0 + (b.x1 - b.x0) * i / nn); }
+    for (const [a, b] of this.qsGrenzen) { pts.add(a); pts.add(b); }
+    for (const l of this.lasten) if (l.art === 'einzel') pts.add(l.x1);
+    const xs0 = [...new Set([...pts].map(p => Math.round(p * 1e9) / 1e9))].sort((a, b) => a - b), xc = [xs0[0]];
+    for (let i = 1; i < xs0.length; i++) if (xs0[i] - xc[xc.length - 1] > 1e-6) xc.push(xs0[i]);
+    const ne = xc.length - 1, qsEl = []; for (let e = 0; e < ne; e++) qsEl.push(this.qs[this.qsBei(0.5 * (xc[e] + xc[e + 1]))].q);
+    const E = E_ST * 1e3, G = G_ST * 1e3;
+    const EIz = qsEl.map(q => E * q.Iz * 1e-12), GIt = qsEl.map(q => G * q.It * 1e-12), EIw = qsEl.map(q => E * q.Iw * 1e-18);
+    const idx = xx => { let im = 0, bm = Infinity; xc.forEach((v, i) => { if (Math.abs(v - xx) < bm) { bm = Math.abs(v - xx); im = i; } }); return im; };
+    let gabel = this.xLager.map((xl, li) => this.lager[li].kz > 0 ? idx(xl) : null).filter(v => v !== null), einsp = [];
+    if (gabel.length === 1) { einsp = gabel; gabel = []; }
+    const hmax = Math.max(...qsEl.map(q => q.h)) / 2000, ex = { OG: hmax, SMP: 0, UG: -hmax }[h.lage || 'OG'];
+    const Lmax = Math.max(...this.bereiche.map(b => b.x1 - b.x0)), EIzmax = Math.max(...EIz), k = 1e5 * EIzmax / Lmax ** 3;
+    const halt = this.halte.map(xh => [idx(xh), k, ex]), bett = h.art === 'kont' ? [1e5 * EIzmax / Lmax ** 4, ex] : null;
+    this.bdk = new BDKSystem(xc, EIz, GIt, EIw, gabel, einsp, halt, bett); this.xc = xc;
+    const grob = new Durchlauf(xc, new Array(ne).fill(1), null, this.xLager.map(xl => ({ x: xl, kz: 1 })), []);
+    this.lfQh = this.lfs.map(lf => {
+      const qh = []; for (let e = 0; e < ne; e++) qh.push([0, 0]);
+      for (const [seg, z] of lf.hoehe.strecke) { const qe = grob.qElemente([seg]); for (let e = 0; e < ne; e++) { qh[e][0] += qe[e][0] * z * hmax; qh[e][1] += qe[e][1] * z * hmax; } }
+      return [qh, lf.hoehe.einzel.map(([xx, P, z]) => [idx(xx), P, z * hmax])];
+    });
+    const kand = new Map();
+    for (const b of this.bereiche) {
+      const jj = this.bereichKnoten(b);
+      for (const kk of uls) for (const vz of [1, -1]) {
+        let Mv = -Infinity; for (const j of jj) Mv = Math.max(Mv, vz * this.kRes.M_l[kk.i][j], vz * this.kRes.M_r[kk.i][j]);
+        const key = b.kurz + '|' + vz; if (Mv > 1e-6 && (!kand.has(key) || Mv > kand.get(key)[1])) kand.set(key, [kk, Mv]);
+      }
+    }
+    const ks = [...new Set([...kand.values()].map(v => v[0]))];
+    for (const kk of ks) {
+      const Mm = this.x.map((_, j) => 0.5 * (this.kRes.M_l[kk.i][j] + this.kRes.M_r[kk.i][j]));
+      const Mc = xc.map(xx => interp(xx, this.x, Mm));
+      const qh = []; for (let e = 0; e < ne; e++) qh.push([0, 0]);
+      const ph = [];
+      this.lfs.forEach((lf, j) => { const fj = kk.f[j]; if (!fj) return; const [q, p] = this.lfQh[j]; for (let e = 0; e < ne; e++) { qh[e][0] += fj * q[e][0]; qh[e][1] += fj * q[e][1]; } for (const [i, P, z] of p) ph.push([i, fj * P, z]); });
+      const alpha = this.bdk.lambdaKrit(this.bdk.geo(Mc, qh, ph));
+      for (const b of this.bereiche) {
+        const jj = this.bereichKnoten(b); let MyEd = 0, jmax = jj[0];
+        for (const j of jj) { const v = Math.max(Math.abs(this.kRes.M_l[kk.i][j]), Math.abs(this.kRes.M_r[kk.i][j])); if (v > MyEd) { MyEd = v; jmax = j; } }
+        if (MyEd < 1e-6) continue;
+        const qo = this.qsKnoten(jmax, 'l'), q = qo.q, kl = this.klassen[qo.nr].klasse, Wy = kl <= 2 ? q.Wpl_y : q.Wel_y, MyRk = Wy * st.fy / 1e6;
+        const Mcr = alpha * MyEd, lam = isFinite(Mcr) ? Math.sqrt(MyRk / Mcr) : 0;
+        const [linie, verf] = bdkLinie(q), lt = chiLT(lam, linie, verf, na.lamLT0, na.betaLT), lam0 = verf === '6.3.2.3' ? na.lamLT0 : 0.2;
+        const vern = lam <= lam0 || MyEd / Mcr <= lam0 ** 2, eta = vern ? 0 : MyEd / (lt.chi_mod * MyRk / na.gM1);
+        const r = { kombi: kk, alpha, MyEd, x: this.x[jmax], Mcr, lam, linie, verf, lt, chi: lt.chi_mod, MyRk, Wy, klasse: kl, vern, lam0, eta, q };
+        const alt = this.nwStab[b.kurz];
+        if (!alt || r.eta > alt.eta || (r.eta === 0 && alt.eta === 0 && r.MyEd > alt.MyEd)) this.nwStab[b.kurz] = r;
+      }
+    }
+  }
+  _verformung(sit, kf, kk) {
+    const bm = this.m.bemessung, rel = !!bm.gzg_rel || this.matTyp === 'holz', ks = this.kombis.filter(k => k.sit === sit), out = {};
+    for (const b of this.bereiche) {
+      const jj = this.bereichKnoten(b), L = b.x1 - b.x0; let best = null;
+      for (const k of ks) {
+        let w = jj.map(j => this.kRes.w[k.i][j] * 1e3);
+        if (rel) { if (b.art === 'F') { const w0 = w[0], w1 = w[w.length - 1]; w = w.map((v, t) => v - (w0 + (w1 - w0) * (this.x[jj[t]] - b.x0) / L)); } else { const r = b.art === 'KL' ? w[w.length - 1] : w[0]; w = w.map(v => v - r); } }
+        let im = 0; w.forEach((v, t) => { if (Math.abs(v) > Math.abs(w[im])) im = t; });
+        if (!best || Math.abs(w[im]) > best.w) best = { w: Math.abs(w[im]), wv: w[im], x: this.x[jj[im]], kombi: k };
+      }
+      if (!best) continue;
+      const ng = num(bm[b.art === 'F' ? kf : kk], 300);
+      Object.assign(best, { grenze: L * 1e3 / ng, n: ng, relativ: rel }); best.eta = best.w / best.grenze; out[b.kurz] = best;
+    }
+    return out;
+  }
+  _holz() {
+    const mat = this.mat, bm = this.m.bemessung, gp = this.m.grundparameter, uls = this.kombisSit('PT', 'A'), n = this.x.length;
+    const gMn = 1.3, gMA = 1.0, kcr = kcrW(mat, gp.na); this.hKcr = kcr;
+    this.nwBieg = {}; this.nwSchub = {}; this.nwKipp = {}; this.nwPress = {};
+    const maske = new Array(n).fill(true);
+    if (bm.schub === 'red') this.xLager.forEach((xl, li) => { const q = this.qs[this.qsBei(xl)], d = num(this.m.auflager[li].breite) / 2000 + q.h / 1000; this.x.forEach((xx, j) => { if (xx > xl - d + 1e-6 && xx < xl + d - 1e-6) maske[j] = false; }); });
+    const ber = this.bereiche.map(b => [b.kurz, this.bereichKnoten(b)]);
+    for (const k of uls) {
+      const gM = k.sit === 'A' ? gMA : gMn, km = kmodW(mat.nkl, k.kled, gp.wind_kmod_gemittelt, k.wind);
+      for (const s of ['l', 'r']) {
+        const M = this.kRes['M_' + s][k.i], V = this.kRes['V_' + s][k.i];
+        const Q = j => this.qsKnoten(j, s), KH = j => khW(mat.art, Q(j).h);
+        const em = [], sm = [], ev = [], tau = [], fvd = km * mat.fv / gM;
+        for (let j = 0; j < n; j++) { const q = Q(j); sm[j] = Math.abs(M[j]) * 1e6 / q.W; em[j] = sm[j] / (km * KH(j) * mat.fm / gM); tau[j] = 1.5 * Math.abs(V[j]) * 1e3 / (kcr * q.b * q.h); ev[j] = maske[j] ? tau[j] / fvd : 0; }
+        for (const [kurz, jj] of ber) {
+          let j = jj.reduce((a, b) => (em[b] > em[a] ? b : a), jj[0]);
+          let a = this.nwBieg[kurz];
+          if (!a || em[j] > a.eta) this.nwBieg[kurz] = { eta: em[j], x: this.x[j], M: M[j], sigma: sm[j], fmd: km * KH(j) * mat.fm / gM, kmod: km, kh: KH(j), gM, kombi: k, qs: Q(j) };
+          j = jj.reduce((a, b) => (ev[b] > ev[a] ? b : a), jj[0]); a = this.nwSchub[kurz];
+          if (maske[j] && (!a || ev[j] > a.eta)) this.nwSchub[kurz] = { eta: ev[j], x: this.x[j], V: V[j], tau: tau[j], fvd, kmod: km, gM, kombi: k, qs: Q(j), kcr };
+        }
+      }
+      this.xLager.forEach((xl, li) => {
+        const a_ = this.m.auflager[li], bA = num(a_.breite);
+        if (bA <= 0 || this.lager[li].kz <= 0) return;
+        const F = this.kRz[k.i][li]; if (F <= 0) return;
+        const q = this.qs[this.qsBei(xl)];
+        const rand = (li === 0 && this.bereiche[0].art !== 'KL') || (li === this.xLager.length - 1 && this.bereiche[this.bereiche.length - 1].art !== 'KR');
+        const lef = bA + (rand ? 30 : 60), kc90 = num(a_.kc90, 1) || 1, sig = F * 1e3 / (q.b * lef), fd = km * mat.fc90 / gM, e = sig / (kc90 * fd);
+        const alt = this.nwPress[li]; if (!alt || e > alt.eta) this.nwPress[li] = { eta: e, F, lef, b: q.b, sigma: sig, fc90d: fd, kc90, kmod: km, kombi: k, rand, bA };
+      });
+    }
+    if (bm.kippen !== false && this.m.halterung.art !== 'kont') this._kippen(uls);
+    this.nwWinst = this._verformung('char', 'winst_n', 'winst_k');
+    this.nwWfin = this._verformung('wfin', 'wfin_n', 'wfin_k');
+    this.nwWnet = this._verformung('wnet', 'wnet_n', 'wnet_k');
+  }
+  _kippen(uls) {
+    const mat = this.mat, gp = this.m.grundparameter;
+    const p = [...new Set([0, this.L, ...this.xLager, ...this.halte])].sort((a, b) => a - b);
+    for (let s = 0; s < p.length - 1; s++) {
+      const a = p[s], b = p[s + 1]; if (b - a <= 1e-6) continue;
+      const jj = []; this.x.forEach((xx, j) => { if (a - 1e-9 <= xx && xx <= b + 1e-9) jj.push(j); });
+      const lef = b - a;
+      for (const k of uls) {
+        const gM = k.sit === 'A' ? 1.0 : 1.3, km = kmodW(mat.nkl, k.kled, gp.wind_kmod_gemittelt, k.wind);
+        let t = 0, Mt = -1; jj.forEach((j, i) => { const v = Math.max(Math.abs(this.kRes.M_l[k.i][j]), Math.abs(this.kRes.M_r[k.i][j])); if (v > Mt) { Mt = v; t = i; } });
+        if (Mt < 1e-6) continue;
+        const q = this.qsKnoten(jj[t], 'l'), scrit = 0.78 * q.b1 * q.b1 * mat.E005 / (q.h * lef * 1e3), lam = Math.sqrt(mat.fm / scrit), kc = kcrit(lam);
+        const fmd = km * khW(mat.art, q.h) * mat.fm / gM, sm = Mt * 1e6 / q.W, e = sm / (kc * fmd), key = `${a.toFixed(3)}-${b.toFixed(3)}`;
+        const alt = this.nwKipp[key]; if (!alt || e > alt.eta) this.nwKipp[key] = { eta: e, a, b, lef, M: Mt, x: this.x[jj[t]], scrit, lam, kcrit: kc, sigma: sm, fmd, kmod: km, kombi: k, qs: q };
+      }
+    }
+  }
+  _zusammenfassen() {
+    const nw = [], mx = o => Math.max(0, ...Object.values(o || {}).map(r => r.eta));
+    if (this.matTyp === 'stahl') {
+      nw.push(['Querschnittstragfähigkeit', this.nwQs.eta, 'GZT']);
+      if (Object.keys(this.nwStab).length) nw.push(['Biegedrillknicken', mx(this.nwStab), 'GZT']);
+      if (this.m.bemessung.gzg_abs !== false || this.m.bemessung.gzg_rel) nw.push(['Durchbiegung', mx(this.nwW), 'GZG']);
+    } else if (this.matTyp === 'holz') {
+      nw.push(['Biegung', mx(this.nwBieg), 'GZT']);
+      if (Object.keys(this.nwSchub).length) nw.push(['Schub', mx(this.nwSchub), 'GZT']);
+      if (Object.keys(this.nwPress).length) nw.push(['Auflagerpressung', mx(this.nwPress), 'GZT']);
+      if (Object.keys(this.nwKipp).length) nw.push(['Kippen', mx(this.nwKipp), 'GZT']);
+      nw.push(['Durchbiegung w,inst', mx(this.nwWinst), 'GZG'], ['Durchbiegung w,fin', mx(this.nwWfin), 'GZG'], ['Durchbiegung w,net,fin', mx(this.nwWnet), 'GZG']);
+    } else nw.push(['Durchbiegung (informativ)', mx(this.nwW), 'GZG']);
+    const gzt = Math.max(0, ...nw.filter(n => n[2] === 'GZT').map(n => n[1])), gzg = Math.max(0, ...nw.filter(n => n[2] === 'GZG').map(n => n[1]));
+    const ampel = gzt > 1 + 1e-9 ? 'rot' : gzg > 1 + 1e-9 && this.matTyp !== 'ohne' ? 'gelb' : 'gruen';
+    this.ergebnis = { nachweise: nw, eta_gzt: gzt, eta_gzg: gzg, ampel };
+    return this.ergebnis;
+  }
+  // ---------------- Auswertungen
+  auflagerChar() {
+    const tab = [];
+    for (const e of this.ews) {
+      const idx = this.lfs.map((lf, i) => (lf.ew.id === e.id ? i : -1)).filter(i => i >= 0); if (!idx.length) continue;
+      const nl = this.xLager.length, mx = new Float64Array(nl), mn = new Float64Array(nl);
+      for (const i of idx) for (let l = 0; l < nl; l++) { const r = this.Rz[i][l]; if (e.staendig) { mx[l] += r; mn[l] += r; } else if (r > 0) mx[l] += r; else mn[l] += r; }
+      tab.push({ einwirkung: e, max: mx, min: mn, staendig: e.staendig });
+    }
+    return tab;
+  }
+  auflagerDesign() {
+    const ks = this.kombisSit('PT', 'A'), nl = this.xLager.length, mx = new Float64Array(nl).fill(-Infinity), mn = new Float64Array(nl).fill(Infinity);
+    for (const k of ks) for (let l = 0; l < nl; l++) { mx[l] = Math.max(mx[l], this.kRz[k.i][l]); mn[l] = Math.min(mn[l], this.kRz[k.i][l]); }
+    const mmx = new Float64Array(nl).fill(-Infinity), mmn = new Float64Array(nl).fill(Infinity);
+    for (const k of ks) for (let l = 0; l < nl; l++) { mmx[l] = Math.max(mmx[l], this.kRm[k.i][l]); mmn[l] = Math.min(mmn[l], this.kRm[k.i][l]); }
+    return { max: mx, min: mn, Mmax: mmx, Mmin: mmn };
+  }
+  umh(key, sits = ['PT', 'A']) { // Umhüllende je Knoten links/rechts
+    const ks = this.kombisSit(...sits), n = this.x.length, o = {};
+    for (const s of ['l', 'r']) { const mn = new Float64Array(n).fill(Infinity), mx = new Float64Array(n).fill(-Infinity); for (const k of ks) { const a = this.kRes[key + '_' + s][k.i]; for (let j = 0; j < n; j++) { mn[j] = Math.min(mn[j], a[j]); mx[j] = Math.max(mx[j], a[j]); } } o[s] = { min: mn, max: mx }; }
+    return o;
+  }
+  wUmh(sit) {
+    const ks = this.kombis.filter(k => k.sit === sit); if (!ks.length) return null;
+    const n = this.x.length, mn = new Float64Array(n).fill(Infinity), mx = new Float64Array(n).fill(-Infinity);
+    for (const k of ks) { const a = this.kRes.w[k.i]; for (let j = 0; j < n; j++) { mn[j] = Math.min(mn[j], a[j]); mx[j] = Math.max(mx[j], a[j]); } }
+    return { min: mn, max: mx };
+  }
+  feldwerte() {
+    const u = this.umh('M');
+    return this.bereiche.map(b => {
+      const jj = this.bereichKnoten(b); let i = jj[0], Mmax = -Infinity, Mmin = Infinity;
+      for (const j of jj) { const v = Math.max(u.l.max[j], u.r.max[j]); if (v > Mmax) { Mmax = v; i = j; } Mmin = Math.min(Mmin, u.l.min[j], u.r.min[j]); }
+      return { bereich: b, Mmax, x: this.x[i] - b.x0, Mmin };
+    });
+  }
+  stuetzwerte() {
+    const u = this.umh('M'), v = this.umh('V');
+    return this.xLager.map((xl, li) => { const j = knotenIdx(this.x, xl); return { nr: li + 1, x: xl, Mmin: Math.min(u.l.min[j], u.r.min[j]), Mmax: Math.max(u.l.max[j], u.r.max[j]), Vl: [v.l.min[j], v.l.max[j]], Vr: [v.r.min[j], v.r.max[j]] }; });
+  }
+  gelenkwerte() {
+    const ks = this.kombisSit('PT', 'A');
+    return [...this.gelenke].sort((a, b) => a - b).map((xg, gi) => {
+      const j = knotenIdx(this.x, xg), b = this.bereichBei(xg), char = [];
+      for (const e of this.ews) {
+        const idx = this.lfs.map((lf, i) => (lf.ew.id === e.id ? i : -1)).filter(i => i >= 0); if (!idx.length) continue;
+        let mx = 0, mn = 0; for (const i of idx) { const v = this.Mz.V_l[i][j]; if (e.staendig) { mx += v; mn += v; } else if (v > 0) mx += v; else mn += v; }
+        if (Math.abs(mx) > 1e-9 || Math.abs(mn) > 1e-9) char.push({ einwirkung: e, max: mx, min: mn, staendig: e.staendig });
+      }
+      const d = {}; for (const s of ['l', 'r']) { const v = ks.map(k => this.kRes['V_' + s][k.i][j]); d[s] = { max: Math.max(...v), min: Math.min(...v) }; }
+      return { nr: gi + 1, x: xg, bereich: b, x_feld: xg - b.x0, char, Vd: d };
+    });
+  }
+}
+function interp(xv, xs, ys) {
+  if (xv <= xs[0]) return ys[0]; const n = xs.length; if (xv >= xs[n - 1]) return ys[n - 1];
+  let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= xv) lo = m; else hi = m; }
+  return ys[lo] + (ys[hi] - ys[lo]) * (xv - xs[lo]) / (xs[hi] - xs[lo]);
+}
+function rechnen(modell) { const p = new DLT(modell); const e = p.rechnen(); return [p, e]; }
+
+// Abrostung von Stahlbauteilen im Boden/Wasser nach DIN EN 1993-5, 4.4 (Tab. 4.1, 4.2) und Restquerschnitt.
+// Nutzt die Profilfunktionen aus dem eingebetteten Rechenkern (iProfil, rechteckrohr, rundrohr, I_PROFILE, ROHRE, qsKlasse).
+
+const JAHRE = [5, 25, 50, 75, 100];
+// Dickenverlust [mm] je Oberfläche – DIN EN 1993-5 Tab. 4.1 (Böden) und 4.2 (Wasser), empfohlene Werte
+const ABTRAG = {
+  b1: ['Boden: ungestörter natürlicher Boden (Sand, Schluff, Ton, Schiefer)', [0.00, 0.30, 0.60, 0.90, 1.20], 'Tab. 4.1'],
+  b2: ['Boden: verunreinigter natürlicher Boden, Industriegelände', [0.15, 0.75, 1.50, 2.25, 3.00], 'Tab. 4.1'],
+  b3: ['Boden: aggressiver natürlicher Boden (Sumpf, Marsch, Torf)', [0.20, 1.00, 1.75, 2.50, 3.25], 'Tab. 4.1'],
+  b4: ['Boden: nicht verdichtete, nicht aggressive Auffüllung (Ton, Sand, Schluff)', [0.18, 0.70, 1.20, 1.70, 2.20], 'Tab. 4.1'],
+  b5: ['Boden: nicht verdichtete, aggressive Auffüllung (Asche, Schlacke)', [0.50, 2.00, 3.25, 4.50, 5.75], 'Tab. 4.1'],
+  w1: ['Wasser: Süßwasser (Fluss, Kanal), Wasserwechselzone', [0.15, 0.55, 0.90, 1.15, 1.40], 'Tab. 4.2'],
+  w2: ['Wasser: stark verunreinigtes Süßwasser, Wasserwechselzone', [0.30, 1.30, 2.30, 3.30, 4.30], 'Tab. 4.2'],
+  w3: ['Wasser: Meerwasser, Niedrigwasser- und Spritzwasserzone', [0.55, 1.90, 3.75, 5.60, 7.50], 'Tab. 4.2'],
+  w4: ['Wasser: Meerwasser, ständig unter Wasser / Tidebereich', [0.25, 0.90, 1.75, 2.60, 3.50], 'Tab. 4.2'],
+  a1: ['Atmosphäre: normal (0,01 mm/a)', null, 'EN 1993-5, 4.4 (Atmosphäre)'],
+  a2: ['Atmosphäre: Meeresnähe (0,02 mm/a)', null, 'EN 1993-5, 4.4 (Atmosphäre)'],
+};
+// Lage von t in der Tabelle als Text für die Fundstelle (empfohlener Wert, ggf. interpoliert)
+function lage(t) {
+  if (!(t > 0)) return ', t_eff = 0';
+  if (JAHRE.includes(t)) return `, Spalte ${t} Jahre`;
+  if (t < 5) return ', linear zwischen 0 und 5 Jahren';
+  let i = 0; while (JAHRE[i + 1] < t) i++; return `, interpoliert zwischen ${JAHRE[i]} und ${JAHRE[i + 1]} Jahren`;
+}
+function abtrag(kat, t, verdichtet) {
+  const a = ABTRAG[kat]; if (!a) throw new Fehler('Umgebung unbekannt.');
+  if (!(t > 0)) return 0;
+  if (!a[1]) return (kat === 'a2' ? 0.02 : 0.01) * t;
+  const w = a[1]; let d;
+  if (t <= 5) d = w[0] * t / 5;
+  else if (t >= 100) d = w[4] + (w[4] - w[3]) * (t - 100) / 25;
+  else { let i = 0; while (JAHRE[i + 1] < t) i++; d = w[i] + (w[i + 1] - w[i]) * (t - JAHRE[i]) / (JAHRE[i + 1] - JAHRE[i]); }
+  return verdichtet && kat.startsWith('b') && (kat === 'b4' || kat === 'b5') ? d / 2 : d;
+}
+// Querschnitt mit Dickenverlust Δ je angegriffener Oberfläche
+function reduziert(art, p, D, innen) {
+  if (art === 'I') { const [h, b, tw, tf, r] = p.abm; const q = iProfil(`${p.name} (−${fx3(D)} mm)`, h - 2 * D, b - 2 * D, tw - 2 * D, tf - 2 * D, r, p.reihe); return chk(q, Math.min(tw, tf) - 2 * D); }
+  if (art === 'RHS') { const [h, b, t] = p.abm, dt = innen ? 2 * D : D; return chk(rechteckrohr(`${p.name} (−${fx3(D)} mm)`, h - 2 * D, b - 2 * D, t - dt, p.fert, p.reihe), t - dt); }
+  if (art === 'CHS') { const [d, t] = p.abm, dt = innen ? 2 * D : D; return chk(rundrohr(`${p.name} (−${fx3(D)} mm)`, d - 2 * D, t - dt, p.fert, p.reihe), t - dt); }
+  if (art === 'FL') { const [b, t] = p.abm; return chk(rechteck(b - 2 * D, t - 2 * D), Math.min(b, t) - 2 * D); }
+  if (art === 'RD') { const [d] = p.abm; return chk(rund(d - 2 * D), d - 2 * D); }
+  throw new Fehler('Querschnittsart unbekannt.');
+}
+function chk(q, tRest) { if (!(tRest > 0.05)) throw new Fehler('Bauteil ist rechnerisch durchgerostet (Restdicke ≤ 0).'); q.tRest = tRest; return q; }
+function rechteck(b, t) { const A = b * t; return { name: `Flachstahl ${fx3(b)}×${fx3(t)}`, typ: 'FL', h: t, b, tw: t, tf: t, A, Iy: b * t ** 3 / 12, Iz: t * b ** 3 / 12, Wel_y: b * t * t / 6, Wel_z: t * b * b / 6, Wpl_y: b * t * t / 4, Wpl_z: t * b * b / 4, It: Math.min(b, t) ** 3 * Math.max(b, t) / 3 * (1 - 0.63 * Math.min(b, t) / Math.max(b, t)), Iw: 0, Avz: A, Sy: b * t * t / 8, g: A * 78.5e-6 }; }
+function rund(d) { const A = Math.PI * d * d / 4, I = Math.PI * d ** 4 / 64; return { name: `Rundstahl ø${fx3(d)}`, typ: 'RD', h: d, b: d, tw: d, tf: d, A, Iy: I, Iz: I, Wel_y: 2 * I / d, Wel_z: 2 * I / d, Wpl_y: d ** 3 / 6, Wpl_z: d ** 3 / 6, It: 2 * I, Iw: 0, Avz: A, Sy: d ** 3 / 12, g: A * 78.5e-6 }; }
+function fx3(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
+// Ausgangsquerschnitt aus Reihe/Name bzw. Abmessungen
+function ausgang(m) {
+  if (m.art === 'profil') {
+    if (I_PROFILE[m.reihe]) { const abm = I_PROFILE[m.reihe][m.profil]; return { art: 'I', name: m.profil, reihe: m.reihe, abm, q: iProfil(m.profil, ...abm, m.reihe) }; }
+    if (ROHRE[m.reihe]) { const abm = ROHRE[m.reihe][m.profil], fert = m.reihe.split(' ')[1]; if (m.reihe.startsWith('RO')) return { art: 'CHS', name: m.profil, reihe: m.reihe, fert, abm, q: rundrohr(m.profil, abm[0], abm[1], fert, m.reihe) }; return { art: 'RHS', name: m.profil, reihe: m.reihe, fert, abm, q: rechteckrohr(m.profil, abm[0], abm[1], abm[2], fert, m.reihe) }; }
+    throw new Fehler('Profil unbekannt.');
+  }
+  if (m.art === 'flach') { const b = num(m.b), t = num(m.t); if (!(b > 0 && t > 0)) throw new Fehler('Abmessungen fehlen.'); return { art: 'FL', name: `Flachstahl ${b}×${t}`, abm: [b, t], q: rechteck(b, t) }; }
+  const d = num(m.d); if (!(d > 0)) throw new Fehler('Durchmesser fehlt.'); return { art: 'RD', name: `Rundstahl ø${d}`, abm: [d], q: rund(d) };
+}
+function rechneAbrostung(m) {
+  const T0 = num(m.T, 50), T = Math.min(T0, 100), ts = Math.max(0, num(m.tSchutz)), te = Math.max(0, T - ts);
+  const D = abtrag(m.umg, te, !!m.verdichtet), D2 = m.umg2 && m.umg2 !== '-' ? abtrag(m.umg2, te, !!m.verdichtet) : null;
+  const Dm = Math.max(D, D2 ?? 0);
+  const P = ausgang(m), q0 = P.q, q1 = reduziert(P.art, P, Dm, !!m.innen);
+  const kurve = []; for (let t = 0; t <= Math.max(100, T); t += 5) { const te2 = Math.max(0, t - ts), d = Math.max(abtrag(m.umg, te2, !!m.verdichtet), m.umg2 && m.umg2 !== '-' ? abtrag(m.umg2, te2, !!m.verdichtet) : 0); let r = null; try { const q = reduziert(P.art, P, d, !!m.innen); r = { t, d, A: q.A / q0.A, W: q.Wel_y / q0.Wel_y }; } catch (e) { r = { t, d, A: 0, W: 0 }; } kurve.push(r); }
+  let kl0 = null, kl1 = null; try { if (P.art === 'I' || P.art === 'RHS' || P.art === 'CHS') { kl0 = qsKlasse(q0, 235).klasse; kl1 = qsKlasse(q1, 235).klasse; } } catch (e) {}
+  const hinweis = T0 > 100 ? `Nutzungsdauer ${T0} a auf 100 a begrenzt: DIN EN 1993-5, Tab. 4.1/4.2 enthalten Werte nur bis 100 Jahre.` : '';
+  return { m, T, T0, ts, te, D, D2, Dm, P, q0, q1, kurve, kl0, kl1, hinweis };
+}
+return { rechneAbrostung, abtrag, lage, ABTRAG, JAHRE, profilListe, REIHEN, Fehler };
+})();
+</script>
+<script>
+'use strict';
+{
+const C = CORE;
+const $ = s => document.querySelector(s);
+const num = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(x) ? x : 0; };
+const fx = (v, d = 2) => isFinite(v) ? (+v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SK = 'werkzeugkiste.abrostung.modell';
+let M; try { M = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { M = null; }
+if (!M) M = { pos: 'Stützenfuß im Erdreich', art: 'profil', reihe: 'HEB', profil: 'HEB 200', b: 100, t: 10, d: 30, umg: 'b2', umg2: '-', T: 50, tSchutz: 0, verdichtet: false, innen: false };
+let R = null, FEHLER = '';
+const row = (l, c) => `<div class="row"><span>${l}</span>${c}</div>`;
+const sel = (k, o, rr = true) => `<select data-k="${k}"${rr ? ' data-rr="1"' : ''}>${o.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(M[k]) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const inp = (k, a = '') => `<input data-k="${k}" value="${esc(M[k] ?? '')}" ${a}>`;
+const UMG = Object.entries(C.ABTRAG).map(([k, v]) => [k, v[0]]);
+function renderInp() {
+  const h = ['<h3>Bauteil</h3>', row('Bezeichnung', inp('pos')), row('Querschnitt', sel('art', [['profil', 'Walzprofil / Hohlprofil'], ['flach', 'Flachstahl / Blech'], ['rund', 'Rundstahl / Anker']]))];
+  if (M.art === 'profil') { const l = C.profilListe(M.reihe); if (!l.includes(M.profil)) M.profil = l[Math.min(6, l.length - 1)]; h.push(row('Reihe', sel('reihe', Object.entries(C.REIHEN))), row('Profil', sel('profil', l.map(x => [x, x]), false))); if (/Ro/.test(M.reihe) || /RO/.test(M.reihe)) h.push(row('Innenseite', `<label><input type="checkbox" data-k="innen"${M.innen ? ' checked' : ''}> innen ebenfalls angegriffen (${/^RO/.test(M.reihe) ? 'offenes Rohr' : 'offenes Hohlprofil'})</label>`)); }
+  else if (M.art === 'flach') h.push(row('Breite / Dicke [mm]', `<div class="pair">${inp('b')}${inp('t')}</div>`));
+  else h.push(row('Durchmesser [mm]', inp('d')));
+  h.push('<h3>Umgebung und Nutzungsdauer</h3>', row('Umgebung', sel('umg', UMG)), row('zweite Zone', sel('umg2', [['-', '— keine (maßgebend ist Zone 1) —'], ...UMG])), row('Auffüllung verdichtet', `<label><input type="checkbox" data-k="verdichtet"${M.verdichtet ? ' checked' : ''}> Werte halbieren (Anm. zu Tab. 4.1)</label>`), row('Nutzungsdauer [a]', inp('T', 'title="höchstens 100 Jahre (Tabellenbereich DIN EN 1993-5)"')), row('Schutzdauer [a]', inp('tSchutz', 'title="Jahre, in denen eine Beschichtung/Verzinkung den Stahl schützt"')));
+  h.push('<p class="note">Abtrag je angegriffener Oberfläche nach DIN EN 1993-5 Tab. 4.1/4.2 (empfohlene Werte, zwischen 5/25/50/75/100 Jahren linear interpoliert). Bei zwei Zonen (z. B. Boden und Wasserwechselzone) wird der größere Abtrag angesetzt. Offene Profile korrodieren beidseitig, geschlossene Hohlprofile nur außen.</p>');
+  $('#inp').innerHTML = h.join('');
+}
+let tmr = 0;
+function ge(rr) { try { localStorage.setItem(SK, JSON.stringify(M)); } catch (e) {} if (rr) renderInp(); clearTimeout(tmr); tmr = setTimeout(rechne, 120); }
+$('#inp').addEventListener('input', e => { const t = e.target; if (!t.dataset.k || t.tagName === 'SELECT' || t.type === 'checkbox') return; M[t.dataset.k] = t.value; ge(false); });
+$('#inp').addEventListener('change', e => { const t = e.target; if (!t.dataset.k) return; M[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; ge(!!t.dataset.rr); });
+$('#bPrint').onclick = () => window.print();
+$('#bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(M, null, 1)], { type: 'application/json' })); a.download = 'Abrostung.json'; a.click(); };
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { M = JSON.parse(await f.text()); ge(true); } catch (x) { alert('Datei nicht lesbar.'); } e.target.value = ''; };
+function rechne() { try { R = C.rechneAbrostung(M); FEHLER = ''; } catch (ex) { R = null; FEHLER = ex instanceof C.Fehler ? ex.message : 'Interner Fehler: ' + ex.message; } render(); }
+function kurveSVG() {
+  const W = 700, H = 200, x0 = 50, x1 = 680, y0 = 15, y1 = 170, tm = R.kurve[R.kurve.length - 1].t, X = t => x0 + (x1 - x0) * t / tm, Y = v => y1 - (y1 - y0) * v, s = [];
+  s.push(`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="10">`);
+  for (let v = 0; v <= 1.001; v += 0.25) s.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="#e5e9ee"/><text x="${x0 - 6}" y="${Y(v) + 3}" text-anchor="end" fill="#5b6875">${fx(v * 100, 0)} %</text>`);
+  for (let t = 0; t <= tm; t += 25) s.push(`<text x="${X(t)}" y="${y1 + 14}" text-anchor="middle" fill="#5b6875">${t} a</text>`);
+  const pl = k => R.kurve.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join('');
+  s.push(`<path d="${pl('A')}" fill="none" stroke="#1f4e79" stroke-width="2"/><path d="${pl('W')}" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 3"/>`);
+  s.push(`<path d="M${X(R.T)} ${y0}V${y1}" stroke="#111" stroke-dasharray="3 3"/><text x="${X(R.T) + 4}" y="${y0 + 10}">Nutzungsdauer ${R.T} a</text>`);
+  if (R.ts > 0) s.push(`<rect x="${x0}" y="${y0}" width="${X(R.ts) - x0}" height="${y1 - y0}" fill="#1e7d4f" fill-opacity=".08"/><text x="${x0 + 4}" y="${y1 - 6}" fill="#1e7d4f">Schutzdauer</text>`);
+  s.push(`<text x="${x1}" y="${y0 + 10}" text-anchor="end" fill="#1f4e79">A_red / A</text><text x="${x1}" y="${y0 + 24}" text-anchor="end" fill="#c0392b">W_el,y,red / W_el,y</text></svg>`);
+  return s.join('');
+}
+// Querschnittsskizze vorher/nachher – maßstäblich; Restmaße aus den Rechenergebnissen (R.q0, R.q1), Ausrundungen vereinfacht
+function skizzeSVG() {
+  const a = R.P.art, q0 = R.q0, q1 = R.q1, W = 700, H = 240, cx = 130, cy = 110;
+  const s = 176 / Math.max(q0.b, q0.h), fm = v => (+v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  const X = v => (cx + v * s).toFixed(1), Y = v => (cy + v * s).toFixed(1), o = [];
+  const rectP = (w, h, r = 0) => { const x = w / 2, y = h / 2; r = Math.min(r, x, y); if (!(r > 0)) return `M${X(-x)} ${Y(-y)}H${X(x)}V${Y(y)}H${X(-x)}Z`; const k = (r * s).toFixed(1), A = `A${k} ${k} 0 0 1 `;
+    return `M${X(-x + r)} ${Y(-y)}H${X(x - r)}${A}${X(x)} ${Y(-y + r)}V${Y(y - r)}${A}${X(x - r)} ${Y(y)}H${X(-x + r)}${A}${X(-x)} ${Y(y - r)}V${Y(-y + r)}${A}${X(-x + r)} ${Y(-y)}Z`; };
+  const circP = d => { const k = (d / 2 * s).toFixed(1); return `M${X(-d / 2)} ${Y(0)}A${k} ${k} 0 1 0 ${X(d / 2)} ${Y(0)}A${k} ${k} 0 1 0 ${X(-d / 2)} ${Y(0)}Z`; };
+  const iP = q => { const y = q.h / 2, x = q.b / 2, w = q.tw / 2, i = y - q.tf; return `M${X(-x)} ${Y(-y)}H${X(x)}V${Y(-i)}H${X(w)}V${Y(i)}H${X(x)}V${Y(y)}H${X(-x)}V${Y(i)}H${X(-w)}V${Y(-i)}H${X(-x)}Z`; };
+  const form = q => a === 'I' ? iP(q) : a === 'RHS' ? rectP(q.b, q.h, q.r) + rectP(q.b - 2 * q.tw, q.h - 2 * q.tw, Math.max(0, q.r - q.tw)) : a === 'CHS' ? circP(q.h) + circP(q.h - 2 * q.tw) : a === 'FL' ? rectP(q.b, q.h) : circP(q.h);
+  o.push(`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="10">`);
+  o.push(`<path d="${form(q0)}" fill="#e5e7eb" fill-rule="evenodd" stroke="#1f2937" stroke-width="0.8" stroke-dasharray="4 2"/>`);
+  o.push(`<path d="${form(q1)}" fill="#1f4e79" fill-opacity="0.35" fill-rule="evenodd" stroke="#1f4e79" stroke-width="1.1"/>`);
+  // Maßketten (Schrägstrich-Begrenzung) am Ausgangsquerschnitt
+  const tk = (x, y) => `M${(x - 3).toFixed(1)} ${(y + 3).toFixed(1)}l6 -6`, L = cx - q0.b * s / 2, Rr = cx + q0.b * s / 2, T = cy - q0.h * s / 2, B = cy + q0.h * s / 2, yb = B + 14;
+  const yE = a === 'CHS' || a === 'RD' ? cy : B + 3;
+  o.push(`<path d="M${L} ${yE}V${yb + 3}M${Rr} ${yE}V${yb + 3}M${L - 4} ${yb}H${Rr + 4}${tk(L, yb)}${tk(Rr, yb)}" stroke="#1f2937" stroke-width="0.7" fill="none"/>`);
+  o.push(`<text x="${cx}" y="${yb + 12}" text-anchor="middle">${a === 'CHS' || a === 'RD' ? 'd' : 'b'} = ${fm(q0.b)} → ${fm(q1.b)} mm</text>`);
+  if (a === 'I' || a === 'RHS') { const xh = L - 14; o.push(`<path d="M${L - 3} ${T}H${xh - 3}M${L - 3} ${B}H${xh - 3}M${xh} ${T - 4}V${B + 4}${tk(xh, T)}${tk(xh, B)}" stroke="#1f2937" stroke-width="0.7" fill="none"/><text transform="translate(${xh - 5} ${cy}) rotate(-90)" text-anchor="middle">h = ${fm(q0.h)} → ${fm(q1.h)} mm</text>`); }
+  const xl = Rr + 14, lead = (x0, y0, y, t) => o.push(`<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="1.6" fill="#1f2937"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${xl - 4} ${y.toFixed(1)}H${xl}" stroke="#1f2937" stroke-width="0.7" fill="none"/><text x="${xl + 3}" y="${(y + 3.5).toFixed(1)}">${t}</text>`);
+  if (a === 'I') { lead(cx + q0.b * s * 0.36, T + q0.tf * s / 2, T - 2, `t_f = ${fm(q0.tf)} → ${fm(q1.tf)} mm`); lead(cx, cy + q0.h * s * 0.12, cy + q0.h * s * 0.12, `t_w = ${fm(q0.tw)} → ${fm(q1.tw)} mm`); }
+  else if (a === 'RHS') lead(Rr - q0.tw * s / 2, cy, cy, `t = ${fm(q0.tw)} → ${fm(q1.tw)} mm`);
+  else if (a === 'CHS') { const rm = (q0.h - q0.tw) / 2 * s; lead(cx + rm * Math.cos(0.6), cy - rm * Math.sin(0.6), cy - q0.h * s * 0.42, `t = ${fm(q0.tw)} → ${fm(q1.tw)} mm`); }
+  else if (a === 'FL') lead(cx + q0.b * s * 0.3, cy, cy - 14, `t = ${fm(q0.h)} → ${fm(q1.h)} mm`);
+  // Wanddetail (vergrößert): Abtrag je Oberfläche aus den Ergebnissen (außen = halbe Änderung von h, innen = Rest)
+  const tO = a === 'I' ? q0.tf : a === 'RHS' || a === 'CHS' ? q0.tw : q0.h, tR = a === 'I' ? q1.tf : a === 'RHS' || a === 'CHS' ? q1.tw : q1.h;
+  const dA = (q0.h - q1.h) / 2, dI = Math.max(0, tO - tR - dA), k = Math.min(70 / tO, 40), xd = 560, x0 = xd - tO * k / 2, x1 = xd + tO * k / 2, y0 = 44, y1 = 168, n = k / s, zu = a === 'RHS' || a === 'CHS';
+  o.push(`<text x="${xd}" y="14" text-anchor="middle" font-weight="600">${a === 'RD' ? 'Detail über d' : 'Wanddetail'}${a === 'I' ? ' Flansch' : ''}${n >= 1.5 ? ` (${fx(n, 0)}-fach vergrößert)` : ''}</text>`);
+  o.push(`<rect x="${x0.toFixed(1)}" y="${y0}" width="${(tO * k).toFixed(1)}" height="${y1 - y0}" fill="#e5e7eb" stroke="#1f2937" stroke-width="0.8" stroke-dasharray="4 2"/>`);
+  o.push(`<rect x="${(x0 + dA * k).toFixed(1)}" y="${y0}" width="${(tR * k).toFixed(1)}" height="${y1 - y0}" fill="#1f4e79" fill-opacity="0.35" stroke="#1f4e79" stroke-width="1.1"/>`);
+  const xs = [x0, x0 + dA * k, x1 - dI * k, x1].filter((v, i, l) => i === 0 || v - l[i - 1] > 0.3), yd = 32;
+  o.push(`<path d="M${x0 - 6} ${yd}H${x1 + 6}${xs.map(v => `M${v.toFixed(1)} ${yd - 5}V${y0}${tk(v, yd)}`).join('')}" stroke="#1f2937" stroke-width="0.7" fill="none"/>`);
+  o.push(`<text x="${x0 - 8}" y="${(y0 + y1) / 2}" text-anchor="end">Δ = ${fx(dA, 2)} mm</text><text x="${x0 - 8}" y="${(y0 + y1) / 2 + 13}" text-anchor="end" fill="#5b6875">${zu ? 'außen' : 'Oberfläche'}</text>`);
+  o.push(`<text x="${x1 + 8}" y="${(y0 + y1) / 2}">${dI > 0 ? `Δ = ${fx(dI, 2)} mm` : 'kein Abtrag'}</text><text x="${x1 + 8}" y="${(y0 + y1) / 2 + 13}" fill="#5b6875">${zu ? 'innen' : 'Oberfläche'}</text>`);
+  o.push(`<text x="${xd}" y="${y1 + 16}" text-anchor="middle">${a === 'I' ? 't_f' : a === 'RD' ? 'd' : 't'} = ${fm(tO)} → ${fm(tR)} mm</text>`);
+  o.push(`<rect x="440" y="${H - 30}" width="16" height="10" fill="#e5e7eb" stroke="#1f2937" stroke-width="0.8" stroke-dasharray="3 2"/><text x="461" y="${H - 21}">Ausgangsquerschnitt</text><rect x="565" y="${H - 30}" width="16" height="10" fill="#1f4e79" fill-opacity="0.35" stroke="#1f4e79" stroke-width="1.1"/><text x="586" y="${H - 21}">Rest nach ${R.T} a</text></svg>`);
+  return o.join('');
+}
+function render() {
+  if (!R) { $('#out').innerHTML = `<div class="top"><div class="err"><b>Berechnung nicht möglich.</b><br>${esc(FEHLER)}</div></div>`; return; }
+  const q0 = R.q0, q1 = R.q1, rA = q1.A / q0.A, rW = q1.Wel_y / q0.Wel_y, col = rW < 0.8 ? '#c0392b' : rW < 0.9 ? '#d99a00' : '#1e7d4f', h = [];
+  h.push(`<div class="top"><div class="amp"><i style="background:${col}"></i><div><b>Restquerschnitt nach ${R.T} Jahren: ${fx(rA * 100, 1)} % Fläche</b><small>Δ = ${fx(R.Dm, 2)} mm je Oberfläche · W_el,y: ${fx(rW * 100, 1)} %</small></div></div></div>`);
+  h.push(`<div class="page"><div class="rhead"><span>Abrostung</span><span>${esc(M.pos)}</span><span>${new Date().toLocaleDateString('de-DE')}</span></div><h1>Abrostung und Restquerschnitt – ${esc(M.pos)}</h1><p class="sub">${esc(R.P.name)} · ${esc(C.ABTRAG[M.umg][0])}${R.D2 != null ? ' / ' + esc(C.ABTRAG[M.umg2][0]) : ''} · DIN EN 1993-5, 4.4</p>`);
+  if (R.hinweis) h.push(`<div class="msg">${esc(R.hinweis)}</div>`);
+  h.push(`<div class="res"><div><span>Nutzungsdauer / Schutzdauer</span><b>${R.T} / ${R.ts} a</b></div><div><span>Dickenverlust je Fläche</span><b>${fx(R.Dm, 2)} mm</b></div><div><span>A_red / A</span><b>${fx(rA * 100, 1)} %</b></div><div><span>W_el,y,red / W_el,y</span><b style="color:${col}">${fx(rW * 100, 1)} %</b></div></div>`);
+  { const zeile = k => { const a = C.ABTRAG[k], tab = a[1] ? `DIN EN 1993-5:2010-12, ${a[2]}${C.lage(R.te)}` : a[2]; return `<tr><td class="l">${esc(a[0])}</td><td class="l">${esc(tab)}</td><td>${fx(R.te, 0)} a</td><td><b>${fx(C.abtrag(k, R.te, M.verdichtet), 2)}</b></td></tr>`; };
+    h.push('<h2>1 Dickenverlust</h2>', `<table><tr><th class="l">Zone</th><th class="l">Fundstelle</th><th>t_eff</th><th>Δ [mm]</th></tr>${[M.umg, R.D2 != null ? M.umg2 : null].filter(Boolean).map(zeile).join('')}</table>`); }
+  h.push(`<p>Wirksame Korrosionsdauer t_eff = Nutzungsdauer − Schutzdauer = ${R.T} − ${R.ts} = ${fx(R.te, 0)} a${M.verdichtet ? '; verdichtete Auffüllung: Tabellenwerte halbiert' : ''}. Angesetzt: Δ = ${fx(R.Dm, 2)} mm je angegriffener Oberfläche (${R.P.art === 'I' || R.P.art === 'FL' || R.P.art === 'RD' ? 'allseitig' : M.innen ? 'innen und außen' : 'nur außen'}).</p>`);
+  h.push('<h2>2 Querschnittswerte</h2>', `<div class="fig"><div class="cap"><span>Querschnitt maßstäblich, Ausrundungen vereinfacht · Δ = ${fx(R.Dm, 2)} mm je angegriffener Oberfläche (${R.P.art === 'I' || R.P.art === 'FL' || R.P.art === 'RD' ? 'allseitig' : M.innen ? 'innen und außen' : 'nur außen'})</span></div>${skizzeSVG()}</div>`, `<table><tr><th class="l">Wert</th><th>Ausgang</th><th>nach ${R.T} a</th><th>Verhältnis</th></tr>${[['Abmessungen h / b [mm]', `${fx(q0.h, 1)} / ${fx(q0.b, 1)}`, `${fx(q1.h, 1)} / ${fx(q1.b, 1)}`, null], ['Wanddicke t_w / t_f [mm]', `${fx(q0.tw, 2)} / ${fx(q0.tf, 2)}`, `${fx(q1.tw, 2)} / ${fx(q1.tf, 2)}`, null], ['A [cm²]', q0.A / 100, q1.A / 100], ['I_y [cm⁴]', q0.Iy / 1e4, q1.Iy / 1e4], ['I_z [cm⁴]', q0.Iz / 1e4, q1.Iz / 1e4], ['W_el,y [cm³]', q0.Wel_y / 1e3, q1.Wel_y / 1e3], ['W_pl,y [cm³]', q0.Wpl_y / 1e3, q1.Wpl_y / 1e3], ['W_el,z [cm³]', q0.Wel_z / 1e3, q1.Wel_z / 1e3], ['I_T [cm⁴]', q0.It / 1e4, q1.It / 1e4], ['g [kg/m]', q0.g * 1e3 / 9.81, q1.g * 1e3 / 9.81]].map(([n, a, b, z]) => typeof a === 'string' ? `<tr><td class="l">${n}</td><td>${a}</td><td>${b}</td><td></td></tr>` : `<tr><td class="l">${n}</td><td>${fx(a, a > 100 ? 1 : 2)}</td><td>${fx(b, b > 100 ? 1 : 2)}</td><td>${fx(b / a * 100, 1)} %</td></tr>`).join('')}</table>`);
+  if (R.kl0) h.push(`<p>Querschnittsklasse (Biegung, S235): ${R.kl0} → ${R.kl1}${R.kl1 > R.kl0 ? ' – <span class="gelb">durch die dünneren Bleche ungünstiger, Nachweis ggf. elastisch bzw. mit wirksamem Querschnitt</span>' : ''}.</p>`);
+  h.push('<h2>3 Verlauf über die Zeit</h2>', `<div class="fig">${kurveSVG()}</div>`);
+  h.push('<div class="msg i">Für Tragfähigkeitsnachweise die Werte des Restquerschnitts verwenden. Örtliche Korrosion (Lochfraß, Wasserwechselzone, Übergang Boden/Luft) kann deutlich stärker sein – dort Zuschläge bzw. Schutzmaßnahmen (Beschichtung, Betonummantelung, kathodischer Schutz, Opferdicke) vorsehen.</div>');
+  h.push('<div class="foot">Abrostung · Dickenverluste nach DIN EN 1993-5 Tab. 4.1/4.2 (empfohlene Werte, NA beachten) · Profilwerte aus dem eingebetteten Querschnittskern (Ausrundungen nach Profiltabelle).</div></div>');
+  $('#out').innerHTML = h.join('');
+}
+window.wkPlankopf = () => ({ position: 'Abrostung – ' + M.pos });
+renderInp(); rechne();
+}
+</script>
+</body>
+</html>
